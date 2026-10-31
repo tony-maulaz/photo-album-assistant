@@ -112,18 +112,21 @@ const PAR_ETAPE: Partial<Record<CodeEtape, Ligne[]>> = {
     L('M', aTraduire('Déplacer la sélection vers un dossier')),
     LT(aTraduire('1 à 9'), aTraduire('Déplacer vers un des derniers dossiers utilisés')),
     LT(aTraduire('Suppr'), aTraduire('Écarter (dans « Mis de côté » : remettre)')),
-    L('F2', aTraduire('Renommer le dossier affiché')),
+    L('F2', aTraduire('Renommer le dossier dont la ligne a le focus, sinon le dossier affiché')),
     // Menu « … » (D112 point 10, C-4.14).
-    LT(aTraduire('Maj+F10 ou clic droit'), aTraduire('Menu « … » du dossier : renommer, réunir, mettre dans un autre dossier, retirer s’il est vide')),
+    LT(aTraduire('Maj+F10 ou clic droit'), aTraduire('Menu « … » du dossier dont la ligne a le focus, sinon du dossier affiché : renommer, réunir, mettre dans un autre dossier, retirer s’il est vide')),
     LT(aTraduire('Entrée'), aTraduire('Voir la photo en grand (← → : la suivante)')),
+    // Lignes de la liste atteignables au Tab (réponses du 31.10).
+    LT(aTraduire('Tab puis Entrée ou Espace'), aTraduire('Sur une ligne de la liste des dossiers : ouvrir ce dossier')),
   ],
   // Petits dossiers (D90 ; D112 point 10 : renommer, menu « … »).
   petits: [
     L('← →', aTraduire('Mettre le petit dossier avec le dossier d’avant, d’après')),
     L('G', aTraduire('Le garder seul')),
     LT(aTraduire('J et K'), aTraduire('Petit dossier suivant, précédent')),
-    L('F2', aTraduire('Renommer le petit dossier affiché')),
-    LT(aTraduire('Maj+F10'), aTraduire('Menu « … » du petit dossier : renommer, réunir avec un autre dossier')),
+    L('F2', aTraduire('Renommer le petit dossier dont la ligne a le focus, sinon celui affiché')),
+    LT(aTraduire('Maj+F10'), aTraduire('Menu « … » du petit dossier dont la ligne a le focus, sinon de celui affiché : renommer, réunir avec un autre dossier')),
+    LT(aTraduire('Tab puis Entrée'), aTraduire('Sur une ligne de la liste : ouvrir ce petit dossier')),
   ],
   // Nommage (D112 point 11) : les noms proposés sont un seul arrêt de Tab, parcouru aux flèches.
   nommage: [

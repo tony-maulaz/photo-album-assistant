@@ -1980,14 +1980,17 @@ function ComparerGroupe({
       choix={(f, vertical) => {
         const x = de(f);
         const garde = aGarder(x.etat);
+        // Groupe accepté (« Revoir ») : l'autre sort tout de suite, par vous, sans rouvrir le groupe (`fixer` →
+        // `basculerAccepte`, C-9.12), comme la bande sur la page ; sinon un choix en attente d'« Accepter ».
+        const changer = (garder: boolean) => appliquer(valide ? fixer(plan, g, f.id, garder, uneSeule) : choisirPhoto(plan, g, f.id, garder && uneSeule));
         // L'état allumé est le choix (C-4.9) : « À garder » vert doux, « À écarter » neutre ; ils ne se ressemblent pas (C-9.2).
         return (
           <>
-            <button type="button" class={`garder${garde ? ' on' : ''}`} aria-pressed={garde} onClick={() => !garde && appliquer(choisirPhoto(plan, g, f.id, uneSeule))} title={uneSeule ? t`Garder celle-ci seule : les autres passent à écarter (touche ${photos.indexOf(x) + 1})` : t`Touche ${photos.indexOf(x) + 1}`}>
+            <button type="button" class={`garder${garde ? ' on' : ''}`} aria-pressed={garde} onClick={() => !garde && changer(true)} title={uneSeule ? t`Garder celle-ci seule : les autres passent à écarter (touche ${photos.indexOf(x) + 1})` : t`Touche ${photos.indexOf(x) + 1}`}>
               <Icone nom="coche" taille={vertical ? 20 : 16} />
               {t`Garder`}
             </button>
-            <button type="button" class={`ecarter${garde ? '' : ' on'}`} aria-pressed={!garde} onClick={() => garde && appliquer(choisirPhoto(plan, g, f.id, false))} title={t`Touche ${photos.indexOf(x) + 1}`}>
+            <button type="button" class={`ecarter${garde ? '' : ' on'}`} aria-pressed={!garde} onClick={() => garde && changer(false)} title={t`Touche ${photos.indexOf(x) + 1}`}>
               <Icone nom="croix" taille={vertical ? 20 : 16} />
               {t`Écarter`}
             </button>
@@ -2030,7 +2033,8 @@ function ComparerGroupe({
       }
       plusieurs={unePhoto && photos.length > 1 && <CasePlusieurs g={g} photos={photos} plusieurs={plusieurs} changer={changerPlusieurs} />}
       rienSupprime={etatGroupe}
-      basculer={(f) => appliquer(choisirPhoto(plan, g, f.id, uneSeule))}
+      // Touches 1 à 9 : dans un groupe accepté, l'autre sort sans le rouvrir (comme le segmenté) ; sinon le choix d'avant.
+      basculer={(f) => appliquer(valide ? fixer(plan, g, f.id, !aGarder(de(f).etat), uneSeule) : choisirPhoto(plan, g, f.id, uneSeule))}
       navigation={navigation}
     />
   );

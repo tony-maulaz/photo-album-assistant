@@ -318,15 +318,19 @@ export function renommerVers(id: string, nom: string | null) {
 }
 
 /**
- * Le clavier sur une ligne de la liste (réponses du 31.10) : chaque ligne est un arrêt de Tab ; Entrée ouvre le
- * dossier, F2 le renomme et Maj+F10 (ou la touche Menu) ouvre son menu « … », comme le clic droit. Une touche pressée
- * sur un bouton de la ligne (déplier, icônes, « … ») reste à ce bouton.
+ * Le clavier sur une ligne de la liste (réponses du 31.10) : chaque ligne est un arrêt de Tab (`role="button"`) ;
+ * Entrée ou Espace l'ouvrent, F2 la renomme et Maj+F10 (ou la touche Menu) ouvre son menu « … », comme le clic droit.
+ * F2 et Maj+F10 sont pris par la ligne même quand elle n'a pas d'actions (« Photos », « Mis de côté », « Autres
+ * fichiers ») ou quand le focus est sur un de ses boutons (déplier, icônes, « … ») : ils n'agissent que sur cette
+ * ligne, jamais sur le dossier affiché (le raccourci de la page). Entrée et Espace sur un bouton de la ligne restent
+ * à ce bouton ; le champ du renommage garde toutes ses touches.
  */
 function toucheLigne(e: KeyboardEvent, ouvrir: () => void, actions?: { renommer: () => void; menu: (ligne: HTMLElement) => void }) {
-  if (e.target !== e.currentTarget || e.ctrlKey || e.metaKey || e.altKey) return;
-  if (e.key === 'Enter') ouvrir();
-  else if (actions && e.key === 'F2') actions.renommer();
-  else if (actions && ((e.key === 'F10' && e.shiftKey) || e.key === 'ContextMenu')) actions.menu(e.currentTarget as HTMLElement);
+  if (e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement).closest('input, textarea')) return;
+  const surLigne = e.target === e.currentTarget;
+  if (surLigne && (e.key === 'Enter' || e.key === ' ')) ouvrir();
+  else if (e.key === 'F2') actions?.renommer();
+  else if ((e.key === 'F10' && e.shiftKey) || e.key === 'ContextMenu') actions?.menu(e.currentTarget as HTMLElement);
   else return;
   e.preventDefault();
   e.stopPropagation();
@@ -393,6 +397,7 @@ function Ligne({ d, profondeur, arbre, plat = false }: { d: DossierPlan; profond
         onDragEnd={glisse.finir}
         onClick={() => choisirVue(d.id)}
         tabIndex={0}
+        role="button"
         aria-current={actif ? 'true' : undefined}
         onKeyDown={(e) =>
           toucheLigne(
@@ -414,6 +419,8 @@ function Ligne({ d, profondeur, arbre, plat = false }: { d: DossierPlan; profond
         onContextMenu={(e) => {
           if (!avecMenu) return;
           e.preventDefault();
+          // Déjà ouvert par la touche Menu (son `keydown`) : le `contextmenu` qui suit ne le rouvre pas ailleurs.
+          if (menuDossier.value?.id === d.id && menuDossier.value.depuis === 'liste') return;
           ouvrirMenuDossier(d.id, e.clientX, e.clientY, e.currentTarget.querySelector<HTMLElement>('.plus-dossier'), 'liste');
         }}
         {...cible.props}
@@ -640,6 +647,7 @@ export function PanneauDossiers({ simple = false }: { simple?: boolean }) {
           {...deCote.props}
           onClick={() => choisirVue(VUE_MIS_DE_COTE)}
           tabIndex={0}
+          role="button"
           aria-current={vue.value === VUE_MIS_DE_COTE ? 'true' : undefined}
           onKeyDown={(e) => toucheLigne(e, () => choisirVue(VUE_MIS_DE_COTE))}
           title={t`Ce qui est écarté va ici, puis dans le dossier « ${nomsSortie().misDeCote} » de la sortie : rien n’est supprimé`}
@@ -653,6 +661,7 @@ export function PanneauDossiers({ simple = false }: { simple?: boolean }) {
           class={`ligne-dossier speciale${vue.value === VUE_AUTRES ? ' actif' : ''}`}
           onClick={() => choisirVue(VUE_AUTRES)}
           tabIndex={0}
+          role="button"
           aria-current={vue.value === VUE_AUTRES ? 'true' : undefined}
           onKeyDown={(e) => toucheLigne(e, () => choisirVue(VUE_AUTRES))}
           title={t`Ni photo ni vidéo : copiés dans « ${nomsSortie().autres} » avec leur chemin d’origine`}

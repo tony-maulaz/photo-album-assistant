@@ -2585,6 +2585,13 @@ kbd {
   cursor: grab;
 }
 
+/* Sous la photo, rien ne se glisse : la bande d'état ne se clique pas (réponses du 31.10), pas de main ; les boutons
+   de choix gardent la leur. */
+.legende-comparer,
+.legende-une {
+  cursor: default;
+}
+
 .volet {
   display: flex;
   flex-direction: column;

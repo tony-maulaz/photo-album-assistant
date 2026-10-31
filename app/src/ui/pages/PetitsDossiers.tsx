@@ -453,9 +453,10 @@ export function PagePetitsDossiers() {
     { libelle: t`Réunir avec un autre dossier…`, icone: 'reunir', detail: t`Ses photos y vont ; ce petit dossier disparaît.`, faire: () => setAutre(f) },
     ...(nomIA(f) ? [{ libelle: t`Le renommer « ${nomIA(f)!} »`, icone: 'etincelle' as const, detail: t`Nom proposé par l’IA.`, faire: () => prendreNomIA(f) }] : []),
   ];
-  const ouvrirMenu = (b: HTMLElement | null) => {
+  /** Le menu sous le bouton « … » de la tête ; `retour` : à qui rendre le focus à sa fermeture (le bouton, ou la ligne de la liste d'où il a été ouvert). */
+  const ouvrirMenu = (b: HTMLElement | null, retour: HTMLElement | null = b) => {
     const r = b?.getBoundingClientRect();
-    setMenu({ x: r?.left ?? 320, y: (r?.bottom ?? 160) + 4, retour: b });
+    setMenu({ x: r?.left ?? 320, y: (r?.bottom ?? 160) + 4, retour });
   };
 
   // Clavier : ← et → mettent avec le dossier d'avant ou d'après, G garde seul, J et K passent d'un petit dossier à
@@ -486,28 +487,32 @@ export function PagePetitsDossiers() {
   }, []);
   // Un autre petit dossier : la saisie du nom et le menu se ferment ; sauf s'il a été ouvert depuis sa ligne de la
   // liste par F2 ou Maj+F10 (`apresChoix`) : la saisie ou le menu s'ouvrent alors dans sa tête.
-  const apresChoix = useRef<'renommer' | 'menu' | null>(null);
+  const apresChoix = useRef<{ geste: 'renommer' | 'menu'; ligne: HTMLElement } | null>(null);
   useEffect(() => {
     const a = apresChoix.current;
     apresChoix.current = null;
-    setRenommer(a === 'renommer');
-    if (a === 'menu') ouvrirMenu(document.querySelector<HTMLElement>('.tete-petit .plus-dossier'));
+    setRenommer(a?.geste === 'renommer');
+    if (a?.geste === 'menu') ouvrirMenu(document.querySelector<HTMLElement>('.tete-petit .plus-dossier'), a.ligne);
     else setMenu(null);
   }, [courant?.cle]);
   /**
    * Le clavier sur une ligne de la liste (réponses du 31.10) : la ligne est un bouton (Tab, Entrée l'ouvre) ; F2 et
-   * Maj+F10 (ou la touche Menu) l'ouvrent et la renomment ou ouvrent son menu « … », celui de sa tête.
+   * Maj+F10 (ou la touche Menu) l'ouvrent et la renomment ou ouvrent son menu « … », celui de sa tête ; à la
+   * fermeture du menu, le focus revient à la ligne. Sur la ligne d'un dossier déjà rangé (sans menu), ces touches
+   * ne font rien : elles ne remontent pas au raccourci de la page, qui agirait sur le petit dossier affiché.
    */
   const toucheLigne = (ev: KeyboardEvent, e: Element) => {
-    const a = ev.key === 'F2' ? 'renommer' : (ev.key === 'F10' && ev.shiftKey) || ev.key === 'ContextMenu' ? 'menu' : null;
-    if (!a || !e.f || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    const geste = ev.key === 'F2' ? 'renommer' : (ev.key === 'F10' && ev.shiftKey) || ev.key === 'ContextMenu' ? 'menu' : null;
+    if (!geste || ev.ctrlKey || ev.metaKey || ev.altKey) return;
     ev.preventDefault();
     ev.stopPropagation();
+    if (!e.f) return;
+    const ligne = ev.currentTarget as HTMLElement;
     if (e.cle !== courant?.cle) {
-      apresChoix.current = a;
+      apresChoix.current = { geste, ligne };
       choisi.value = e.cle;
-    } else if (a === 'renommer') setRenommer(true);
-    else ouvrirMenu(document.querySelector<HTMLElement>('.tete-petit .plus-dossier'));
+    } else if (geste === 'renommer') setRenommer(true);
+    else ouvrirMenu(document.querySelector<HTMLElement>('.tete-petit .plus-dossier'), ligne);
   };
 
   const nbRattaches = rattaches.length;

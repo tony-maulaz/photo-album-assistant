@@ -265,7 +265,16 @@ export function dossiersANommer(plan: Plan, tous = false): CibleNommage[] {
  * « Ne pas toucher », et leurs sous-dossiers) : leur nom est déjà celui voulu (réponses du 31.10).
  */
 export function dossiersDejaNommes(plan: Plan): CibleNommage[] {
-  return dossiersANommer(plan, true).filter((c) => !estNomAutomatique(c.nom, plan.dossiers.get(c.dossier)?.tri?.nom) && !estNomDeSortie('captures', c.nom) && !gardeSaPlace(plan, c.dossier));
+  return dossiersNommes(plan).filter((c) => !estNomDeSortie('captures', c.nom) && !gardeSaPlace(plan, c.dossier));
+}
+
+/**
+ * Tous les dossiers au nom choisi (pas automatique) qui ont des photos, sans le filtre de « Déjà nommés » : un
+ * dossier gardé tel quel au nom à l'ancienne (« Ski_2024-02-10 ») est dans « À nommer » ; une fois renommé là, il
+ * est ici, et sa carte reste dans « À nommer » avec « renommé par vous » (page Nommage).
+ */
+export function dossiersNommes(plan: Plan): CibleNommage[] {
+  return dossiersANommer(plan, true).filter((c) => !estNomAutomatique(c.nom, plan.dossiers.get(c.dossier)?.tri?.nom));
 }
 
 function cheminTri(plan: Plan, id: string): string {

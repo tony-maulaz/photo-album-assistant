@@ -44,6 +44,7 @@ import {
   consigneNommageDossier,
   dossiersANommer,
   dossiersDejaNommes,
+  dossiersNommes,
   echantillon,
   estimationNommage,
   estNomAutomatique,
@@ -148,6 +149,15 @@ describe('nommage (étape 6, script 04)', () => {
     // L'ancienne valeur « ignorer » vaut « Ne pas toucher ».
     traiter('d:Paris_Lyon', 'ignorer' as 'garder');
     expect(dossiersDejaNommes(q).map((c) => c.nom)).toEqual(['Anniversaire_Lea_26.01.25']);
+    // Un dossier gardé tel quel au nom à l'ancienne est « À nommer » ; renommé, il n'entre pas dans « Déjà nommés »,
+    // mais il reste parmi les dossiers nommés (sa carte reste dans « À nommer », relecture du lot 6).
+    traiter('d:Annecy_2025-06-01', 'nettoyer');
+    expect(dossiersANommer(q).map((c) => c.nom)).toEqual(['Annecy_2025-06-01']);
+    renommerDossier(q, 'd:Annecy_2025-06-01', 'Ski_Annecy_01.06.25');
+    expect(dossiersANommer(q)).toEqual([]);
+    expect(dossiersDejaNommes(q).map((c) => c.nom)).not.toContain('Ski_Annecy_01.06.25');
+    expect(dossiersNommes(q).map((c) => c.nom)).toContain('Ski_Annecy_01.06.25');
+    expect(dossiersNommes(q).map((c) => c.nom)).toEqual(expect.arrayContaining(['Best_of', 'Mariage_Max', 'Captures_ecran']));
   });
 
   it('« deviendra « … » » : seulement si le nom change en devenant un nom de dossier (réponses du 31.10)', () => {

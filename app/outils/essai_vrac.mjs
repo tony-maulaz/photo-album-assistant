@@ -957,11 +957,40 @@ try {
   // « À accepter » : un groupe accepté se replie à sa place (D100 levée) ; « Annuler » le rouvre.
   const aRelire = await page.locator('.carte-doublons:not(.repliee)').count();
   const toutes = await page.locator('.carte-doublons').count();
+  const cleAcceptee = await page.locator('.carte-doublons:not(.repliee)').first().getAttribute('data-cle');
   await page.locator('.carte-doublons:not(.repliee)').first().locator('[data-action="accepter"]').click();
   await page.waitForFunction((n) => document.querySelectorAll('.carte-doublons:not(.repliee)').length === n - 1, aRelire);
   const resteLa = (await page.locator('.carte-doublons').count()) === toutes;
   // L'en-tête dit le geste à défaire (« Annuler : accepter 1 copie »), actif (tour 1 du lot 4, B1).
   const annulerEntete = await page.locator('.ligne-etape .bouton-annuler').evaluate((b) => ({ texte: b.textContent.replace(/\s+/g, ' ').trim(), actif: !b.disabled }));
+  // Le groupe accepté, revu dans Comparer (relecture du lot 6) : « Écarter » sous une photo gardée l'écarte par vous,
+  // sans rouvrir le groupe (« Accepté » reste, C-9.12) ; Ctrl+Z le défait, sans fermer la vue.
+  {
+    // Juste après « Accepter », un clic est ignoré 0,5 s (garde du double-clic) : on attend un peu.
+    await page.waitForTimeout(800);
+    await page.locator(`.carte-doublons.repliee[data-cle="${cleAcceptee}"]`).getByRole('button', { name: 'Revoir' }).click();
+    await page.locator(`article.carte-doublons[data-cle="${cleAcceptee}"]`).waitFor({ timeout: 5000 });
+    await page.locator(`article.carte-doublons[data-cle="${cleAcceptee}"]`).getByRole('button', { name: 'Comparer en grand' }).click();
+    await comparateur.locator('.numero-volet').first().waitFor();
+    await page.waitForTimeout(300);
+    const etatGroupe = async () => ((await comparateur.locator('.rien-supprime-vue').textContent()) ?? '').trim();
+    const LIRE = () => [...document.querySelectorAll('.comparateur .badge-photo')].filter((b) => !b.closest('.vignette-comparer')).map((b) => `${b.dataset.sort}:${b.dataset.origine}:${b.hasAttribute('data-decide') ? 'plein' : 'bord'}`).join('|');
+    const accepte = await etatGroupe();
+    const b0 = await page.evaluate(LIRE);
+    await comparateur.locator(':is(.cmp-carte, .legende-une):has(.badge-photo[data-sort=garder]) .choix-photo button.ecarter').first().click();
+    await page.waitForFunction((a) => [...document.querySelectorAll('.comparateur .badge-photo')].filter((b) => !b.closest('.vignette-comparer')).map((b) => `${b.dataset.sort}:${b.dataset.origine}:${b.hasAttribute('data-decide') ? 'plein' : 'bord'}`).join('|') !== a, b0);
+    const b1 = await page.evaluate(LIRE);
+    const apres = await etatGroupe();
+    verifier(
+      /^Accepté/.test(accepte) && /^Accepté/.test(apres) && b1.split('|').includes('ecarter:vous:plein'),
+      `Comparer, groupe accepté : « Écarter » sous une photo gardée ${b0} → ${b1}, le groupe reste « ${apres} »`,
+    );
+    await page.keyboard.press('Control+z');
+    await page.waitForFunction((a) => [...document.querySelectorAll('.comparateur .badge-photo')].filter((b) => !b.closest('.vignette-comparer')).map((b) => `${b.dataset.sort}:${b.dataset.origine}:${b.hasAttribute('data-decide') ? 'plein' : 'bord'}`).join('|') === a, b0);
+    verifier((await comparateur.count()) === 1 && /^Accepté/.test(await etatGroupe()), 'Comparer, groupe accepté : Ctrl+Z défait l’écart sans fermer, le groupe reste accepté');
+    await page.keyboard.press('Escape');
+    await comparateur.waitFor({ state: 'detached' });
+  }
   await page.evaluate(() => document.activeElement?.blur());
   await page.keyboard.press('Control+z');
   await page.waitForFunction((n) => document.querySelectorAll('.carte-doublons:not(.repliee)').length === n, aRelire);
@@ -1571,7 +1600,19 @@ try {
     verifier(titreMenu === suivante && retour === suivante && (await ligneDe('Ko_Samui').getAttribute('aria-current')) === 'true', `Maj+F10 sur la ligne « ${suivante} » : son menu (« ${titreMenu} »), sans l’ouvrir ; Échap rend le focus à la ligne`);
     await page.keyboard.press('Enter');
     await page.waitForFunction((n) => document.querySelector('.arbre .ligne-dossier.actif .nom-dossier')?.textContent === n, suivante);
-    verifier((await ligne.getAttribute('aria-current')) === 'true', `Entrée sur la ligne ouvre « ${suivante} »`);
+    verifier((await ligne.getAttribute('aria-current')) === 'true' && (await ligne.getAttribute('role')) === 'button', `Entrée sur la ligne ouvre « ${suivante} » (role « button »)`);
+    // F2 et Maj+F10 sur une ligne sans menu (« Photos ») : rien, ni sur elle ni sur le dossier affiché (relecture du
+    // lot 6 : la touche remontait au raccourci de la page).
+    {
+      const racine = page.locator('.arbre .ligne-dossier', { has: page.locator('.nom-dossier', { hasText: /^Photos$/ }) }).first();
+      await racine.focus();
+      await page.keyboard.press('F2');
+      await page.keyboard.press('Shift+F10');
+      await page.waitForTimeout(300);
+      const rien = (await page.locator('.ligne-dossier .renommage, .tete-vue .renommage').count()) === 0 && (await menu.count()) === 0;
+      await page.keyboard.press('Escape');
+      verifier(rien && (await ligne.getAttribute('aria-current')) === 'true', `F2 et Maj+F10 sur la ligne « Photos » : ni renommage ni menu, « ${suivante} » reste affiché`);
+    }
     await ligneDe('Ko_Samui').locator('.nom-dossier').click();
     await page.evaluate(() => document.activeElement?.blur?.());
   }
@@ -1794,7 +1835,14 @@ try {
       const tete = await page.locator('.tete-petit h2').innerText();
       await page.keyboard.press('Escape');
       await menuPetit.waitFor({ state: 'detached' });
-      verifier(titre === nomAutre && tete === nomAutre, `liste des petits dossiers : Maj+F10 sur « ${nomAutre} » l’ouvre avec son menu « … » (« ${titre} »)`);
+      const retour = await page.evaluate(() => document.activeElement?.classList.contains('ligne-liste-petit') ? document.activeElement.querySelector('.nom-dossier')?.textContent : null);
+      verifier(titre === nomAutre && tete === nomAutre && retour === nomAutre, `liste des petits dossiers : Maj+F10 sur « ${nomAutre} » l’ouvre avec son menu « … » (« ${titre} ») ; Échap rend le focus à sa ligne (${retour})`);
+      // Une ligne toutes les 48 px, comme à Lieux et sorties (contrôle du lot 6, m3).
+      const pas = await page.evaluate(() => {
+        const r = [...document.querySelectorAll('.liste-petits .ligne-liste-petit')].map((x) => x.getBoundingClientRect());
+        return [...new Set(r.slice(1).map((b, i) => Math.round(b.top - r[i].top)))];
+      });
+      verifier(pas.length === 1 && pas[0] === 48, `liste des petits dossiers : 48 px d’une ligne à l’autre (${pas.join(', ')})`);
     }
     await page.locator('.ligne-liste-petit', { hasText: premierPetit }).click();
     await page.waitForFunction((n) => document.querySelector('.tete-petit h2')?.textContent === n, premierPetit);
@@ -2180,6 +2228,28 @@ try {
       await page.keyboard.press('Escape');
       await page.waitForFunction(() => document.querySelector('.page-selection [data-action=menu-liste]')?.getAttribute('aria-expanded') !== 'true', null, { timeout: 3000 }).catch(() => {});
       if ((await menuListe.getAttribute('aria-expanded')) === 'true') await page.mouse.click(700, 500);
+    }
+    // Espace sur une ligne de la liste ouvre la sortie, et ne met pas les photos choisies dans l'album (relecture du
+    // lot 6 : la garde de la page ne voyait pas la ligne, sans rôle).
+    {
+      const tuile = page.locator('.page-selection .tuile').nth(0);
+      await tuile.click();
+      const avant = await tuile.locator('.badge-photo').getAttribute('data-sort');
+      if (await menuListe.count()) await menuListe.click();
+      const actives = page.locator('.page-selection .panneau-dossiers .ligne-dossier.actif');
+      const ligne = (await actives.count()) ? actives.first() : page.locator('.page-selection .panneau-dossiers .ligne-dossier').first();
+      const role = await ligne.getAttribute('role');
+      await ligne.focus();
+      await page.keyboard.press(' ');
+      await page.waitForTimeout(500);
+      const apres = await page.locator('.page-selection .tuile').nth(0).locator('.badge-photo').getAttribute('data-sort');
+      verifier(role === 'button' && apres === avant, `Sélection : Espace sur une ligne de la liste (role « ${role} ») ne met pas la photo choisie dans l’album (${avant} → ${apres})`);
+      if (await menuListe.count()) {
+        await page.keyboard.press('Escape');
+        await page.waitForFunction(() => document.querySelector('.page-selection [data-action=menu-liste]')?.getAttribute('aria-expanded') !== 'true', null, { timeout: 3000 }).catch(() => {});
+        if ((await menuListe.getAttribute('aria-expanded')) === 'true') await page.mouse.click(700, 500);
+      }
+      await page.evaluate(() => document.activeElement?.blur?.());
     }
     await page.locator('.page-selection .tuile').nth(0).click();
     await page.locator('.page-selection .tuile').nth(1).click({ modifiers: ['Control'] });

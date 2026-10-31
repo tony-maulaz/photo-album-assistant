@@ -9,7 +9,9 @@
 // `traductions.test.ts` vérifie que chaque texte marqué a sa traduction.
 // Un même mot français qui a deux sens (« Sortie » : l'étape qui crée la sortie, ou une excursion) porte son
 // sens à la fin de la clé, après « || » : t`Sortie||excursion` s'affiche « Sortie » en français et a sa propre
-// traduction (« Outing »), distincte de celle de t`Sortie` (« Output »).
+// traduction (« Outing »), distincte de celle de t`Sortie` (« Output »). Un seul « || », tout au bout de la clé
+// (aucune valeur ni aucun texte après : ils seraient ôtés avec le sens) ; jamais dans un `pluriel`, dont la forme
+// plurielle par défaut ajouterait son « s » au sens. `traductions.test.ts` le vérifie.
 
 import { EN } from '../traductions/en';
 

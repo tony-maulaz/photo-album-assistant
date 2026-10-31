@@ -107,10 +107,11 @@
   min-width: 0;
 }
 
-/* L'icône calendrier du nom actuel et sa bulle (réponses du 31.10, comme au Tri) : cible de 24 px qui ne grandit pas
-   la ligne grise. */
+/* L'icône calendrier du nom actuel et sa bulle (réponses du 31.10, comme au Tri) : sans « · », 4 px après le texte ;
+   cible de 24 px qui ne grandit pas la ligne grise. */
 .nom-actuel .icone-bulle {
   vertical-align: middle;
+  margin-left: var(--e1);
 }
 
 .nom-actuel button.bouton-bulle {

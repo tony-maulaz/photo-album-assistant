@@ -58,6 +58,26 @@ export function textesMarques(src: string): string[] {
   return textes.filter(Boolean);
 }
 
+/** Formes données à `pluriel(n, '…', '…')` dans un fichier source (le pluriel par défaut ajoute un « s » au bout). */
+function formesPluriel(src: string): string[] {
+  const formes: string[] = [];
+  const visiter = (n: unknown): void => {
+    if (Array.isArray(n)) return n.forEach(visiter);
+    if (!n || typeof n !== 'object') return;
+    const x = n as Noeud;
+    if (x.type === 'CallExpression' && (x.callee as Noeud).type === 'Identifier' && (x.callee as Noeud).name === 'pluriel') {
+      const args = x.arguments as Noeud[];
+      for (const a of args.slice(1)) {
+        const texte = litteral(a);
+        if (texte !== null) formes.push(texte);
+      }
+    }
+    for (const [cle, v] of Object.entries(x)) if (cle !== 'parent' && v && typeof v === 'object') visiter(v);
+  };
+  visiter(parseAst(src, { lang: 'tsx' }));
+  return formes;
+}
+
 const valeurs = (texte: string) => [...texte.matchAll(/\{(\d+)\}/g)].map((m) => m[1]).sort().join(',');
 
 describe('traductions anglaises', () => {
@@ -103,6 +123,29 @@ describe('traductions anglaises', () => {
     } finally {
       definirLangue('fr');
     }
+  });
+
+  it('un sens « || » : un seul, au bout de la clé (ni valeur {n} ni texte vide après), jamais dans un pluriel', () => {
+    // `t` ôte tout ce qui suit « || » : une valeur ou un texte placés après disparaîtraient en silence ; le pluriel
+    // par défaut ajouterait son « s » au sens (« sortie||excursions »), et le français perdrait le sien.
+    const fautes = parFichier.flatMap(({ fichier, textes }) =>
+      textes
+        .filter((x) => x.includes('||'))
+        .filter((x) => {
+          const parties = x.split('||');
+          return parties.length !== 2 || !parties[0] || !/^[a-zà-ÿ ]+$/i.test(parties[1]);
+        })
+        .map((x) => `${fichier} : ${x}`),
+    );
+    const pluriels = fichiers(SRC).flatMap((f) =>
+      formesPluriel(readFileSync(f, 'utf8'))
+        .filter((x) => x.includes('||'))
+        .map((x) => `${relative(SRC, f)} : pluriel « ${x} »`),
+    );
+    expect([...fautes, ...pluriels]).toEqual([]);
+    // Le contrôle lui-même : une clé fautive est bien vue.
+    expect(formesPluriel("pluriel(n, 'sortie||excursion')")).toEqual(['sortie||excursion']);
+    expect(textesMarques('t`Sortie||excursion ${x}`')[0].split('||')[1]).toBe('excursion {0}');
   });
 
   it('une même phrase n’est pas traduite de deux façons', () => {

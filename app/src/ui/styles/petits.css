@@ -54,10 +54,12 @@
   font-weight: 400;
 }
 
-/* Une ligne de dossier commune (C-7.7), en bouton : le nom, puis la date et l'état écrit ; le nombre de photos au bout. */
+/* Une ligne de dossier commune (C-7.7), en bouton : le nom, puis la date et l'état écrit ; le nombre de photos au bout.
+   Le bord de 1 px du bouton est pris sur la marge du haut et du bas : 47 px de haut, 48 d'une ligne à l'autre, comme
+   à Lieux et sorties (réponses du 31.10). */
 button.ligne-liste-petit {
   width: calc(100% - 2 * var(--e2));
-  padding: var(--e1) var(--e2) var(--e1) var(--e3);
+  padding: calc(var(--e1) - 1px) var(--e2) calc(var(--e1) - 1px) var(--e3);
   border-color: transparent;
   background: none;
   color: var(--texte);

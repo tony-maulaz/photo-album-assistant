@@ -10,7 +10,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/ho
 import { blocCalendrier, evenementsAutour, evenementsPendantPhotos, evenementsUtiles, type EvenementCalendrier } from '../../lib/ics';
 import { aTraduire, t } from '../../lib/langue';
 import { cleNom } from '../../lib/noms';
-import { dossiersANommer, dossiersDejaNommes, estNomAutomatique, estimationNommage, lireNommage, nomDeviendra, nomsPossibles, normaliserNom, requeteNommage, respecteConvention, type CibleNommage, type NomPropose, type NomsPossibles } from '../../lib/nommage';
+import { dossiersANommer, dossiersDejaNommes, dossiersNommes, estNomAutomatique, estimationNommage, lireNommage, nomDeviendra, nomsPossibles, normaliserNom, requeteNommage, respecteConvention, type CibleNommage, type NomPropose, type NomsPossibles } from '../../lib/nommage';
 import { combiner, renommerDossier, type FichierPlan, type Modification, type Plan } from '../../lib/plan';
 import { cleAnalyse } from '../../navigateur/analyses';
 import { executerRequete } from '../../navigateur/executeur';
@@ -317,12 +317,7 @@ function Carte({
             {dates.length > 1 && dates[0].slice(0, 10) !== dates.at(-1)!.slice(0, 10) ? ` – ${jourCourt(dates.at(-1))}` : ''} · {pluriel(c.photos.length, 'photo')}
             {c.parent ? ` · ${t`dans ${c.parent}`}` : ''}
             {origine && !renomme ? ` · ${t`votre dossier d’origine`}` : ''}
-            {calendrier.liste.length > 0 && (
-              <>
-                {' · '}
-                <BulleCalendrier liste={calendrier.liste} {...(calendrier.retenu ? { retenu: calendrier.retenu } : {})} enTete={t`Votre calendrier pendant ce dossier`} taille={14} />
-              </>
-            )}
+            {calendrier.liste.length > 0 && <BulleCalendrier liste={calendrier.liste} {...(calendrier.retenu ? { retenu: calendrier.retenu } : {})} enTete={t`Votre calendrier pendant ce dossier`} taille={14} />}
           </span>
           {renomme && (
             <span class="nom-renomme">
@@ -474,11 +469,14 @@ export function PageNommage() {
   const renomme = (c: CibleNommage) => renommes[c.dossier] !== undefined && renommes[c.dossier] !== c.nom;
   // Renommé ici depuis « À nommer » (son nom d'avant était automatique) : sa carte y reste, avec son nouveau nom.
   const venuDAuto = (id: string) => renommes[id] !== undefined && estNomAutomatique(renommes[id], s.plan.dossiers.get(id)?.tri?.nom);
+  // Cherchés parmi tous les dossiers nommés, pas seulement « Déjà nommés » : un dossier gardé tel quel au nom à
+  // l'ancienne, renommé ici, n'y entre pas (réponses du 31.10) et sa carte doit rester.
+  const nommes = useMemo(() => dossiersNommes(s.plan), [versionPlan.value]);
   const cartesANommer = useMemo(() => {
     const presents = new Set(aNommer.map((c) => c.dossier));
-    const faits = deja.filter((c) => !presents.has(c.dossier) && venuDAuto(c.dossier));
+    const faits = nommes.filter((c) => !presents.has(c.dossier) && venuDAuto(c.dossier));
     return faits.length ? [...aNommer, ...faits] : aNommer;
-  }, [aNommer, deja, renommes]);
+  }, [aNommer, nommes, renommes]);
   const automatiques = useMemo(() => new Set(aNommer.map((c) => c.dossier)), [aNommer]);
   // Même objet tant que l'IA n'a rien ajouté : les noms possibles ne sont recalculés qu'au besoin. Un calcul par
   // onglet : les numéros des noms en double (« … 2 ») ne dépendent que des dossiers de l'onglet.

@@ -59,14 +59,11 @@ export const TEXTES: Record<string, string> = {
 
   // Raccourcis et Aide.
   'Maj+F10 ou clic droit': 'Shift+F10 or right-click',
-  'Menu « … » du dossier : renommer, réunir, mettre dans un autre dossier, retirer s’il est vide': 'Folder “…” menu: rename, gather, put in another folder, remove if empty',
   'Mettre le petit dossier avec le dossier d’avant, d’après': 'Put the small folder with the folder before, after',
   'Le garder seul': 'Keep it alone',
   'J et K': 'J and K',
   'Petit dossier suivant, précédent': 'Next, previous small folder',
-  'Renommer le petit dossier affiché': 'Rename the small folder shown',
   'Maj+F10': 'Shift+F10',
-  'Menu « … » du petit dossier : renommer, réunir avec un autre dossier': 'Small folder “…” menu: rename, gather with another folder',
   ' : rattachez-les à une sortie voisine, ou gardez-les à part ; le crayon, F2 ou le menu « … » les renomment.': ': attach them to a neighbouring outing, or keep them apart; the pencil, F2 or the “…” menu rename them.',
   'Le menu « … » d’un dossier (au bout de sa ligne, à côté de son nom en haut, au clic droit ou avec Maj+F10) le renomme, le réunit avec un autre, le met dans un autre dossier (il en devient un sous-dossier) ou le retire s’il est vide. Glisser un dossier sur un autre les réunit aussi ; double-cliquez sur un nom, ou F2, pour le renommer. Dans un dossier de plusieurs jours, chaque journée a son titre, avec les événements du calendrier (un clic choisit leurs photos) ; « Nouveau dossier avec cette journée » la sort du dossier. « Chronologie » montre les dossiers sur une ligne de temps.':
     'A folder’s “…” menu (at the end of its line, next to its name at the top, with a right-click or Shift+F10) renames it, gathers it with another, puts it in another folder (it becomes a subfolder) or removes it if it is empty. Dragging a folder onto another also gathers them; double-click a name, or press F2, to rename it. In a folder of several days, each day has its title, with the calendar events (a click chooses their photos); “New folder with this day” takes it out of the folder. “Timeline” shows the folders on a timeline.',
