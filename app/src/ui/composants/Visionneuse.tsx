@@ -125,7 +125,7 @@ export function DialogueDeplacer() {
 
   const dossiers = useMemo(
     () =>
-      [...s.plan.dossiers.values()].map((d) => ({ id: d.id, chemin: d.parent === null ? t`Photos (racine)` : cheminDossier(s.plan, d.id) })).sort((a, b) => a.chemin.localeCompare(b.chemin, 'fr', { numeric: true })),
+      [...s.plan.dossiers.values()].map((d) => ({ id: d.id, chemin: d.parent === null ? t`Photos` : cheminDossier(s.plan, d.id) })).sort((a, b) => a.chemin.localeCompare(b.chemin, 'fr', { numeric: true })),
     [versionPlan.value],
   );
   const q = simplifier(requete.trim());

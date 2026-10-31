@@ -180,11 +180,10 @@ export const TEXTES: Record<string, string> = {
   'même sortie ?': 'same outing?',
   'Photos prises juste avant ou après celles de « {0} », au même endroit : la même sortie ?': 'Photos taken just before or after those of “{0}”, at the same place: the same outing?',
   '{0} — {1} photos, {2} vidéos': '{0} — {1} photos, {2} videos',
-  'Photos (racine)': 'Photos (top level)',
   ' (dont {0} directement)': ' (of which {0} directly)',
   Déplier: 'Show',
   vide: 'empty',
-  'Mis de côté': 'Set aside',
+  'Mis de côté': 'Set-aside folder',
   'Ni photo ni vidéo : copiés dans « {0} » avec leur chemin d’origine':
     'Neither photos nor videos: copied to “{0}” with their original path',
   'Autres fichiers': 'Other files',

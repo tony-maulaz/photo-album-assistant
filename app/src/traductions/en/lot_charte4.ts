@@ -66,7 +66,7 @@ export const TEXTES: Record<string, string> = {
   'Les photos en grand, une à la fois (touche T)': 'The photos in large, one at a time (T key)',
   'Grandes, Nouvelles, piles, jour, appareil, indicateurs, ordre': 'Large, New, stacks, day, camera, indicators, order',
   // Doublons dans le cadre : le plein qui nomme ce qu'il garde, les menus de portée, la ligne de chaque exemplaire.
-  'Rien n’est supprimé : ce que vous écartez va dans « Mis de côté ».': 'Nothing is deleted: what you set aside goes to “Set aside”.',
+  'Rien n’est supprimé : ce que vous écartez va dans « Mis de côté ».': 'Nothing is deleted: what you set aside goes to the “Set-aside folder”.',
   'Choisir la journée ou le dossier affiché (N : suivant, P : précédent)': 'Choose the day or folder shown (N: next, P: previous)',
   'Accepter : écarter les {0}': 'Accept: set aside all {0}',
   'Accepter : garder les {0}': 'Accept: keep all {0}',

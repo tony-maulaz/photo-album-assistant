@@ -7,6 +7,9 @@
 // En anglais, `t` cherche la traduction dans `src/traductions/en/` : la clé est
 // le texte français, chaque `${…}` y devenant {0}, {1}… dans l'ordre. Le test
 // `traductions.test.ts` vérifie que chaque texte marqué a sa traduction.
+// Un même mot français qui a deux sens (« Sortie » : l'étape qui crée la sortie, ou une excursion) porte son
+// sens à la fin de la clé, après « || » : t`Sortie||excursion` s'affiche « Sortie » en français et a sa propre
+// traduction (« Outing »), distincte de celle de t`Sortie` (« Output »).
 
 import { EN } from '../traductions/en';
 
@@ -47,10 +50,13 @@ export function cleTexte(morceaux: readonly string[]): string {
   return morceaux.reduce((cle, m, i) => (i === 0 ? m : `${cle}{${i - 1}}${m}`), '');
 }
 
+/** Le sens d'un mot qui en a deux, à la fin de la clé (« Sortie||excursion ») : jamais affiché. */
+const SENS = /\|\|[^|]*$/;
+
 /** Texte dans la langue de l'interface (le français si une traduction manque). */
 export function t(texte: string | TemplateStringsArray, ...valeurs: unknown[]): string {
   const cle = typeof texte === 'string' ? texte : cleTexte(texte);
-  let traduit = cle;
+  let traduit = cle.replace(SENS, '');
   if (courante === 'en') {
     const en = EN[cle];
     if (en !== undefined) traduit = en;

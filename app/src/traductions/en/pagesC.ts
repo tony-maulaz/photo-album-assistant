@@ -65,9 +65,8 @@ export const TEXTES: Record<string, string> = {
   Réglages: 'Settings',
 
   // Organiser.tsx
-  'Mis de côté': 'Set aside',
+  'Mis de côté': 'Set-aside folder',
   'Autres fichiers': 'Other files',
-  'Photos (racine)': 'Photos (top level)',
   '{0} (moins de {1} photos)': '{0} (fewer than {1} photos)',
   'petit dossier': 'small folder',
   'petits dossiers': 'small folders',

@@ -1554,6 +1554,30 @@ avait pas pour un seul dossier). Un message qui propose d'annuler son geste ne l
 propose plus quand un autre geste est venu depuis (défaut relevé à Petits dossiers,
 corrigé pour toutes les pages).
 
+Réponses du 31.10 (questions ouvertes après la validation groupée des sous-lots
+2d à 5 ; lot 6) : dans « Comparer en grand », le badge reste sous chaque photo
+pour dire qui a décidé, mais ne se clique plus (ni bouton, ni main, ni arrêt de
+Tab) : le segmenté « Garder | Écarter » (les quatre choix à la Sélection) fait
+le geste. Au Nommage, la ligne « Calendrier : … » d'avant revient en icône
+calendrier et bulle, comme au Tri, au bout de la ligne du nom actuel ;
+« deviendra « … » » se cache quand le nom tapé ou proposé est déjà exactement
+au format final ; « Déjà nommés » ne montre ni le dossier des captures, ni les
+dossiers gardés tels quels à l'étape Dossiers (« Garder, nettoyer », « Ne pas
+toucher »), et son compte suit. Le bandeau « Le dossier à trier a changé »
+passe en brun, la couleur « à faire » de la frise. « Photos (racine) » devient
+« Photos ». En anglais, le dossier « Mis de côté » devient « Set-aside folder »,
+l'onglet « Écartées » reste « Set aside » (le nom écrit sur le disque ne change
+pas) ; le badge « Sortie » du Tri (une excursion) devient « Outing », distinct
+de l'étape Sortie (« Output ») par un sens écrit à la fin de sa clé
+(`Sortie||excursion`, `lib/langue.ts`). Les lignes des listes de dossiers de
+Lieux et sorties et de Petits dossiers s'atteignent au Tab : Entrée ouvre, Tab
+atteint le « … » de la ligne, Maj+F10 ouvre son menu. La liste de Lieux et
+sorties revient à 48 px par ligne (nom sur 18 px, période sur 20, sans écart).
+Le bandeau des copies du Tri garde sa portée, le bouton IA de Doublons ne
+change pas, « Nommés » ne montre pas de lieu sans photo, Petits dossiers n'a
+pas de « Chercher ». Le renommage de la maison dans les autres albums n'est pas
+traité : l'utilisateur ne rouvre jamais un projet terminé.
+
 ## 2. Calibrations sur photos réelles
 
 | Mesure | Valeurs observées | Conséquence |

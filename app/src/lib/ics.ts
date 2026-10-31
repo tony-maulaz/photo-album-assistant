@@ -447,6 +447,23 @@ export function evenementDesPhotos(evts: EvenementCalendrier[], dates: string[])
   return meilleur;
 }
 
+/**
+ * Les événements du calendrier pendant des photos (la bulle de l'icône calendrier, C-4.13 ; Tri et Nommage) : ceux
+ * qui chevauchent leurs jours (`du`, `au` : « AAAA-MM-JJ »), par date de début ; celui de la plupart des photos
+ * (`retenu`, `evenementDesPhotos`) d'abord. Sans dates, aucun.
+ */
+export function evenementsPendantPhotos(evts: EvenementCalendrier[], du: string | undefined, au: string | undefined, dates: string[]): { liste: EvenementCalendrier[]; retenu?: EvenementCalendrier } {
+  if (!du || !au) return { liste: [] };
+  const pendant = evts
+    .filter((e) => {
+      const [d1, d2] = jours(e);
+      return d1 <= au && d2 >= du;
+    })
+    .sort((a, b) => a.debut.localeCompare(b.debut));
+  const retenu = pendant.length ? evenementDesPhotos(pendant, dates)?.evenement : undefined;
+  return { liste: retenu ? [retenu, ...pendant.filter((e) => e !== retenu)] : pendant, ...(retenu ? { retenu } : {}) };
+}
+
 /** Un événement montré avec des photos (D94) et le nombre de celles prises pendant. */
 export interface EvenementDesPhotos {
   evenement: EvenementCalendrier;

@@ -330,7 +330,7 @@ const PLEIN = 'article.carte-doublons > header [data-action=accepter].principal'
 
 /** Les photos de la racine : celles à trier, tant que le dossier est en vrac. */
 function nomRacine(vrac: boolean): string {
-  return vrac ? t`Photos à trier` : t`Photos (racine)`;
+  return vrac ? t`Photos à trier` : t`Photos`;
 }
 
 /** « 2 photos écartées : dans « Mis de côté » » (le mot de la barre du bas, C-10.2 ; le dossier technique est dans l'infobulle de « Mis de côté »). */
@@ -646,7 +646,7 @@ function Emplacement({ f }: { f: FichierPlan }) {
 /** Le dossier où le plan range la photo, s'il n'est pas celui de la source ; sinon `null`. */
 function rangeeDans(s: Session, f: FichierPlan): string | null {
   const rangee = cheminDossier(s.plan, f.dossier);
-  return f.statut === 'archive' && rangee !== dossierSource(f) ? rangee || t`Photos (racine)` : null;
+  return f.statut === 'archive' && rangee !== dossierSource(f) ? rangee || t`Photos` : null;
 }
 
 /**
@@ -713,7 +713,7 @@ function lignesPhoto(g: GroupeDoublons, x: PhotoDuGroupe, c: Comparaison, avis?:
   const s = session.value!;
   const { m, f } = x;
   const r = g.remplacement;
-  const nomDossier = (id: string) => cheminDossier(s.plan, id) || t`Photos (racine)`;
+  const nomDossier = (id: string) => cheminDossier(s.plan, id) || t`Photos`;
   const remarque = c.remarques.get(m.id);
   const rangee = rangeeDans(s, f);
   return [
@@ -1974,8 +1974,9 @@ function ComparerGroupe({
         const x = de(f);
         return { classe: x.etat, libelle: motEtat(x.etat, valide), icone: aGarder(x.etat) ? 'coche' : 'croix' };
       }}
-      // La même bande que sur la page (D112), qui se clique de même ; le numéro de la photo est sur sa ligne.
-      badge={(f) => badgeDoublon(g, de(f), { valide, avis, seule: uneSeule, agir: (faire) => appliquer(faire()) })}
+      // La même bande que sur la page (D112), sans clic : elle dit qui a décidé, « Garder | Écarter » dessous fait le
+      // geste (réponses du 31.10) ; le numéro de la photo est sur sa ligne.
+      badge={(f) => badgeDoublon(g, de(f), { valide, avis, seule: uneSeule })}
       choix={(f, vertical) => {
         const x = de(f);
         const garde = aGarder(x.etat);

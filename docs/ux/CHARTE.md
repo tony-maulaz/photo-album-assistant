@@ -574,7 +574,7 @@ Chronologie, icônes et bulles, recherche par événement, menu « … » et ses
 « Mettre dans un autre dossier », Petits dossiers : ligne, rôles, F2 et menu, 1280×580),
 `essai_charte.mjs` (page « lieux-menu », Chronologie).
 
-**Hors É16** : « Photos (racine) » devient « Photos » (§ 5 de la proposition, avec la Sélection) ;
+**Hors É16** : « Photos (racine) » devient « Photos » (§ 5 de la proposition, avec la Sélection ; fait au lot 6, réponses du 31.10) ;
 « Chercher » à Petits dossiers (inventaire § 19) ; la Chronologie elle-même (sa lisibilité).
 
 État du code (31.10) : É16 appliquée (étape 4 des retours du 29.10), pas encore commitée.

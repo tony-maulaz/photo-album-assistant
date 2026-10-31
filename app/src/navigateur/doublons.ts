@@ -56,7 +56,7 @@ function nomJour(jour: string): string {
 }
 
 export function nomLot(plan: Plan, lot: string): string {
-  return lot.startsWith(PREFIXE_JOUR) ? nomJour(lot.slice(PREFIXE_JOUR.length)) : cheminDossier(plan, lot) || t`Photos (racine)`;
+  return lot.startsWith(PREFIXE_JOUR) ? nomJour(lot.slice(PREFIXE_JOUR.length)) : cheminDossier(plan, lot) || t`Photos`;
 }
 
 /**

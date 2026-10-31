@@ -78,7 +78,7 @@ export const TEXTES: Record<string, string> = {
   'Déjà écartée comme floue avant l’application : elle reste écartée, sauf si vous la gardez.': 'Already set aside as blurry before this application: it stays set aside, unless you keep it.',
   'G ou S': 'G or S',
   'Elle reste, même si vous changez le réglage (touche G ou S)': 'It stays, even if you change the setting (G or S key)',
-  'Nette mais ratée : elle part dans « Mis de côté » (touche X)': 'Sharp but failed: it goes to “Set aside” (X key)',
+  'Nette mais ratée : elle part dans « Mis de côté » (touche X)': 'Sharp but failed: it goes to the “Set-aside folder” (X key)',
   'Retirer mon choix': 'Remove my choice',
   'La photo revient à la proposition : le réglage, l’avis de l’IA ou « Écartée avant » (touche Suppr)': 'The photo goes back to the proposal: the setting, the AI’s advice or “Set aside before” (Delete key)',
   'La photo en grand (double-clic ou Entrée)': 'The photo large (double-click or Enter)',
@@ -96,7 +96,7 @@ export const TEXTES: Record<string, string> = {
     'Each photo gets a sharpness score, computed on this computer: the crisper the edges, the higher the score. The setting sets aside photos whose score is below a threshold, calibrated on real photos. A dark photo or an intended blur can fool the measure: check the photos marked “?”, or ask the AI’s opinion.',
   // Floues : l'Aide de l'étape et la barre du bas.
   'Les photos sont classées de la moins nette à la plus nette. Sous chaque photo, ce qui lui arrivera : vert, elle reste ; gris, elle part dans « Mis de côté ». Rien n’est supprimé.':
-    'Photos are ordered from the least sharp to the sharpest. Under each photo, what will happen to it: green, it stays; grey, it goes to “Set aside”. Nothing is deleted.',
+    'Photos are ordered from the least sharp to the sharpest. Under each photo, what will happen to it: green, it stays; grey, it goes to the “Set-aside folder”. Nothing is deleted.',
   'Tirez le réglage du flou pour écarter plus ou moins de photos. Un clic sur la bande d’une photo lui donne l’autre sort, décidé par vous (la punaise) : le réglage n’y touche plus. Un second clic la rend à la proposition.':
     'Drag the blur setting to set aside more or fewer photos. A click on a photo’s band gives it the other outcome, decided by you (the pin): the setting no longer touches it. A second click gives it back to the proposal.',
   'Bordure fine : c’est proposé. Plein : c’est décidé. « ? » : à vérifier, proche du réglage ou l’IA n’est pas d’accord. Les touches G (ou S), X et Suppr (ou Retour arrière) font la même chose sur les photos choisies.':

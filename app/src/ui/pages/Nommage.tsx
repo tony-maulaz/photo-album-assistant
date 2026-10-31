@@ -7,14 +7,15 @@
 // L'utilisateur choisit toujours : une puce ne fait que remplir le champ, le nom n'est donné qu'à « Renommer ».
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { blocCalendrier, evenementsAutour } from '../../lib/ics';
+import { blocCalendrier, evenementsAutour, evenementsPendantPhotos, evenementsUtiles, type EvenementCalendrier } from '../../lib/ics';
 import { aTraduire, t } from '../../lib/langue';
 import { cleNom } from '../../lib/noms';
-import { dossiersANommer, dossiersDejaNommes, estNomAutomatique, estimationNommage, lireNommage, nomsPossibles, normaliserNom, requeteNommage, respecteConvention, type CibleNommage, type NomPropose, type NomsPossibles } from '../../lib/nommage';
+import { dossiersANommer, dossiersDejaNommes, estNomAutomatique, estimationNommage, lireNommage, nomDeviendra, nomsPossibles, normaliserNom, requeteNommage, respecteConvention, type CibleNommage, type NomPropose, type NomsPossibles } from '../../lib/nommage';
 import { combiner, renommerDossier, type FichierPlan, type Modification, type Plan } from '../../lib/plan';
 import { cleAnalyse } from '../../navigateur/analyses';
 import { executerRequete } from '../../navigateur/executeur';
 import { enParallele } from '../../navigateur/workers';
+import { BulleCalendrier } from '../composants/Bulle';
 import { BarreValidation } from '../composants/Cadre';
 import { AideEtape, LigneEtape } from '../composants/CadreCommun';
 import { confirmer } from '../composants/Dialogues';
@@ -268,6 +269,7 @@ function Carte({
   ancien,
   origine,
   exemple,
+  evts,
   renommer,
 }: {
   c: CibleNommage;
@@ -279,12 +281,19 @@ function Carte({
   origine: boolean;
   /** Texte d'exemple du champ vide. */
   exemple: string;
+  /** Événements utiles du calendrier (ni rappels, ni plus de 21 jours) : ceux pendant le dossier vont dans la bulle de l'icône. */
+  evts: EvenementCalendrier[];
   renommer: () => void;
 }) {
   const dates = c.photos.map((f) => f.date).filter((d): d is string => !!d).sort();
   const propre = normaliserNom(saisi);
   const renomme = ancien !== undefined && ancien !== c.nom;
   const peut = !!propre && propre !== c.nom;
+  // « deviendra « … » » seulement si le nom change en devenant un nom de dossier (accents, espaces, date) : rien à
+  // dire quand le texte est déjà exactement au format final (réponses du 31.10).
+  const deviendra = peut ? nomDeviendra(saisi) : '';
+  // Le calendrier pendant le dossier (la ligne « Calendrier : … » d'avant D112, rendue en icône et bulle comme au Tri).
+  const calendrier = useMemo(() => evenementsPendantPhotos(evts, dates[0]?.slice(0, 10), dates.at(-1)?.slice(0, 10), dates), [evts, c.photos]);
   const id = `noms-${c.dossier}`;
   const raison = !saisi.trim() ? t`garde son nom tant que le champ est vide` : !propre ? t`Écrivez un nom avec des lettres ou des chiffres` : propre === c.nom ? t`C’est déjà son nom` : '';
   const vignettes = c.photos.length > 1 ? [c.photos[0], c.photos.at(-1)!] : c.photos.slice(0, 1);
@@ -308,6 +317,12 @@ function Carte({
             {dates.length > 1 && dates[0].slice(0, 10) !== dates.at(-1)!.slice(0, 10) ? ` – ${jourCourt(dates.at(-1))}` : ''} · {pluriel(c.photos.length, 'photo')}
             {c.parent ? ` · ${t`dans ${c.parent}`}` : ''}
             {origine && !renomme ? ` · ${t`votre dossier d’origine`}` : ''}
+            {calendrier.liste.length > 0 && (
+              <>
+                {' · '}
+                <BulleCalendrier liste={calendrier.liste} {...(calendrier.retenu ? { retenu: calendrier.retenu } : {})} enTete={t`Votre calendrier pendant ce dossier`} taille={14} />
+              </>
+            )}
           </span>
           {renomme && (
             <span class="nom-renomme">
@@ -343,13 +358,15 @@ function Carte({
               title={t`Entrée pour renommer`}
             />
             {/* Désactivé, le bouton garde son nom et sa raison est écrite à côté (C-4.7). */}
-            <button type="button" data-action="renommer" disabled={!peut} aria-describedby={peut ? `effet-${c.dossier}` : `raison-renommer-${c.dossier}`} onClick={renommer}>
+            <button type="button" data-action="renommer" disabled={!peut} aria-describedby={peut ? (deviendra ? `effet-${c.dossier}` : undefined) : `raison-renommer-${c.dossier}`} onClick={renommer}>
               {t`Renommer`}
             </button>
             {peut ? (
-              <span class="effet-nom discret" id={`effet-${c.dossier}`}>
-                {t`deviendra « ${propre} »`}
-              </span>
+              deviendra && (
+                <span class="effet-nom discret" id={`effet-${c.dossier}`}>
+                  {t`deviendra « ${deviendra} »`}
+                </span>
+              )
             ) : (
               <span class="effet-nom raison-desactivee" id={`raison-renommer-${c.dossier}`}>
                 {raison}
@@ -469,6 +486,7 @@ export function PageNommage() {
   const propositions = lues ?? {};
   const possiblesA = useMemo(() => nomsPossibles(s.plan, cartesANommer, evenements.value, propositions), [cartesANommer, evenements.value, lues]);
   const possiblesD = useMemo(() => nomsPossibles(s.plan, deja, evenements.value, propositions), [deja, evenements.value, lues]);
+  const utiles = useMemo(() => evenementsUtiles(evenements.value), [evenements.value]);
   const cartes = onglet === 'a_nommer' ? cartesANommer : deja;
   const possibles = onglet === 'a_nommer' ? possiblesA : possiblesD;
   // Le nom pris d'office : seulement pour un dossier encore au nom automatique (« Déjà nommés » : le champ reste vide).
@@ -655,6 +673,7 @@ export function PageNommage() {
                 ancien={renommes[c.dossier]}
                 origine={s.plan.dossiers.get(c.dossier)?.origine === 'source'}
                 exemple={exemple(puces)}
+                evts={utiles}
                 renommer={() => renommer([c])}
               />
             );

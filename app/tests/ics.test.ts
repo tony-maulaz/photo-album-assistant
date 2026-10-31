@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { blocCalendrier, evenementDesPhotos, evenementPrincipal, evenementsAutour, evenementsDesPhotos, lireIcs, partPendant, resumeCalendrier, type EvenementCalendrier } from '../src/lib/ics';
+import { blocCalendrier, evenementDesPhotos, evenementPrincipal, evenementsAutour, evenementsDesPhotos, evenementsPendantPhotos, lireIcs, partPendant, resumeCalendrier, type EvenementCalendrier } from '../src/lib/ics';
 import { nomDepuisEvenement, normaliserNom } from '../src/lib/nommage';
 
 /** Calendrier de test (aucune donnée personnelle), avec fins de ligne CRLF comme les exports. */
@@ -189,6 +189,20 @@ describe('noms tirés du calendrier (D83)', () => {
     const r = evenementDesPhotos([vacances, anniversaire], ['2026-01-25T10:00:00', '2026-01-26T10:00:00', '2026-01-28T10:00:00']);
     expect(r?.evenement.titre).toBe('Vacances d’hiver');
     expect(normaliserNom(nomDepuisEvenement(r!.evenement.titre, '2026-01-25', '2026-01-28'))).toBe('Vacances_d_hiver_25-28.01.26');
+  });
+
+  it('la bulle du calendrier d’un dossier (Tri, Nommage) : ceux pendant ses jours, celui de la plupart des photos d’abord', () => {
+    const dates = ['2026-01-26T15:00:00', '2026-01-26T18:30:00'];
+    const r = evenementsPendantPhotos([match, anniversaire, vacances], '2026-01-26', '2026-01-26', dates);
+    expect(r.liste.map((e) => e.titre)).toEqual(['18 ans de Lea', 'Vacances d’hiver']);
+    expect(r.retenu?.titre).toBe('18 ans de Lea');
+    // Aucun ne couvre la moitié des photos (le match est l'après-midi, les photos le matin) : listé, sans coche ;
+    // l'anniversaire, la veille, n'est pas pendant ce jour.
+    const s = evenementsPendantPhotos([anniversaire, match], '2026-01-27', '2026-01-27', ['2026-01-27T09:00:00', '2026-01-27T10:00:00']);
+    expect(s.liste.map((e) => e.titre)).toEqual(['Match de foot']);
+    expect(s.retenu).toBeUndefined();
+    // Sans dates : aucun.
+    expect(evenementsPendantPhotos([vacances], undefined, undefined, [])).toEqual({ liste: [] });
   });
 });
 

@@ -166,7 +166,7 @@ export const TEXTES: Record<string, string> = {
   'Titres, introductions et légendes : {0}.': 'Titles, introductions and captions: {0}.',
   '{0} copies n’ont pas pu être écrites : relancez la création de la sortie.': '{0} copies could not be written: create the output again.',
   '{0} copie n’a pas pu être écrite : relancez la création de la sortie.': '{0} copy could not be written: create the output again.',
-  'Mis de côté et autres fichiers': 'Set aside and other files',
+  'Mis de côté et autres fichiers': 'Set-aside folder and other files',
   '{0}, dans {1}': '{0}, in {1}',
   '{0} (ni photo ni vidéo), dans {1} avec leur chemin d’origine': '{0} (neither photos nor videos), in {1} with their original path',
   'Autres fichiers': 'Other files',

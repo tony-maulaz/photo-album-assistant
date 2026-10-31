@@ -26,7 +26,6 @@ export const TEXTES: Record<string, string> = {
 
   // doublons.ts
   'Sans date': 'No date',
-  'Photos (racine)': 'Photos (top level)',
   '{0} : {1}': '{0}: {1}',
 
   // executeur.ts

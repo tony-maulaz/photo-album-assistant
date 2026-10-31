@@ -317,6 +317,21 @@ export function renommerVers(id: string, nom: string | null) {
   }
 }
 
+/**
+ * Le clavier sur une ligne de la liste (réponses du 31.10) : chaque ligne est un arrêt de Tab ; Entrée ouvre le
+ * dossier, F2 le renomme et Maj+F10 (ou la touche Menu) ouvre son menu « … », comme le clic droit. Une touche pressée
+ * sur un bouton de la ligne (déplier, icônes, « … ») reste à ce bouton.
+ */
+function toucheLigne(e: KeyboardEvent, ouvrir: () => void, actions?: { renommer: () => void; menu: (ligne: HTMLElement) => void }) {
+  if (e.target !== e.currentTarget || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === 'Enter') ouvrir();
+  else if (actions && e.key === 'F2') actions.renommer();
+  else if (actions && ((e.key === 'F10' && e.shiftKey) || e.key === 'ContextMenu')) actions.menu(e.currentTarget as HTMLElement);
+  else return;
+  e.preventDefault();
+  e.stopPropagation();
+}
+
 function Ligne({ d, profondeur, arbre, plat = false }: { d: DossierPlan; profondeur: number; arbre: Arbre; plat?: boolean }) {
   const s = session.value!;
   const r = arbre.resumes.get(d.id)!;
@@ -363,7 +378,7 @@ function Ligne({ d, profondeur, arbre, plat = false }: { d: DossierPlan; profond
 
   // Le badge « nouveau » passe dans l'infobulle de la ligne (D112 point 10).
   const titre =
-    t`${d.parent === null ? t`Photos (racine)` : cheminDossier(s.plan, d.id)} — ${nombre(r.photosTotal)} photos, ${nombre(r.videosTotal)} vidéos` +
+    t`${d.parent === null ? t`Photos` : cheminDossier(s.plan, d.id)} — ${nombre(r.photosTotal)} photos, ${nombre(r.videosTotal)} vidéos` +
     (enfants.length ? t` (dont ${nombre(direct)} directement)` : '') +
     (nouveau ? `\n${d.origine === 'tri' ? t`Nouveau : créé par le tri automatique, il n’existe pas dans votre dossier d’origine` : t`Nouveau : créé à la main, il n’existe pas dans votre dossier d’origine`}` : '');
 
@@ -377,6 +392,24 @@ function Ligne({ d, profondeur, arbre, plat = false }: { d: DossierPlan; profond
         onDragStart={(e) => glisse.commencer({ type: 'dossier', id: d.id }, e)}
         onDragEnd={glisse.finir}
         onClick={() => choisirVue(d.id)}
+        tabIndex={0}
+        aria-current={actif ? 'true' : undefined}
+        onKeyDown={(e) =>
+          toucheLigne(
+            e,
+            () => choisirVue(d.id),
+            avecMenu
+              ? {
+                  renommer: () => commencerRenommage(d.id),
+                  menu: (ligne) => {
+                    // Le menu se pose sous le « … » de la ligne ; à sa fermeture, le focus revient à la ligne.
+                    const r = ligne.querySelector<HTMLElement>('.plus-dossier')?.getBoundingClientRect() ?? ligne.getBoundingClientRect();
+                    ouvrirMenuDossier(d.id, r.left, r.bottom + 4, ligne, 'liste');
+                  },
+                }
+              : undefined,
+          )
+        }
         onDblClick={() => d.parent !== null && (renommage.value = d.id)}
         onContextMenu={(e) => {
           if (!avecMenu) return;
@@ -404,7 +437,7 @@ function Ligne({ d, profondeur, arbre, plat = false }: { d: DossierPlan; profond
               }}
             />
           ) : (
-            <span class="nom-dossier">{d.parent === null ? t`Photos (racine)` : d.nom}</span>
+            <span class="nom-dossier">{d.parent === null ? t`Photos` : d.nom}</span>
           )}
           {/* Deuxième ligne : où il se trouve (à plat), la période, les icônes et les alertes ; le nom garde toute la largeur. */}
           <span class="infos-dossier">
@@ -606,6 +639,9 @@ export function PanneauDossiers({ simple = false }: { simple?: boolean }) {
           class={`ligne-dossier speciale${vue.value === VUE_MIS_DE_COTE ? ' actif' : ''}${deCote.survol ? ' cible' : ''}`}
           {...deCote.props}
           onClick={() => choisirVue(VUE_MIS_DE_COTE)}
+          tabIndex={0}
+          aria-current={vue.value === VUE_MIS_DE_COTE ? 'true' : undefined}
+          onKeyDown={(e) => toucheLigne(e, () => choisirVue(VUE_MIS_DE_COTE))}
           title={t`Ce qui est écarté va ici, puis dans le dossier « ${nomsSortie().misDeCote} » de la sortie : rien n’est supprimé`}
         >
           <span class="nom-dossier">{t`Mis de côté`}</span>
@@ -613,7 +649,14 @@ export function PanneauDossiers({ simple = false }: { simple?: boolean }) {
         </div>
       </li>
       <li>
-        <div class={`ligne-dossier speciale${vue.value === VUE_AUTRES ? ' actif' : ''}`} onClick={() => choisirVue(VUE_AUTRES)} title={t`Ni photo ni vidéo : copiés dans « ${nomsSortie().autres} » avec leur chemin d’origine`}>
+        <div
+          class={`ligne-dossier speciale${vue.value === VUE_AUTRES ? ' actif' : ''}`}
+          onClick={() => choisirVue(VUE_AUTRES)}
+          tabIndex={0}
+          aria-current={vue.value === VUE_AUTRES ? 'true' : undefined}
+          onKeyDown={(e) => toucheLigne(e, () => choisirVue(VUE_AUTRES))}
+          title={t`Ni photo ni vidéo : copiés dans « ${nomsSortie().autres} » avec leur chemin d’origine`}
+        >
           <span class="nom-dossier">{t`Autres fichiers`}</span>
           <span class="nombre-dossier">{nombre(nbAutres)}</span>
         </div>
@@ -752,7 +795,7 @@ function DialogueChoixDossier({ id, mode }: { id: string; mode: 'reunir' | 'mett
         .filter((d) => (mode === 'reunir' ? r.get(d.id)!.photosTotal + r.get(d.id)!.videosTotal > 0 : d.id !== source?.parent))
         .map((d) => ({
           id: d.id,
-          chemin: d.parent === null ? (mode === 'mettre' ? t`Photos, le dossier principal` : t`Photos (racine)`) : cheminDossier(s.plan, d.id),
+          chemin: d.parent === null ? (mode === 'mettre' ? t`Photos, le dossier principal` : t`Photos`) : cheminDossier(s.plan, d.id),
           apart: d.parent === null || d.nom.startsWith('_') || estNomDeSortie('captures', d.nom) || estNomDeSortie('sansDate', d.nom) || nePasToucher(s.plan, d.id) ? 1 : 0,
           ecart: ecartJours(r.get(id)!, r.get(d.id)!),
           periode: periode(r.get(d.id)!.duTotal, r.get(d.id)!.auTotal),

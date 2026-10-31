@@ -30,11 +30,11 @@ export const TEXTES: Record<string, string> = {
   // Badges sous les photos de Doublons et de l'onglet « Écartées ».
   'Gardée par vous : « Accepter » la garde.': 'Kept by you: “Accept” keeps it.',
   'Écartée par vous : « Accepter » l’écarte.': 'Set aside by you: “Accept” sets it aside.',
-  'Écartée par vous : dans « Mis de côté ».': 'Set aside by you: in the “Set aside” folder.',
+  'Écartée par vous : dans « Mis de côté ».': 'Set aside by you: in the “Set-aside folder”.',
   'Gardée : proposition de l’IA acceptée.': 'Kept: the AI’s suggestion was accepted.',
-  'Écartée : proposition de l’IA acceptée, dans « Mis de côté ».': 'Set aside: the AI’s suggestion was accepted, in the “Set aside” folder.',
+  'Écartée : proposition de l’IA acceptée, dans « Mis de côté ».': 'Set aside: the AI’s suggestion was accepted, in the “Set-aside folder”.',
   'Gardée : groupe accepté.': 'Kept: group accepted.',
-  'Écartée : groupe accepté, dans « Mis de côté ».': 'Set aside: group accepted, in the “Set aside” folder.',
+  'Écartée : groupe accepté, dans « Mis de côté ».': 'Set aside: group accepted, in the “Set-aside folder”.',
   'À garder, proposé par l’application. À vérifier : l’IA conseille une autre photo.': 'To keep, suggested by the application. To check: the AI recommends another photo.',
   'À écarter, proposé par l’application. À vérifier : l’IA conseille de garder celle-ci.': 'To set aside, suggested by the application. To check: the AI recommends keeping this one.',
   'À garder : proposé par l’IA.': 'To keep: suggested by the AI.',
@@ -53,7 +53,7 @@ export const TEXTES: Record<string, string> = {
   Écartées: 'Set aside',
   'Aucune photo écartée à cette étape.': 'No photo set aside at this step.',
   'Les photos écartées à cette étape. Elles iront dans le dossier « Mis de côté » de la sortie : rien n’est supprimé. Un clic remet une photo à sa place, un second l’écarte de nouveau.':
-    'The photos set aside at this step. They will go to the “Set aside” folder of the output: nothing is deleted. One click puts a photo back in its place, a second sets it aside again.',
+    'The photos set aside at this step. They will go to the “Set-aside folder” of the output: nothing is deleted. One click puts a photo back in its place, a second sets it aside again.',
   // Accepter plusieurs groupes : la fenêtre d'abord.
   'photo sera écartée': 'photo will be set aside',
   'photos seront écartées': 'photos will be set aside',
@@ -75,14 +75,14 @@ export const TEXTES: Record<string, string> = {
   '1 copie exacte n’est pas encore acceptée': '1 exact copy is not accepted yet',
   '{0} copies exactes ne sont pas encore acceptées': '{0} exact copies are not accepted yet',
   'Ce sont des copies d’une photo déjà gardée. Sans les accepter, le tri automatique les rangerait une seconde fois. Rien n’est supprimé : elles iraient dans « Mis de côté ».':
-    'These are copies of a photo already kept. Unless you accept them, automatic sorting would file them a second time. Nothing is deleted: they would go to the “Set aside” folder.',
+    'These are copies of a photo already kept. Unless you accept them, automatic sorting would file them a second time. Nothing is deleted: they would go to the “Set-aside folder”.',
   'Continuer sans elles': 'Continue without them',
   'Les voir d’abord': 'See them first',
   'Accepter la copie et continuer': 'Accept the copy and continue',
   'Accepter les {0} copies et continuer': 'Accept the {0} copies and continue',
   // L'Aide de Doublons.
   'Les photos en double sont rangées par sorte, dans les onglets. Dans chaque groupe, un clic choisit la photo à garder ; « Accepter » garde les photos choisies et écarte les autres. Les photos écartées se revoient dans l’onglet « Écartées » et iront dans « Mis de côté » : rien n’est supprimé, et Ctrl+Z annule.':
-    'Duplicate photos are sorted by kind, in the tabs. In each group, a click chooses the photo to keep; “Accept” keeps the chosen photos and sets the others aside. Photos set aside can be reviewed in the “Set aside” tab and will go to the “Set aside” folder: nothing is deleted, and Ctrl+Z undoes.',
+    'Duplicate photos are sorted by kind, in the tabs. In each group, a click chooses the photo to keep; “Accept” keeps the chosen photos and sets the others aside. Photos set aside can be reviewed in the “Set aside” tab and will go to the “Set-aside folder”: nothing is deleted, and Ctrl+Z undoes.',
   'Un clic sur une photo la choisit (dans une rafale, à la place des autres ; Ctrl+clic : en plus) ; « Accepter » garde les photos choisies et écarte les autres. Sur le dernier groupe d’une journée ou d’un mois, « Accepter » ouvre la suite. Pour garder toute une rafale : « Garder plusieurs photos », puis « toutes » (ou Ctrl+A), puis « Accepter » ; « toutes » et « aucune » fixent chaque photo du groupe par vous (punaise) ; dans un groupe déjà accepté, ils agissent tout de suite.':
     'A click on a photo chooses it (in a burst, instead of the others; Ctrl+click: in addition); “Accept” keeps the chosen photos and sets the others aside. On the last group of a day or a month, “Accept” opens the next one. To keep a whole burst: “Keep several photos”, then “all” (or Ctrl+A), then “Accept”; “all” and “none” set every photo of the group as yours (pin); in a group already accepted, they act right away.',
   'Sous chaque photo, ce qui lui arrivera : vert, elle reste ; gris, elle part. L’icône dit d’où vient l’idée :': 'Under each photo, what will happen to it: green, it stays; grey, it goes. The icon says where the idea comes from:',
@@ -103,7 +103,7 @@ export const TEXTES: Record<string, string> = {
   'Choisir toutes les photos du groupe, par vous (« Accepter » les garde ; groupe déjà accepté : tout de suite)': 'Choose all the photos of the group, as yours (“Accept” keeps them; group already accepted: right away)',
   'Accepter la proposition du groupe (sur le dernier groupe : la suite s’ouvre)': 'Accept the group’s suggestion (on the last group: the next part opens)',
   'Dans l’album, ou de nouveau à décider': 'In the album, or back to undecided',
-  'Écarter (dans « Mis de côté » : remettre)': 'Set aside (in the “Set aside” folder: put back)',
+  'Écarter (dans « Mis de côté » : remettre)': 'Set aside (in the “Set-aside folder”: put back)',
   // « Mis de côté » : la raison et l'origine dans la bande.
   Floue: 'Blurry',
   Doublon: 'Duplicate',
@@ -130,8 +130,8 @@ export const TEXTES: Record<string, string> = {
   'À décider : rien n’est choisi pour elle.': 'Undecided: nothing is chosen for it.',
   'Hors album': 'Not in album',
   // « Écarter », seul verbe partout (D112, question 4).
-  '{0} : dans « Mis de côté ». Rangez à nouveau : des dossiers ont pu se vider.': '{0}: in the “Set aside” folder. Sort again: some folders may have emptied.',
-  '{0} : dans « Mis de côté ».': '{0}: in the “Set aside” folder.',
+  '{0} : dans « Mis de côté ». Rangez à nouveau : des dossiers ont pu se vider.': '{0}: in the “Set-aside folder”. Sort again: some folders may have emptied.',
+  '{0} : dans « Mis de côté ».': '{0}: in the “Set-aside folder”.',
   'copie écartée': 'copy set aside',
   'copies écartées': 'copies set aside',
   '← → pour naviguer · M pour déplacer · Suppr pour écarter · Échap pour fermer': '← → to browse · M to move · Del to set aside · Esc to close',
@@ -149,12 +149,12 @@ export const TEXTES: Record<string, string> = {
     ': Space = ★ in the album, 2 = ★★ large photo, X = not for the album (it stays in the archive), T = quick sort, C = compare, R = rotate. A click on the band under the photo puts it in the album, or makes it undecided again.',
   ' : l’archive triée, l’album numéroté pour ifolor, ce qui est écarté, le rapport et le bilan.': ': the sorted archive, the album numbered for ifolor, what is set aside, the report and the summary.',
   'Suppr écarte : rien n’est supprimé, les éléments vont dans « Mis de côté » ; dans « Mis de côté », Suppr les remet.':
-    'Del sets aside: nothing is deleted, the items go to the “Set aside” folder; in the “Set aside” folder, Del puts them back.',
+    'Del sets aside: nothing is deleted, the items go to the “Set-aside folder”; in the “Set-aside folder”, Del puts them back.',
   // Précisions d'É14 (charte) : fenêtre qui chiffre, ligne grise, « Écartées », Sélection.
   'n’en garde aucune · écarte les {0}': 'keeps none · sets aside all {0}',
   'Accepter 1 groupe': 'Accept 1 group',
   '{0}, dont {1} dans des groupes où vous n’avez rien choisi.': '{0}, including {1} in groups where you chose nothing.',
-  'Rien n’est supprimé : elles iront dans « Mis de côté ».': 'Nothing is deleted: they will go to the “Set aside” folder.',
+  'Rien n’est supprimé : elles iront dans « Mis de côté ».': 'Nothing is deleted: they will go to the “Set-aside folder”.',
   '{0} · puis {1}': '{0} · then {1}',
   'Garder la photo': 'Keep the photo',
   'Garder les {0} photos': 'Keep the {0} photos',

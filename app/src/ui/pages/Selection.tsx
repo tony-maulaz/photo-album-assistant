@@ -56,7 +56,7 @@ function estChampDeSaisie(e: KeyboardEvent): boolean {
  * (C-3.12). Un clic sur la bande fait seulement « Dans l'album » ↔ « À décider » ; « Grande » et « Pas pour l'album » se font avec 2 et X
  * ou le panneau (une bande à quatre états se lirait mal).
  */
-function badgeAlbum(f: FichierPlan): DescriptionBadge {
+function badgeAlbum(f: FichierPlan, cliquable = true): DescriptionBadge {
   const a = f.album;
   const dans = (a ?? 0) >= 1;
   // Tout état hors de l'album donne « Dans l'album » ; tout état dans l'album (Grande comprise) redonne « À décider ».
@@ -64,13 +64,16 @@ function badgeAlbum(f: FichierPlan): DescriptionBadge {
   const effet = dans ? t`Clic : la remettre à décider (touche Suppr).` : t`Clic : dans l’album (touche Espace).`;
   const lu = dans ? t`Activer pour la remettre à décider.` : t`Activer pour la mettre dans l’album.`;
   const etat = a === 1 ? t`Dans l’album, choisie par vous.` : a === 2 ? t`Grande photo (pleine page), choisie par vous.` : a === 0 ? t`Pas pour l’album : elle reste dans l’archive.` : t`À décider : rien n’est choisi pour elle.`;
-  const commun = {
-    origine: 'vous' as const,
-    basculer,
-    effet: dans ? { icone: 'echanger' as const, mot: t`Remettre à décider`, motCourt: t`À décider` } : { icone: 'echanger' as const, mot: t`Mettre dans l’album`, motCourt: t`Album` },
-    bulle: `${etat}\n${effet}`,
-    nom: `${etat} ${lu}`,
-  };
+  // Sans clic (Comparer en grand, réponses du 31.10) : l'état seul, les quatre choix dessous font le geste.
+  const commun = cliquable
+    ? {
+        origine: 'vous' as const,
+        basculer,
+        effet: dans ? { icone: 'echanger' as const, mot: t`Remettre à décider`, motCourt: t`À décider` } : { icone: 'echanger' as const, mot: t`Mettre dans l’album`, motCourt: t`Album` },
+        bulle: `${etat}\n${effet}`,
+        nom: `${etat} ${lu}`,
+      }
+    : { origine: 'vous' as const, bulle: etat, nom: etat };
   if (a === 1) return { ...commun, sort: 'album', decide: true, mot: t`Dans l’album`, motCourt: t`Album`, tete: <span class="etoiles a1">★</span> };
   if (a === 2) return { ...commun, sort: 'grande', decide: true, mot: t`Grande`, tete: <span class="etoiles a2">★★</span> };
   // « Pas pour l'album » sans icône : ✕ dirait « l'application » (C-5.3, É13).
@@ -931,8 +934,8 @@ export function PageSelection() {
             libelle: t(CHOIX_PHOTO.find(([v]) => v === f.album)![1]),
             icone: f.album === 0 ? 'croix' : undefined,
           })}
-          // Le même badge que dans la grille, qui se clique de même (D112).
-          badge={badgeAlbum}
+          // Le même badge que dans la grille, sans clic : les quatre choix dessous font le geste (réponses du 31.10).
+          badge={(f) => badgeAlbum(f, false)}
           // Le choix allumé est l'état (C-4.9) : quatre choix, en grille sous la photo ou en liste à droite.
           choix={(f) =>
             CHOIX_PHOTO.map(([valeur, libelle]) => (

@@ -33,8 +33,9 @@ button.bouton-petit {
   flex: none;
 }
 
-/* « … » au bout de la ligne : visible sur la ligne choisie, survolée, ou dont le menu est ouvert ; sa place est
-   gardée sur les autres, pour que les nombres restent alignés. */
+/* « … » au bout de la ligne : visible sur la ligne choisie, survolée, qui a le focus du clavier (Tab l'atteint
+   ensuite, réponses du 31.10), ou dont le menu est ouvert ; sa place est gardée sur les autres, pour que les nombres
+   restent alignés. */
 .ligne-dossier button.plus-dossier {
   flex: none;
   display: inline-flex;
@@ -53,7 +54,7 @@ button.bouton-petit {
 .ligne-dossier:hover button.plus-dossier,
 .ligne-dossier.actif button.plus-dossier,
 .ligne-dossier.menu-ouvert button.plus-dossier,
-.ligne-dossier button.plus-dossier:focus-visible {
+.ligne-dossier:focus-within button.plus-dossier {
   visibility: visible;
 }
 

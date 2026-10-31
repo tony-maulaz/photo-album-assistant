@@ -50,6 +50,7 @@ import {
   lieuDuDossier,
   MOTIF_AUTO,
   MOTIF_DATE_SEULE,
+  nomDeviendra,
   lireNommage,
   nomIAValable,
   normaliserNom,
@@ -124,6 +125,43 @@ describe('nommage (étape 6, script 04)', () => {
     expect(dossiersANommer(p, true).map((c) => c.nom)).not.toContain('Sans_lieu');
     // Onglet « Déjà nommés » (D112 point 11) : les autres, jamais un nom automatique ni un dossier sans photo.
     expect(dossiersDejaNommes(p).map((c) => c.nom)).toEqual(['Anniversaire_Lea_26.01.25', 'Maison']);
+  });
+
+  it('« Déjà nommés » : ni les captures d’écran, ni les dossiers gardés tels quels (réponses du 31.10)', () => {
+    const q = plan({
+      'Anniversaire_Lea_26.01.25': ['2025-01-26T15:00:00'],
+      Captures_ecran: ['2025-02-01T10:00:00'],
+      Screenshots: ['2025-02-02T10:00:00'],
+      Best_of: ['2025-03-01T10:00:00'],
+      'Mariage_Max/Soiree': ['2025-04-01T20:00:00'],
+      Paris_Lyon: ['2025-05-01T10:00:00'],
+      'Annecy_2025-06-01': ['2025-06-01T10:00:00'],
+    });
+    // Étape « Dossiers » : « Ne pas toucher », « Garder, nettoyer » (et son sous-dossier), « Trier ».
+    const traiter = (id: string, traitement: 'garder' | 'nettoyer' | 'trier') => q.dossiers.set(id, { ...q.dossiers.get(id)!, origine: 'source', traitement });
+    traiter('d:Best_of', 'garder');
+    traiter('d:Mariage_Max', 'nettoyer');
+    traiter('d:Paris_Lyon', 'trier');
+    expect(dossiersDejaNommes(q).map((c) => c.nom)).toEqual(['Anniversaire_Lea_26.01.25', 'Paris_Lyon']);
+    // Le compte de l'onglet est celui de la liste ; « À nommer » ne change pas.
+    expect(dossiersANommer(q).map((c) => c.nom)).toEqual(['Annecy_2025-06-01']);
+    // L'ancienne valeur « ignorer » vaut « Ne pas toucher ».
+    traiter('d:Paris_Lyon', 'ignorer' as 'garder');
+    expect(dossiersDejaNommes(q).map((c) => c.nom)).toEqual(['Anniversaire_Lea_26.01.25']);
+  });
+
+  it('« deviendra « … » » : seulement si le nom change en devenant un nom de dossier (réponses du 31.10)', () => {
+    // Déjà exactement au format final : rien ne changerait, rien à dire (aux espaces du bout près).
+    expect(nomDeviendra('Anniversaire_Lea_26.01.25')).toBe('');
+    expect(nomDeviendra('  Anniversaire_Lea_26.01.25 ')).toBe('');
+    expect(nomDeviendra('Annecy')).toBe('');
+    // Espaces, accents, apostrophes, date longue : le nom change, on le dit.
+    expect(nomDeviendra('Anniversaire Lea 26.01.25')).toBe('Anniversaire_Lea_26.01.25');
+    expect(nomDeviendra('Fête à Annecy 9.6.25')).toBe('Fete_a_Annecy_09.06.25');
+    expect(nomDeviendra('Lyon_2025-06-09')).toBe('Lyon_09.06.25');
+    // Rien d'utilisable : pas de nom, rien à dire non plus.
+    expect(nomDeviendra('')).toBe('');
+    expect(nomDeviendra('« »')).toBe('');
   });
 
   it('noms automatiques : l’ancien format du tri toujours, JJ.MM.AA seulement s’il est encore celui du tri', () => {

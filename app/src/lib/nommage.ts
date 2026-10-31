@@ -11,7 +11,8 @@ import consigneSousDossier from '../ia/consignes/nommage_sous_dossier.txt?raw';
 import consigneSysteme from '../ia/consignes/nommage_systeme.txt?raw';
 import { dureeEvenement, evenementsAutour, evenementsUtiles, partPendant, type EvenementCalendrier } from './ics';
 import { verifierNomDossier } from './noms';
-import { dateSure, RACINE, type FichierPlan, type Plan } from './plan';
+import { dateSure, gardeSaPlace, RACINE, type FichierPlan, type Plan } from './plan';
+import { estNomDeSortie } from './sortie';
 import { coutUSD, jetonsImage, modele as infoModele, PRIX_RECHERCHE_WEB } from './tarifs';
 import { dateDeNom } from './tri';
 
@@ -260,9 +261,11 @@ export function dossiersANommer(plan: Plan, tous = false): CibleNommage[] {
 /**
  * Dossiers déjà nommés (onglet « Déjà nommés » du Nommage, D112 point 11) : ceux qui ont des photos et dont le nom
  * n'est pas automatique (choisis par l'utilisateur, ou venus tels quels du dossier d'origine), dans le même ordre.
+ * Ni le dossier des captures d'écran, ni les dossiers gardés tels quels à l'étape « Dossiers » (« Garder, nettoyer »,
+ * « Ne pas toucher », et leurs sous-dossiers) : leur nom est déjà celui voulu (réponses du 31.10).
  */
 export function dossiersDejaNommes(plan: Plan): CibleNommage[] {
-  return dossiersANommer(plan, true).filter((c) => !estNomAutomatique(c.nom, plan.dossiers.get(c.dossier)?.tri?.nom));
+  return dossiersANommer(plan, true).filter((c) => !estNomAutomatique(c.nom, plan.dossiers.get(c.dossier)?.tri?.nom) && !estNomDeSortie('captures', c.nom) && !gardeSaPlace(plan, c.dossier));
 }
 
 function cheminTri(plan: Plan, id: string): string {
@@ -451,6 +454,16 @@ export function nomDepuisEvenement(titre: string, du: string, au: string): strin
 /** Le nom suit-il la convention (Theme_Lieu_JJ.MM.AA ou Theme_Lieu_JJ-JJ.MM.AA) ? */
 export function respecteConvention(nom: string): boolean {
   return /^[A-Za-z0-9][A-Za-z0-9-]*(_[A-Za-z0-9-]+)*_\d{2}(-\d{2})?\.\d{2}\.\d{2}$/.test(nom);
+}
+
+/**
+ * Ce que deviendra le nom tapé ou proposé (« deviendra « … » » du Nommage) : le nom de dossier qui en est tiré
+ * (`normaliserNom`), s'il diffère du texte ; « » si le texte est déjà exactement au format final (rien ne changerait,
+ * aux espaces du bout près) ou s'il ne donne aucun nom.
+ */
+export function nomDeviendra(saisi: string): string {
+  const propre = normaliserNom(saisi);
+  return propre && propre !== saisi.trim() ? propre : '';
 }
 
 // ---------------------------------------------------------------------------

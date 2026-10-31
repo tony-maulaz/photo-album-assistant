@@ -484,11 +484,31 @@ export function PagePetitsDossiers() {
     window.addEventListener('keydown', touche);
     return () => window.removeEventListener('keydown', touche);
   }, []);
-  // Un autre petit dossier : la saisie du nom et le menu se ferment.
+  // Un autre petit dossier : la saisie du nom et le menu se ferment ; sauf s'il a été ouvert depuis sa ligne de la
+  // liste par F2 ou Maj+F10 (`apresChoix`) : la saisie ou le menu s'ouvrent alors dans sa tête.
+  const apresChoix = useRef<'renommer' | 'menu' | null>(null);
   useEffect(() => {
-    setRenommer(false);
-    setMenu(null);
+    const a = apresChoix.current;
+    apresChoix.current = null;
+    setRenommer(a === 'renommer');
+    if (a === 'menu') ouvrirMenu(document.querySelector<HTMLElement>('.tete-petit .plus-dossier'));
+    else setMenu(null);
   }, [courant?.cle]);
+  /**
+   * Le clavier sur une ligne de la liste (réponses du 31.10) : la ligne est un bouton (Tab, Entrée l'ouvre) ; F2 et
+   * Maj+F10 (ou la touche Menu) l'ouvrent et la renomment ou ouvrent son menu « … », celui de sa tête.
+   */
+  const toucheLigne = (ev: KeyboardEvent, e: Element) => {
+    const a = ev.key === 'F2' ? 'renommer' : (ev.key === 'F10' && ev.shiftKey) || ev.key === 'ContextMenu' ? 'menu' : null;
+    if (!a || !e.f || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    if (e.cle !== courant?.cle) {
+      apresChoix.current = a;
+      choisi.value = e.cle;
+    } else if (a === 'renommer') setRenommer(true);
+    else ouvrirMenu(document.querySelector<HTMLElement>('.tete-petit .plus-dossier'));
+  };
 
   const nbRattaches = rattaches.length;
   const nbGardes = liste.filter((f) => gardes.has(f.dossier.id)).length;
@@ -569,6 +589,7 @@ export function PagePetitsDossiers() {
                   aria-current={choisie ? 'true' : undefined}
                   title={e.nom}
                   onClick={() => (choisi.value = e.cle)}
+                  onKeyDown={(ev) => toucheLigne(ev, e)}
                 >
                   <span class="texte-dossier">
                     <span class="nom-dossier">{e.nom}</span>

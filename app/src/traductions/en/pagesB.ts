@@ -17,7 +17,6 @@ export const TEXTES: Record<string, string> = {
   'gardée': 'kept',
   'écartée': 'set aside',
   IA: 'AI',
-  'Photos (racine)': 'Photos (top level)',
   'Écarter': 'Set aside',
   photo: 'photo',
   photos: 'photos',

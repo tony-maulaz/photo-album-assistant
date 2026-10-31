@@ -171,7 +171,7 @@ export function PageOrganiser() {
 
   const dossier = plan.dossiers.get(v);
   const resumeVue = dossier ? r.get(dossier.id)! : undefined;
-  const titreVue = enMisDeCote ? t`Mis de côté` : enAutres ? t`Autres fichiers` : dossier?.parent === null ? t`Photos (racine)` : (dossier?.nom ?? '');
+  const titreVue = enMisDeCote ? t`Mis de côté` : enAutres ? t`Autres fichiers` : dossier?.parent === null ? t`Photos` : (dossier?.nom ?? '');
   // Une journée par titre dans la grille (D94), avec les événements du calendrier ; une seule journée sans
   // événement n'en a pas besoin. Dans un dossier de plusieurs jours, chaque journée peut en sortir.
   const jours = enMisDeCote || enAutres ? [] : groupesParJour(elements);

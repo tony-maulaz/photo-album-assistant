@@ -2304,11 +2304,16 @@ try {
       if (r.dehors.length) faute(E, `${ici} : Comparer, hors de la fenêtre : ${r.dehors.join(' ; ')}`);
       console.log(`  ${ici} Comparer, ligne d’information : ${r.n} éléments, ${r.croisees.length} chevauchement(s)`);
       if (!cochee && (await caseP.count())) await caseP.uncheck();
-      // La bande d'une vignette : un clic donne l'autre sort, par vous (comme sous la photo) ; Ctrl+Z, sans fermer.
+      // La bande ne se clique plus dans Comparer (réponses du 31.10) : ni bouton, ni curseur main, ni arrêt de Tab ;
+      // « Garder » du segmenté sous la photo donne l'autre sort, par vous, que la bande dit ; Ctrl+Z, sans fermer.
       const lireB = () => page.evaluate(() => [...document.querySelectorAll('.comparateur .badge-photo')].map((b) => `${b.dataset.sort}:${b.dataset.origine}:${b.hasAttribute('data-decide') ? 'plein' : 'bord'}`).join('|'));
+      const cliquables = await page.evaluate(() =>
+        [...document.querySelectorAll('.comparateur .badge-photo')].filter((b) => !b.closest('.vignette-comparer') && (b.querySelector('button, [tabindex]') || b.hasAttribute('data-cliquable') || b.hasAttribute('tabindex') || getComputedStyle(b).cursor === 'pointer')).length,
+      );
+      if (cliquables) faute(E, `${ici} : Comparer, ${cliquables} bande(s) encore cliquable(s) (bouton, tabindex ou curseur main)`);
       const b0 = await lireB();
-      const clic = page.locator('.comparateur .badge-photo[data-sort=ecarter] .clic-badge').first();
-      if (!(await clic.count())) faute(E, `${ici} : Comparer, aucune bande « À écarter » à cliquer`);
+      const clic = page.locator(':is(.cmp-carte, .legende-une):has(.badge-photo[data-sort=ecarter]) .choix-photo button.garder').first();
+      if (!(await clic.count())) faute(E, `${ici} : Comparer, aucune photo « À écarter » à garder`);
       else {
         await clic.click();
         await attendre(400);
@@ -2316,9 +2321,9 @@ try {
         await page.keyboard.press('Control+z');
         await attendre(500);
         const b2 = await lireB();
-        if (!b1.split('|').includes('garder:vous:plein')) faute(E, `${ici} : Comparer, clic sur la bande : pas de « Gardée par vous » (${b0} → ${b1})`);
-        if (b2 !== b0 || !(await page.locator('.comparateur').count())) faute(E, `${ici} : Comparer, Ctrl+Z après le clic sur la bande : ${b2} (${b0} attendu, sans fermer)`);
-        console.log(`  ${ici} Comparer, bande : ${b0} → ${b1} → Ctrl+Z ${b2 === b0 ? 'comme avant' : b2}`);
+        if (!b1.split('|').includes('garder:vous:plein')) faute(E, `${ici} : Comparer, « Garder » du segmenté : la bande ne dit pas « Gardée par vous » (${b0} → ${b1})`);
+        if (b2 !== b0 || !(await page.locator('.comparateur').count())) faute(E, `${ici} : Comparer, Ctrl+Z après « Garder » : ${b2} (${b0} attendu, sans fermer)`);
+        console.log(`  ${ici} Comparer, bande sans clic ; « Garder » : ${b0} → ${b1} → Ctrl+Z ${b2 === b0 ? 'comme avant' : b2}`);
       }
       await page.keyboard.press('Escape');
       await page.locator('.comparateur').waitFor({ state: 'detached' });

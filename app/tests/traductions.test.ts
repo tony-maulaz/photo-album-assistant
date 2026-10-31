@@ -6,7 +6,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { parseAst } from 'vite';
 import { describe, expect, it } from 'vitest';
-import { cleTexte } from '../src/lib/langue';
+import { cleTexte, definirLangue, t } from '../src/lib/langue';
 import { EN, PARTIES } from '../src/traductions/en';
 
 const SRC = join(__dirname, '..', 'src');
@@ -90,6 +90,19 @@ describe('traductions anglaises', () => {
   it('chaque traduction garde les mêmes valeurs {0}, {1}…', () => {
     const fausses = Object.entries(EN).filter(([fr, en]) => valeurs(fr) !== valeurs(en));
     expect(fausses).toEqual([]);
+  });
+
+  it('un mot à deux sens porte son sens à la fin de la clé, jamais affiché (« Sortie » : l’étape ou une excursion)', () => {
+    expect(EN['Sortie']).toBe('Output');
+    expect(EN['Sortie||excursion']).toBe('Outing');
+    try {
+      definirLangue('en');
+      expect([t`Sortie`, t`Sortie||excursion`, t('Sortie||excursion')]).toEqual(['Output', 'Outing', 'Outing']);
+      definirLangue('fr');
+      expect([t`Sortie`, t`Sortie||excursion`, t('Sortie||excursion')]).toEqual(['Sortie', 'Sortie', 'Sortie']);
+    } finally {
+      definirLangue('fr');
+    }
   });
 
   it('une même phrase n’est pas traduite de deux façons', () => {

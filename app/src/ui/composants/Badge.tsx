@@ -9,7 +9,8 @@
 // Au survol, la bande devient un bouton et son mot dit l'effet du clic (« ⇄ Garder », « ↺ Revenir à la
 // proposition »). Elle arrête le clic (la case ne se choisit pas), ignore le double-clic (pas de vue en grand) et un
 // second clic pendant 0,5 s, ne prend pas le focus et ne se glisse pas (`appuiSurBadge`, lu par la case) ; elle n'est
-// pas un arrêt de Tab : le clavier passe par la photo choisie (G, X, Suppr).
+// pas un arrêt de Tab : le clavier passe par la photo choisie (G, X, Suppr). Dans « Comparer en grand », elle ne se
+// clique pas (réponses du 31.10) : les boutons de choix dessous font le geste, la bande dit qui a décidé.
 
 import type { ComponentChildren } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';

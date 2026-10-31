@@ -11,7 +11,7 @@
 import { signal } from '@preact/signals';
 import { createPortal } from 'preact/compat';
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { evenementDesPhotos, evenementsUtiles, joursEvenement, type EvenementCalendrier } from '../../lib/ics';
+import { evenementsPendantPhotos, evenementsUtiles, type EvenementCalendrier } from '../../lib/ics';
 import { t } from '../../lib/langue';
 import type { FichierPlan } from '../../lib/plan';
 import { compteSortes, repereLigne, reparties, type EtapeLigne, type LigneTri, type ResultatTri as Resultat, type SorteLigne } from '../../lib/resultatTri';
@@ -45,7 +45,7 @@ function dates(c: { du?: string; au?: string }): string {
 }
 
 const ICONES: Record<SorteLigne, NomIcone> = { voyage: 'voyage', sortie: 'sortie', maison: 'maison' };
-const SORTES: Record<SorteLigne, () => string> = { voyage: () => t`Voyage`, sortie: () => t`Sortie`, maison: () => t`À la maison` };
+const SORTES: Record<SorteLigne, () => string> = { voyage: () => t`Voyage`, sortie: () => t`Sortie||excursion`, maison: () => t`À la maison` };
 
 /**
  * Titre lisible d'une ligne (D107), le nom du dossier dans l'infobulle et
@@ -76,17 +76,7 @@ const nomEtape = (e: EtapeLigne, i: number) => (!e.provisoire ? e.nom : i === 0 
 const heure = (d?: string) => (d && d.length > 11 ? t`${Number(d.slice(11, 13))} h` : '');
 
 /** Événements du calendrier pendant le dossier (déjà réduits aux utiles : ni rappels, ni plus de 21 jours, D88, D94) ; celui de la plupart des photos d'abord. */
-function evenementsPendant(l: LigneTri, evts: EvenementCalendrier[]): { liste: EvenementCalendrier[]; retenu?: EvenementCalendrier } {
-  if (!l.du || !l.au) return { liste: [] };
-  const pendant = evts
-    .filter((e) => {
-      const [d1, d2] = joursEvenement(e);
-      return d1 <= l.au! && d2 >= l.du!;
-    })
-    .sort((a, b) => a.debut.localeCompare(b.debut));
-  const retenu = pendant.length ? evenementDesPhotos(pendant, l.dates)?.evenement : undefined;
-  return { liste: retenu ? [retenu, ...pendant.filter((e) => e !== retenu)] : pendant, ...(retenu ? { retenu } : {}) };
-}
+const evenementsPendant = (l: LigneTri, evts: EvenementCalendrier[]) => evenementsPendantPhotos(evts, l.du, l.au, l.dates);
 
 /** L'en-tête de la bulle du calendrier d'une ligne (D112 point 9, lot C ; C-4.13). */
 const enTeteCalendrier = (l: LigneTri) =>

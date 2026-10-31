@@ -203,11 +203,15 @@ export function Comparateur({
   /** Présentation choisie à la main, gardée d'un groupe à l'autre. */
   gardee?: PresentationGardee;
   /**
-   * Le badge de chaque photo (D112, C-9.2) : la même bande que sur la page, sous la photo (elle se clique), et sans
-   * clic sur sa vignette de « Une à la fois » ; les boutons de choix restent dessous.
+   * Le badge de chaque photo (D112, C-9.2) : la même bande que sur la page, sous la photo et sur sa vignette de « Une
+   * à la fois ». Il dit seulement l'état et qui l'a décidé : il ne se clique pas ici (réponses du 31.10), les boutons
+   * de choix dessous (« Garder | Écarter ») font le geste. Le badge donné est déjà sans clic (son infobulle ne parle
+   * pas de clic) ; `basculer` et `effet` sont ôtés de toute façon.
    */
   badge?: (f: FichierPlan) => DescriptionBadge;
 }) {
+  // Le badge d'état, sans clic (ni bouton, ni curseur main, ni arrêt de Tab) : un seul geste par photo, le segmenté.
+  const etatSeul = badge && ((f: FichierPlan): DescriptionBadge => ({ ...badge(f), basculer: undefined, effet: undefined }));
   // La bande de 28 px et son écart s'ajoutent à la légende côte à côte : la photo cède sa place, rien ne déborde.
   const m = { ...MESURES, ...mesures, legendeCote: (mesures?.legendeCote ?? MESURES.legendeCote) + (badge ? BANDE_COMPARER : 0) };
   const n = photos.length;
@@ -408,7 +412,7 @@ export function Comparateur({
       >
         <ImageVolet f={f} vue={vue} largeur={h * ratios[i]} hauteur={h} />
         <figcaption class="legende-comparer" style={{ height: `${m.legendeCote}px` }}>
-          {badge && <BandeBadge badge={badge(f)} largeur={Math.round(Math.max(h * ratios[i] + 2 * m.margeCarte, m.carteMin))} />}
+          {etatSeul && <BandeBadge badge={etatSeul(f)} largeur={Math.round(Math.max(h * ratios[i] + 2 * m.margeCarte, m.carteMin))} />}
           {choixDe(f, false)}
           {(resume || ou || basculer) && (
             // Deux lignes au plus (C-9.6) ; le texte entier est dans l'infobulle et dans « Une à la fois ».
@@ -443,7 +447,7 @@ export function Comparateur({
             {numero(c)}
             {t`Photo ${c + 1} sur ${n}`}
           </p>
-          {badge && <BandeBadge badge={badge(f)} largeur={m.legendeUne} />}
+          {etatSeul && <BandeBadge badge={etatSeul(f)} largeur={m.legendeUne} />}
           {choixDe(f, true)}
           {plusieurs}
           {outils && <div class="outils-photo">{outils(f)}</div>}
@@ -472,7 +476,7 @@ export function Comparateur({
                       </span>
                       {badge ? (
                         // La vignette : le plein ou la bordure, l'icône d'origine et le numéro ; le mot dans l'infobulle.
-                        <BandeBadge badge={{ ...badge(p), basculer: undefined, effet: undefined, mot: `${i + 1}`, motCourt: undefined }} largeur={bande.largeurVignette} enLigne />
+                        <BandeBadge badge={{ ...etatSeul!(p), mot: `${i + 1}`, motCourt: undefined }} largeur={bande.largeurVignette} enLigne />
                       ) : (
                         <span class={`etat-photo bande-etat ${e.classe}`}>
                           {e.icone && <Icone nom={e.icone} taille={16} />}

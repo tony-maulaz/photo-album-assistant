@@ -908,6 +908,17 @@ try {
       (await comparateur.locator('.volet .badge-photo').count()) === (await comparateur.locator('.volet').count()),
     'comparer en grand : la même bande sous chaque photo, « par vous » en plein après la touche',
   );
+  // La bande ne se clique pas dans Comparer (réponses du 31.10) : ni bouton, ni curseur main, ni arrêt de Tab ;
+  // l'infobulle dit l'état, sans « Clic : » ; « Garder | Écarter » reste sous chaque photo.
+  {
+    const r = await comparateur.locator('.volet .badge-photo').evaluateAll((l) =>
+      l.map((b) => ({ bouton: !!b.querySelector('button, .clic-badge, [tabindex]') || b.hasAttribute('tabindex') || b.hasAttribute('data-cliquable'), main: getComputedStyle(b).cursor === 'pointer', clic: /Clic/.test(b.title), segmente: !!b.closest('.volet').querySelector('.choix-photo button.garder') && !!b.closest('.volet').querySelector('.choix-photo button.ecarter') })),
+    );
+    verifier(
+      r.length > 0 && r.every((x) => !x.bouton && !x.main && !x.clic && x.segmente),
+      `comparer en grand : ${r.length} bandes sans clic (ni bouton, ni main, ni arrêt de Tab, ni « Clic : » dans l’infobulle), « Garder | Écarter » sous chaque photo`,
+    );
+  }
   // Le fond vraiment peint (tour 0 de l'étape 2d) : le bouton de la bande reste transparent dans la vue (la règle des
   // boutons de Comparer le peignait en gris) ; plein et bordure s'y distinguent comme sur la page.
   const peint = await comparateur.locator('.volet .badge-photo').evaluateAll((l) =>
@@ -1370,7 +1381,7 @@ try {
   await page.locator('.panneau-dossiers').waitFor();
   const noms = await page.locator('.ligne-dossier .nom-dossier').allInnerTexts();
   await capturer(page, 'v3a_lieux');
-  verifier(noms.some((n) => n.startsWith('Ko_Samui')) && noms.some((n) => n.startsWith('Annecy')), `dossiers nommés d’après les lieux : ${noms.filter((n) => !['Photos (racine)', 'Mis de côté', 'Autres fichiers'].includes(n)).join(', ')}`);
+  verifier(noms.some((n) => n.startsWith('Ko_Samui')) && noms.some((n) => n.startsWith('Annecy')), `dossiers nommés d’après les lieux : ${noms.filter((n) => !['Photos', 'Mis de côté', 'Autres fichiers'].includes(n)).join(', ')}`);
   verifier(noms.includes('BESTOF') && noms.includes('janvier') && noms.includes(N.captures), 'dossiers gardés tels quels et captures conservés');
   // Les dossiers créés par le tri sont « nouveaux » ; ceux de la source, non (D89). La mention passe dans l'infobulle
   // de la ligne (D112 point 10) : plus de badge.
@@ -1509,6 +1520,61 @@ try {
   await page.keyboard.press('Control+z');
   await ligneDe('Ko_Samui').waitFor();
   verifier((await ligneDe('Essai_menu').count()) === 0, 'Maj+F10 puis Renommer : renommé ; Ctrl+Z rend son nom');
+  // Les lignes de la liste au clavier (réponses du 31.10) : Tab passe d'une ligne à l'autre, puis au « … » de la
+  // ligne (visible tant qu'elle a le focus) ; Maj+F10 sur une ligne ouvre son menu, Échap rend le focus à la ligne ;
+  // Entrée l'ouvre.
+  {
+    await ligneDe('Ko_Samui').focus();
+    const nomFocus = () => page.evaluate(() => (document.activeElement?.classList.contains('ligne-dossier') ? document.activeElement.querySelector('.nom-dossier')?.textContent : null));
+    const depart = await nomFocus();
+    let suivante = null;
+    for (let i = 0; i < 8 && !suivante; i++) {
+      await page.keyboard.press('Tab');
+      const n = await nomFocus();
+      if (n && n !== depart) suivante = n;
+    }
+    let plus = null;
+    for (let i = 0; i < 6 && !plus; i++) {
+      await page.keyboard.press('Tab');
+      plus = await page.evaluate((n) => {
+        const a = document.activeElement;
+        if (!a?.classList.contains('plus-dossier')) return null;
+        return { ici: a.closest('.ligne-dossier')?.querySelector('.nom-dossier')?.textContent === n, visible: getComputedStyle(a).visibility === 'visible', contour: getComputedStyle(a).outlineStyle === 'solid' };
+      }, suivante);
+    }
+    const ligne = page.locator('.arbre .ligne-dossier', { has: page.locator('.nom-dossier', { hasText: new RegExp(`^${suivante}$`) }) }).first();
+    const tabindex = await ligne.getAttribute('tabindex');
+    const contour = await ligne.evaluate((l) => {
+      l.focus();
+      return getComputedStyle(l).outlineStyle;
+    });
+    verifier(
+      !!depart?.startsWith('Ko_Samui') && !!suivante && tabindex === '0' && contour === 'solid' && plus?.ici && plus.visible && plus.contour,
+      `liste des dossiers au clavier : Tab de « ${depart} » à « ${suivante} » (tabindex ${tabindex}, contour ${contour}), puis à son « … » (${JSON.stringify(plus)})`,
+    );
+    // La liste serrée (réponses du 31.10) : 48 px d'une ligne à l'autre, sauf une ligne dont les infos passent à la ligne.
+    const pas = await page.evaluate(() => {
+      const r = [...document.querySelectorAll('.arbre .ligne-dossier')].filter((x) => x.offsetParent).map((x) => x.getBoundingClientRect());
+      const ecarts = r.slice(1).map((b, i) => Math.round(b.top - r[i].top)).filter((e) => e > 0);
+      const compte = new Map();
+      for (const e of ecarts) compte.set(e, (compte.get(e) ?? 0) + 1);
+      return { mode: [...compte].sort((a, b) => b[1] - a[1])[0]?.[0], ecarts: [...compte].map(([e, n]) => `${e} px × ${n}`).join(', ') };
+    });
+    verifier(pas.mode === 48, `Lieux et sorties : 48 px d’une ligne de dossier à l’autre (${pas.ecarts})`);
+    await ligne.focus();
+    await page.keyboard.press('Shift+F10');
+    await menu.waitFor();
+    const titreMenu = (await menu.locator('.titre-menu-actions').innerText()).trim();
+    await page.keyboard.press('Escape');
+    await menu.waitFor({ state: 'detached' });
+    const retour = await nomFocus();
+    verifier(titreMenu === suivante && retour === suivante && (await ligneDe('Ko_Samui').getAttribute('aria-current')) === 'true', `Maj+F10 sur la ligne « ${suivante} » : son menu (« ${titreMenu} »), sans l’ouvrir ; Échap rend le focus à la ligne`);
+    await page.keyboard.press('Enter');
+    await page.waitForFunction((n) => document.querySelector('.arbre .ligne-dossier.actif .nom-dossier')?.textContent === n, suivante);
+    verifier((await ligne.getAttribute('aria-current')) === 'true', `Entrée sur la ligne ouvre « ${suivante} »`);
+    await ligneDe('Ko_Samui').locator('.nom-dossier').click();
+    await page.evaluate(() => document.activeElement?.blur?.());
+  }
   // Réunir avec… : les dossiers les plus proches dans le temps d'abord, les dossiers techniques en dernier.
   await page.locator('.tete-vue .plus-dossier').click();
   await menu.getByRole('menuitem', { name: /Réunir avec un autre dossier/ }).click();
@@ -1716,6 +1782,20 @@ try {
     await page.keyboard.press('Enter');
     await page.waitForFunction((n) => document.querySelector('.tete-petit h2')?.textContent === n || !!document.querySelector('.contenu-petits .decide-petit'), nom2);
     verifier(deuxieme && (await lignes.nth(1).getAttribute('aria-current')) === 'true', `liste des petits dossiers : Tab passe d’une ligne à l’autre, Entrée ouvre « ${nom2} »`);
+    // Maj+F10 sur la ligne d'un autre petit dossier à décider (réponses du 31.10) : il s'ouvre, avec son menu « … ».
+    {
+      const autre = page.locator('.liste-petits .ligne-liste-petit:not(.fait):not(.actif)').first();
+      const nomAutre = (await autre.locator('.nom-dossier').innerText()).trim();
+      await autre.focus();
+      await page.keyboard.press('Shift+F10');
+      const menuPetit = page.locator('.menu-actions');
+      await menuPetit.waitFor();
+      const titre = (await menuPetit.locator('.titre-menu-actions').innerText()).trim();
+      const tete = await page.locator('.tete-petit h2').innerText();
+      await page.keyboard.press('Escape');
+      await menuPetit.waitFor({ state: 'detached' });
+      verifier(titre === nomAutre && tete === nomAutre, `liste des petits dossiers : Maj+F10 sur « ${nomAutre} » l’ouvre avec son menu « … » (« ${titre} »)`);
+    }
     await page.locator('.ligne-liste-petit', { hasText: premierPetit }).click();
     await page.waitForFunction((n) => document.querySelector('.tete-petit h2')?.textContent === n, premierPetit);
     await page.evaluate(() => document.activeElement?.blur?.());
@@ -1877,6 +1957,18 @@ try {
   );
   verifier((await page.getByRole('button', { name: /Reconnaître lieux et monuments/ }).count()) === 0, 'un seul bouton d’IA au nommage');
   await capturer(page, 'v5b_nommage_puces');
+  // La ligne « Calendrier : … » d'avant, rendue en icône calendrier et bulle comme au Tri (réponses du 31.10).
+  {
+    const icones = page.locator('.carte-nommage .nom-actuel .bouton-calendrier');
+    const n = await icones.count();
+    await icones.first().hover();
+    const bulle = page.locator('.bulle-calendrier');
+    await bulle.waitFor();
+    const texte = (await bulle.innerText()).replace(/\s+/g, ' ');
+    await page.mouse.move(700, 5);
+    await bulle.waitFor({ state: 'detached' });
+    verifier(n > 0 && /Votre calendrier pendant ce dossier/.test(texte) && /Voyage Thaïlande|18 ans de Lea/.test(texte), `Nommage : l’icône calendrier du nom actuel (${n} cartes) et sa bulle (« ${texte.slice(0, 90)} »)`);
+  }
   verifier((await page.locator('.noms-possibles .nom-possible').count()) > 0, 'nommage : les noms proposés en un clic');
   // L'ordre de l'utilisateur, sur chaque carte : « Nom actuel », « Noms proposés », « Nouveau nom ».
   const ordres = await page.locator('.carte-nommage').evaluateAll((l) => l.map((c) => [...c.querySelectorAll('.libelle-nommage')].map((x) => x.textContent.trim()).join(' > ')));
@@ -1908,9 +2000,13 @@ try {
       valeur === texte && (await autre.getAttribute('aria-checked')) === 'true' && (await autre.getAttribute('data-decide')) === null && (await carte.locator('.nom-possible[aria-checked=true]').count()) === 1,
       `une puce cliquée remplit le champ (« ${valeur} ») et se coche, encore en bordure`,
     );
-    const effet = (await carte.locator('.effet-nom').innerText()).trim();
-    verifier(/^deviendra « .+ »$/.test(effet), `« ${effet} » à droite de « Renommer »`);
-    const nouveau = effet.slice('deviendra « '.length, -2);
+    // « deviendra « … » » à droite de « Renommer », sauf si le nom de la puce est déjà au format final (réponses du 31.10).
+    let nouveau = texte;
+    if (await carte.locator('.effet-nom').count()) {
+      const effet = (await carte.locator('.effet-nom').innerText()).trim();
+      verifier(/^deviendra « .+ »$/.test(effet), `« ${effet} » à droite de « Renommer »`);
+      nouveau = effet.slice('deviendra « '.length, -2);
+    } else verifier(/^[A-Za-z0-9][\w.-]*$/.test(texte) && (await carte.locator('[data-action=renommer]').isEnabled()), `« ${texte} » déjà au format final : pas de « deviendra », « Renommer » actif`);
     await carte.locator('[data-action=renommer]').click();
     const apres = page.locator(`.carte-nommage[data-dossier="${nouveau}"]`);
     await apres.waitFor();
@@ -1949,6 +2045,12 @@ try {
     const carte = page.locator('.carte-nommage').filter({ hasNot: page.locator('[data-dossier^="Ko_Samui"]') }).nth(1);
     const avant = await carte.getAttribute('data-dossier');
     const champ = page.locator(`.carte-nommage[data-dossier="${avant}"] input.nom-propose`);
+    // Un nom déjà exactement au format final : rien ne changerait, pas de « deviendra » (réponses du 31.10).
+    await champ.fill('Essai_Format_01.01.26');
+    verifier(
+      (await page.locator(`.carte-nommage[data-dossier="${avant}"] .effet-nom`).count()) === 0 && (await page.locator(`.carte-nommage[data-dossier="${avant}"] [data-action=renommer]`).isEnabled()),
+      'un nom tapé déjà au format final (« Essai_Format_01.01.26 ») : pas de « deviendra », « Renommer » actif',
+    );
     await champ.fill('Essai Entree 01.01.26');
     const effet = (await page.locator(`.carte-nommage[data-dossier="${avant}"] .effet-nom`).innerText()).trim();
     const nouveau = effet.slice('deviendra « '.length, -2);
@@ -1961,32 +2063,6 @@ try {
     await page.locator(`.carte-nommage[data-dossier="${avant}"]`).waitFor();
     verifier((await dossiersEcrits(page, (n) => n.includes(avant) && !n.includes(nouveau))).ok, 'Ctrl+Z : le nom d’avant revient, dans .album/plan.json aussi');
   }
-  // « Déjà nommés » : le champ est vide avec un exemple ; le dossier garde son nom tant qu'il le reste.
-  await page.locator('.onglets-nommage [data-onglet=deja_nommes]').click();
-  {
-    const carte = page.locator('.carte-nommage').first();
-    const champ = carte.locator('input.nom-propose');
-    verifier(
-      (await champ.inputValue()) === '' && /^Par exemple : /.test((await champ.getAttribute('placeholder')) ?? '') && (await carte.locator('[data-action=renommer]').isDisabled()) && (await carte.locator('.raison-desactivee').innerText()).includes('garde son nom tant que le champ est vide'),
-      `« Déjà nommés » : champ vide avec un exemple (« ${await champ.getAttribute('placeholder')} »), « Renommer » grisé avec sa raison`,
-    );
-    verifier(/^Nommer (ces \d+|ce dossier) avec l’IA · /.test(await texteIA()), `« Déjà nommés » : le bouton IA dit sa portée (« ${await texteIA()} »)`);
-    await capturer(page, 'v5d_nommage_deja_nommes');
-    // Renommer depuis « Déjà nommés » : écrit dans le plan ; Ctrl+Z.
-    const avant = await carte.getAttribute('data-dossier');
-    await champ.fill('Fete Essai 02.02.26');
-    const nouveau = (await carte.locator('.effet-nom').innerText()).trim().slice('deviendra « '.length, -2);
-    await carte.locator('[data-action=renommer]').click();
-    await page.locator(`.carte-nommage[data-dossier="${nouveau}"]`).waitFor();
-    verifier((await dossiersEcrits(page, (n) => n.includes(nouveau) && !n.includes(avant))).ok, `« Déjà nommés » : « ${avant} » renommé « ${nouveau} », écrit dans .album/plan.json`);
-    await page.evaluate(() => document.activeElement?.blur?.());
-    await page.keyboard.press('Control+z');
-    await page.locator(`.carte-nommage[data-dossier="${avant}"]`).waitFor();
-    verifier((await dossiersEcrits(page, (n) => n.includes(avant) && !n.includes(nouveau))).ok, '« Déjà nommés » : Ctrl+Z rend le nom, dans le plan aussi');
-    // Un nom tapé ici et laissé dans le champ : le récapitulatif de sortie le reprend depuis l'autre onglet (D108).
-    await page.locator(`.carte-nommage[data-dossier="${avant}"] input.nom-propose`).fill('Fete Recap 03.03.26');
-  }
-  await page.locator('.onglets-nommage [data-onglet=a_nommer]').click();
   // Un seul événement candidat : renommé d'un coup ; Ko Samui (deux événements) attend le choix de l'utilisateur.
   await page.getByRole('button', { name: /^Prendre le nom du calendrier \(\d+ dossiers?\)/ }).click();
   await page.getByText(/dossiers? renommés?/).first().waitFor();
@@ -2022,6 +2098,44 @@ try {
     await page.keyboard.press('Control+z');
     verifier((await dossiersEcrits(page, (n) => n.length === avantTout.length && n.every((x) => avantTout.includes(x)))).ok && (await tout.count()) === 1, 'Ctrl+Z défait « Tout accepter » en un pas');
   }
+  // « Déjà nommés » : le champ est vide avec un exemple ; le dossier garde son nom tant qu'il le reste. Essayé après
+  // les noms du calendrier et les noms sûrs de l'IA : ce sont, dans ce jeu d'essai, les seuls dossiers déjà nommés
+  // (ni les captures, ni BESTOF et janvier, gardés tels quels : réponses du 31.10).
+  await page.locator('.onglets-nommage [data-onglet=deja_nommes]').click();
+  // Ni les captures, ni les dossiers gardés tels quels à l'étape « Dossiers » (réponses du 31.10) ; le compte de
+  // l'onglet est celui des cartes.
+  {
+    const noms = await page.locator('.carte-nommage').evaluateAll((l) => l.map((c) => c.dataset.dossier));
+    const compte = Number((await page.locator('.onglets-nommage [data-onglet=deja_nommes] .compte').innerText()).trim());
+    verifier(
+      noms.length > 0 && noms.length === compte && !noms.some((n) => ['BESTOF', 'janvier', N.captures].includes(n)),
+      `« Déjà nommés » : ${compte} dossiers (${noms.join(', ')}), ni ${N.captures} ni les dossiers gardés tels quels (BESTOF, janvier)`,
+    );
+  }
+  {
+    const carte = page.locator('.carte-nommage').first();
+    const champ = carte.locator('input.nom-propose');
+    verifier(
+      (await champ.inputValue()) === '' && /^Par exemple : /.test((await champ.getAttribute('placeholder')) ?? '') && (await carte.locator('[data-action=renommer]').isDisabled()) && (await carte.locator('.raison-desactivee').innerText()).includes('garde son nom tant que le champ est vide'),
+      `« Déjà nommés » : champ vide avec un exemple (« ${await champ.getAttribute('placeholder')} »), « Renommer » grisé avec sa raison`,
+    );
+    verifier(/^Nommer (ces \d+|ce dossier) avec l’IA · /.test(await texteIA()), `« Déjà nommés » : le bouton IA dit sa portée (« ${await texteIA()} »)`);
+    await capturer(page, 'v5d_nommage_deja_nommes');
+    // Renommer depuis « Déjà nommés » : écrit dans le plan ; Ctrl+Z.
+    const avant = await carte.getAttribute('data-dossier');
+    await champ.fill('Fete Essai 02.02.26');
+    const nouveau = (await carte.locator('.effet-nom').innerText()).trim().slice('deviendra « '.length, -2);
+    await carte.locator('[data-action=renommer]').click();
+    await page.locator(`.carte-nommage[data-dossier="${nouveau}"]`).waitFor();
+    verifier((await dossiersEcrits(page, (n) => n.includes(nouveau) && !n.includes(avant))).ok, `« Déjà nommés » : « ${avant} » renommé « ${nouveau} », écrit dans .album/plan.json`);
+    await page.evaluate(() => document.activeElement?.blur?.());
+    await page.keyboard.press('Control+z');
+    await page.locator(`.carte-nommage[data-dossier="${avant}"]`).waitFor();
+    verifier((await dossiersEcrits(page, (n) => n.includes(avant) && !n.includes(nouveau))).ok, '« Déjà nommés » : Ctrl+Z rend le nom, dans le plan aussi');
+    // Un nom tapé ici et laissé dans le champ : le récapitulatif de sortie le reprend depuis l'autre onglet (D108).
+    await page.locator(`.carte-nommage[data-dossier="${avant}"] input.nom-propose`).fill('Fete Recap 03.03.26');
+  }
+  await page.locator('.onglets-nommage [data-onglet=a_nommer]').click();
   await page.locator('[data-action=valider]').click();
   // Noms encore dans les champs (Ko Samui : deux événements) : récapitulatif à cocher avant de quitter, les peu sûrs décochés (D108).
   const recap = page.getByRole('dialog', { name: 'Des noms ne sont pas encore appliqués' });
@@ -2074,12 +2188,16 @@ try {
     const lire = () => page.evaluate(() => [...document.querySelectorAll('.comparateur .badge-photo')].map((b) => `${b.dataset.sort}:${b.hasAttribute('data-decide') ? 'plein' : 'bord'}`).join('|'));
     await page.waitForTimeout(400);
     const b0 = await lire();
-    await page.locator('.comparateur .badge-photo .clic-badge').first().click();
+    // La bande ne se clique plus (réponses du 31.10) : les choix sous la photo font le geste, la bande le dit.
+    verifier((await page.locator('.comparateur .badge-photo .clic-badge, .comparateur .badge-photo[data-cliquable]').count()) === 0, 'Sélection, Comparer : la bande ne se clique pas');
+    const premiere = page.locator(':is(.cmp-carte, .legende-une)').first();
+    const decider = (await premiere.locator('.badge-photo').getAttribute('data-sort')) === 'decider';
+    await premiere.locator(`.choix-photo button.${decider ? 'album' : 'decider'}`).click();
     await page.waitForFunction((a) => [...document.querySelectorAll('.comparateur .badge-photo')].map((b) => `${b.dataset.sort}:${b.hasAttribute('data-decide') ? 'plein' : 'bord'}`).join('|') !== a, b0);
     const b1 = await lire();
     await page.keyboard.press('Control+z');
     await page.waitForFunction((a) => [...document.querySelectorAll('.comparateur .badge-photo')].map((b) => `${b.dataset.sort}:${b.hasAttribute('data-decide') ? 'plein' : 'bord'}`).join('|') === a, b0);
-    verifier((await page.locator('.comparateur').count()) === 1, `Sélection, Comparer : clic sur la bande ${b0} → ${b1}, Ctrl+Z le défait sans fermer`);
+    verifier((await page.locator('.comparateur').count()) === 1, `Sélection, Comparer : un choix sous la photo ${b0} → ${b1}, la bande le dit ; Ctrl+Z le défait sans fermer`);
     await page.keyboard.press('Escape');
     await page.locator('.comparateur').waitFor({ state: 'detached' });
     await page.keyboard.press('Escape');
