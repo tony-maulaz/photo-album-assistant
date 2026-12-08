@@ -97,8 +97,34 @@ pages de mois peuvent être pré-remplis (lieu, date, calendrier).
 ## 4. L'outil proposé : trois écrans
 
 Proposition en cours, **pas encore validée par l'auteur**. Une maquette
-cliquable était en construction ; si elle a été terminée, elle est dans
-`maquette/maquette.html` (photos de démonstration libres, aucun nom réel).
+cliquable est dans `maquette/maquette.html` : un seul fichier, à ouvrir par
+double-clic dans Chrome ou Edge (photos de démonstration libres, aucun nom
+réel ; 220 photos et 26 sorties inventées, pas la densité d'une vraie année).
+Elle n'est pas encore passée par les agents de revue d'interface du projet.
+
+Ce qui y marche réellement : la navigation entre les trois écrans ; sur
+« Une sortie », le clic qui fait entrer ou sortir une photo de l'album avec
+les compteurs, les piles de rafales, la bande des mises de côté, les tailles,
+le coup de cœur, « garder ensemble », l'annulation et le clavier ; sur
+« L'album », dix doubles pages composées d'après ces choix, « Autres idées »
+(trois dispositions), la frise des pages, le plateau et les légendes à taper.
+Ce qui est seulement dessiné : renommer, réunir et couper une sortie, les
+outils de finalisation libre (déplacer, incliner, superposer, mettre en fond,
+recadrer, texte, flèche) et « Préparer l'impression ».
+
+Quatre questions à lui poser devant la maquette :
+
+1. Un seul clic sort une photo de l'album, sans confirmation (l'annulation
+   existe) : est-ce confortable, ou préfère-t-elle une croix à cliquer ?
+2. Veut-elle marquer la taille et « ensemble » dès le tri, ou seulement
+   choisir et laisser le reste à l'écran de l'album ?
+3. Préfère-t-elle des photos plus grandes pour juger, ou en voir davantage
+   d'un coup ?
+4. Un livre entier déjà composé qu'elle corrige, ou des pages vides qu'elle
+   remplit avec « Autres idées » ? Les pages de mois avec leur liste :
+   proposées par l'application, ou toujours créées par elle ?
+
+`maquette/outils/` permet de la reconstruire (chemins à adapter).
 
 Avant ces écrans, le tri par sorties se fait seul, sans étape.
 
@@ -292,6 +318,7 @@ Pour l'auteur :
 | `rapports/rapport_pdf_etranger.md` | Imprimeurs étrangers, coût rendu en Suisse |
 | `rapports/rapport_fond_perdu.md` | Fond jusqu'au bord, pli, couverture rigide, livre d'essai, questions aux imprimeurs |
 | `rapports/notes/` | Notes détaillées des recherches (citations, adresses) |
+| `maquette/maquette.html` | Maquette cliquable des trois écrans (section 4) |
 | `scripts/parcours/` | Fabrication du jeu de photos d'essai, captures du parcours « réaliste » |
 | `scripts/simulation_tri/` | Simulation d'une année pour mesurer le découpage de `lib/tri.ts` |
 | `scripts/album_pdf/` | Essais de PDF (pdf-lib, écrivain au fil de l'eau, police), calcul des coûts IA |
