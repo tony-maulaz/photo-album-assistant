@@ -1,0 +1,2135 @@
+{
+ "compte": {
+  "photos": 231,
+  "rafales": 8,
+  "photos_rafale": 26,
+  "floues": 8,
+  "sans_gps": 12,
+  "whatsapp": 3,
+  "copies": 7,
+  "captures": 2,
+  "appareil2": 15
+ },
+ "evenements": [
+  {
+   "date": "2025-01-04",
+   "heure": 10,
+   "lieu": "maison",
+   "n": 2
+  },
+  {
+   "date": "2025-01-19",
+   "heure": 16,
+   "lieu": "maison",
+   "n": 3,
+   "sans_gps": 1
+  },
+  {
+   "date": "2025-02-02",
+   "heure": 11,
+   "lieu": "maison",
+   "n": 2
+  },
+  {
+   "date": "2025-02-22",
+   "heure": 17,
+   "lieu": "maison",
+   "n": 3,
+   "rafale": 3
+  },
+  {
+   "date": "2025-03-08",
+   "heure": 9,
+   "lieu": "maison",
+   "n": 1
+  },
+  {
+   "date": "2025-03-15",
+   "heure": 14,
+   "lieu": "maison",
+   "n": 11,
+   "rafale": 4,
+   "floues": 1,
+   "appareil2": 3
+  },
+  {
+   "date": "2025-04-05",
+   "heure": 15,
+   "lieu": "maison",
+   "n": 2
+  },
+  {
+   "date": "2025-04-27",
+   "heure": 12,
+   "lieu": "maison",
+   "n": 3,
+   "sans_gps": 1
+  },
+  {
+   "date": "2025-05-10",
+   "heure": 18,
+   "lieu": "maison",
+   "n": 2
+  },
+  {
+   "date": "2025-05-18",
+   "heure": 10,
+   "lieu": "maison",
+   "n": 4,
+   "floues": 1
+  },
+  {
+   "date": "2025-06-01",
+   "heure": 13,
+   "lieu": "maison",
+   "n": 2
+  },
+  {
+   "date": "2025-06-21",
+   "heure": 19,
+   "lieu": "maison",
+   "n": 4,
+   "rafale": 3
+  },
+  {
+   "date": "2025-07-05",
+   "heure": 11,
+   "lieu": "maison",
+   "n": 2
+  },
+  {
+   "date": "2025-08-02",
+   "heure": 17,
+   "lieu": "maison",
+   "n": 3
+  },
+  {
+   "date": "2025-08-16",
+   "heure": 12,
+   "lieu": "maison",
+   "n": 2,
+   "sans_gps": 1
+  },
+  {
+   "date": "2025-09-06",
+   "heure": 15,
+   "lieu": "maison",
+   "n": 3
+  },
+  {
+   "date": "2025-09-27",
+   "heure": 10,
+   "lieu": "maison",
+   "n": 2
+  },
+  {
+   "date": "2025-10-11",
+   "heure": 16,
+   "lieu": "maison",
+   "n": 4,
+   "floues": 1
+  },
+  {
+   "date": "2025-10-31",
+   "heure": 18,
+   "lieu": "maison",
+   "n": 5,
+   "appareil2": 2
+  },
+  {
+   "date": "2025-11-22",
+   "heure": 14,
+   "lieu": "maison",
+   "n": 2
+  },
+  {
+   "date": "2025-12-13",
+   "heure": 17,
+   "lieu": "maison",
+   "n": 3,
+   "sans_gps": 1
+  },
+  {
+   "date": "2025-01-12",
+   "heure": 12,
+   "lieu": "parents",
+   "n": 6,
+   "appareil2": 2
+  },
+  {
+   "date": "2025-03-30",
+   "heure": 11,
+   "lieu": "parents",
+   "n": 5
+  },
+  {
+   "date": "2025-05-25",
+   "heure": 13,
+   "lieu": "parents",
+   "n": 7,
+   "rafale": 3,
+   "sans_gps": 1
+  },
+  {
+   "date": "2025-09-14",
+   "heure": 12,
+   "lieu": "parents",
+   "n": 6,
+   "floues": 1
+  },
+  {
+   "date": "2025-11-09",
+   "heure": 12,
+   "lieu": "parents",
+   "n": 5
+  },
+  {
+   "date": "2025-02-08",
+   "heure": 10,
+   "lieu": "chamonix",
+   "n": 9,
+   "floues": 1,
+   "sans_gps": 1
+  },
+  {
+   "date": "2025-04-19",
+   "heure": 10,
+   "lieu": "zoo",
+   "n": 8,
+   "rafale": 3
+  },
+  {
+   "date": "2025-06-07",
+   "heure": 11,
+   "lieu": "gruyeres",
+   "n": 9,
+   "appareil2": 3
+  },
+  {
+   "date": "2025-08-23",
+   "heure": 14,
+   "lieu": "lac_joux",
+   "n": 7,
+   "sans_gps": 2
+  },
+  {
+   "date": "2025-12-06",
+   "heure": 17,
+   "lieu": "montreux",
+   "n": 6,
+   "floues": 1
+  },
+  {
+   "date": "2025-05-03",
+   "heure": 15,
+   "lieu": "parc_ville",
+   "n": 4
+  },
+  {
+   "date": "2025-09-20",
+   "heure": 15,
+   "lieu": "parc_ville",
+   "n": 3
+  },
+  {
+   "date": "2025-07-12",
+   "heure": 17,
+   "lieu": "saint_malo",
+   "n": 6
+  },
+  {
+   "date": "2025-07-13",
+   "heure": 10,
+   "lieu": "saint_malo",
+   "n": 9,
+   "rafale": 4,
+   "appareil2": 2
+  },
+  {
+   "date": "2025-07-14",
+   "heure": 10,
+   "lieu": "mont_st_michel",
+   "n": 10,
+   "sans_gps": 2
+  },
+  {
+   "date": "2025-07-15",
+   "heure": 11,
+   "lieu": "cancale",
+   "n": 6
+  },
+  {
+   "date": "2025-07-15",
+   "heure": 16,
+   "lieu": "saint_malo",
+   "n": 3
+  },
+  {
+   "date": "2025-07-16",
+   "heure": 10,
+   "lieu": "dinan",
+   "n": 8,
+   "floues": 1
+  },
+  {
+   "date": "2025-07-17",
+   "heure": 11,
+   "lieu": "cap_frehel",
+   "n": 8,
+   "rafale": 3,
+   "sans_gps": 1
+  },
+  {
+   "date": "2025-07-18",
+   "heure": 15,
+   "lieu": "saint_malo",
+   "n": 5,
+   "whatsapp": 2
+  },
+  {
+   "date": "2025-07-19",
+   "heure": 9,
+   "lieu": "saint_malo",
+   "n": 2
+  },
+  {
+   "date": "2025-12-24",
+   "heure": 18,
+   "lieu": "maison",
+   "n": 12,
+   "rafale": 3,
+   "sans_gps": 2,
+   "appareil2": 3
+  },
+  {
+   "date": "2025-12-25",
+   "heure": 12,
+   "lieu": "parents",
+   "n": 10,
+   "floues": 1,
+   "sans_gps": 1,
+   "whatsapp": 1
+  }
+ ],
+ "fichiers": [
+  {
+   "fichier": "20250104_101638.jpg",
+   "date": "2025-01-04T10:16:38",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250104_103013.jpg",
+   "date": "2025-01-04T10:30:13",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250119_161742.jpg",
+   "date": "2025-01-19T16:17:42",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250119_164722.jpg",
+   "date": "2025-01-19T16:47:22",
+   "lieu": "maison",
+   "gps": false,
+   "appareil": "Galaxy S25",
+   "nature": "sans_gps"
+  },
+  {
+   "fichier": "20250119_164910.jpg",
+   "date": "2025-01-19T16:49:10",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250202_112935.jpg",
+   "date": "2025-02-02T11:29:35",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250202_113428.jpg",
+   "date": "2025-02-02T11:34:28",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250222_170305.jpg",
+   "date": "2025-02-22T17:03:05",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "rafale"
+  },
+  {
+   "fichier": "20250222_170307.jpg",
+   "date": "2025-02-22T17:03:07",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "rafale"
+  },
+  {
+   "fichier": "20250222_170309.jpg",
+   "date": "2025-02-22T17:03:09",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "rafale"
+  },
+  {
+   "fichier": "20250308_092958.jpg",
+   "date": "2025-03-08T09:29:58",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250315_143100.jpg",
+   "date": "2025-03-15T14:31:00",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "rafale"
+  },
+  {
+   "fichier": "20250315_143102.jpg",
+   "date": "2025-03-15T14:31:02",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "rafale"
+  },
+  {
+   "fichier": "20250315_143103.jpg",
+   "date": "2025-03-15T14:31:03",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "rafale"
+  },
+  {
+   "fichier": "20250315_143105.jpg",
+   "date": "2025-03-15T14:31:05",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "rafale"
+  },
+  {
+   "fichier": "20250315_144006.jpg",
+   "date": "2025-03-15T14:40:06",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250315_145452.jpg",
+   "date": "2025-03-15T14:54:52",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250315_151709.jpg",
+   "date": "2025-03-15T15:17:09",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250315_153201.jpg",
+   "date": "2025-03-15T15:32:01",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250315_155341.jpg",
+   "date": "2025-03-15T15:53:41",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy A54 5G",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250315_161138.jpg",
+   "date": "2025-03-15T16:11:38",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy A54 5G",
+   "nature": "floue"
+  },
+  {
+   "fichier": "20250315_162203.jpg",
+   "date": "2025-03-15T16:22:03",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy A54 5G",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250405_151322.jpg",
+   "date": "2025-04-05T15:13:22",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250405_153422.jpg",
+   "date": "2025-04-05T15:34:22",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250427_120008.jpg",
+   "date": "2025-04-27T12:00:08",
+   "lieu": "maison",
+   "gps": false,
+   "appareil": "Galaxy S25",
+   "nature": "sans_gps"
+  },
+  {
+   "fichier": "20250427_121917.jpg",
+   "date": "2025-04-27T12:19:17",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250427_124459.jpg",
+   "date": "2025-04-27T12:44:59",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250510_182013.jpg",
+   "date": "2025-05-10T18:20:13",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250510_183444.jpg",
+   "date": "2025-05-10T18:34:44",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250518_103914.jpg",
+   "date": "2025-05-18T10:39:14",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250518_110024.jpg",
+   "date": "2025-05-18T11:00:24",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250518_111426.jpg",
+   "date": "2025-05-18T11:14:26",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "floue"
+  },
+  {
+   "fichier": "20250518_113538.jpg",
+   "date": "2025-05-18T11:35:38",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250601_130836.jpg",
+   "date": "2025-06-01T13:08:36",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250601_132916.jpg",
+   "date": "2025-06-01T13:29:16",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250621_190852.jpg",
+   "date": "2025-06-21T19:08:52",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "rafale"
+  },
+  {
+   "fichier": "20250621_190853.jpg",
+   "date": "2025-06-21T19:08:53",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "rafale"
+  },
+  {
+   "fichier": "20250621_190855.jpg",
+   "date": "2025-06-21T19:08:55",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "rafale"
+  },
+  {
+   "fichier": "20250621_192456.jpg",
+   "date": "2025-06-21T19:24:56",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250705_113613.jpg",
+   "date": "2025-07-05T11:36:13",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250705_115946.jpg",
+   "date": "2025-07-05T11:59:46",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250802_172158.jpg",
+   "date": "2025-08-02T17:21:58",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250802_172627.jpg",
+   "date": "2025-08-02T17:26:27",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250802_172914.jpg",
+   "date": "2025-08-02T17:29:14",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250816_120609.jpg",
+   "date": "2025-08-16T12:06:09",
+   "lieu": "maison",
+   "gps": false,
+   "appareil": "Galaxy S25",
+   "nature": "sans_gps"
+  },
+  {
+   "fichier": "20250816_122102.jpg",
+   "date": "2025-08-16T12:21:02",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250906_151210.jpg",
+   "date": "2025-09-06T15:12:10",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250906_151750.jpg",
+   "date": "2025-09-06T15:17:50",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250906_153238.jpg",
+   "date": "2025-09-06T15:32:38",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250927_101918.jpg",
+   "date": "2025-09-27T10:19:18",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250927_104156.jpg",
+   "date": "2025-09-27T10:41:56",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20251011_161528.jpg",
+   "date": "2025-10-11T16:15:28",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20251011_164226.jpg",
+   "date": "2025-10-11T16:42:26",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20251011_164843.jpg",
+   "date": "2025-10-11T16:48:43",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20251011_165745.jpg",
+   "date": "2025-10-11T16:57:45",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "floue"
+  },
+  {
+   "fichier": "20251031_181906.jpg",
+   "date": "2025-10-31T18:19:06",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20251031_184058.jpg",
+   "date": "2025-10-31T18:40:58",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20251031_185721.jpg",
+   "date": "2025-10-31T18:57:21",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20251031_191942.jpg",
+   "date": "2025-10-31T19:19:42",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy A54 5G",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20251031_192425.jpg",
+   "date": "2025-10-31T19:24:25",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy A54 5G",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20251122_141123.jpg",
+   "date": "2025-11-22T14:11:23",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20251122_144123.jpg",
+   "date": "2025-11-22T14:41:23",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20251213_170943.jpg",
+   "date": "2025-12-13T17:09:43",
+   "lieu": "maison",
+   "gps": false,
+   "appareil": "Galaxy S25",
+   "nature": "sans_gps"
+  },
+  {
+   "fichier": "20251213_173536.jpg",
+   "date": "2025-12-13T17:35:36",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20251213_175014.jpg",
+   "date": "2025-12-13T17:50:14",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250112_120235.jpg",
+   "date": "2025-01-12T12:02:35",
+   "lieu": "parents",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250112_120442.jpg",
+   "date": "2025-01-12T12:04:42",
+   "lieu": "parents",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250112_120816.jpg",
+   "date": "2025-01-12T12:08:16",
+   "lieu": "parents",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250112_122446.jpg",
+   "date": "2025-01-12T12:24:46",
+   "lieu": "parents",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250112_125115.jpg",
+   "date": "2025-01-12T12:51:15",
+   "lieu": "parents",
+   "gps": true,
+   "appareil": "Galaxy A54 5G",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250112_125923.jpg",
+   "date": "2025-01-12T12:59:23",
+   "lieu": "parents",
+   "gps": true,
+   "appareil": "Galaxy A54 5G",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250330_112905.jpg",
+   "date": "2025-03-30T11:29:05",
+   "lieu": "parents",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250330_114703.jpg",
+   "date": "2025-03-30T11:47:03",
+   "lieu": "parents",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250330_115527.jpg",
+   "date": "2025-03-30T11:55:27",
+   "lieu": "parents",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250330_121210.jpg",
+   "date": "2025-03-30T12:12:10",
+   "lieu": "parents",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250330_122553.jpg",
+   "date": "2025-03-30T12:25:53",
+   "lieu": "parents",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250525_133924.jpg",
+   "date": "2025-05-25T13:39:24",
+   "lieu": "parents",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "rafale"
+  },
+  {
+   "fichier": "20250525_133925.jpg",
+   "date": "2025-05-25T13:39:25",
+   "lieu": "parents",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "rafale"
+  },
+  {
+   "fichier": "20250525_133927.jpg",
+   "date": "2025-05-25T13:39:27",
+   "lieu": "parents",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "rafale"
+  },
+  {
+   "fichier": "20250525_135828.jpg",
+   "date": "2025-05-25T13:58:28",
+   "lieu": "parents",
+   "gps": false,
+   "appareil": "Galaxy S25",
+   "nature": "sans_gps"
+  },
+  {
+   "fichier": "20250525_141949.jpg",
+   "date": "2025-05-25T14:19:49",
+   "lieu": "parents",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250525_143400.jpg",
+   "date": "2025-05-25T14:34:00",
+   "lieu": "parents",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250525_150043.jpg",
+   "date": "2025-05-25T15:00:43",
+   "lieu": "parents",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250914_122204.jpg",
+   "date": "2025-09-14T12:22:04",
+   "lieu": "parents",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250914_123045.jpg",
+   "date": "2025-09-14T12:30:45",
+   "lieu": "parents",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250914_125849.jpg",
+   "date": "2025-09-14T12:58:49",
+   "lieu": "parents",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250914_130252.jpg",
+   "date": "2025-09-14T13:02:52",
+   "lieu": "parents",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "floue"
+  },
+  {
+   "fichier": "20250914_130427.jpg",
+   "date": "2025-09-14T13:04:27",
+   "lieu": "parents",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250914_131824.jpg",
+   "date": "2025-09-14T13:18:24",
+   "lieu": "parents",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20251109_123015.jpg",
+   "date": "2025-11-09T12:30:15",
+   "lieu": "parents",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20251109_125615.jpg",
+   "date": "2025-11-09T12:56:15",
+   "lieu": "parents",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20251109_130107.jpg",
+   "date": "2025-11-09T13:01:07",
+   "lieu": "parents",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20251109_132745.jpg",
+   "date": "2025-11-09T13:27:45",
+   "lieu": "parents",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20251109_134344.jpg",
+   "date": "2025-11-09T13:43:44",
+   "lieu": "parents",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250208_100938.jpg",
+   "date": "2025-02-08T10:09:38",
+   "lieu": "chamonix",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250208_103222.jpg",
+   "date": "2025-02-08T10:32:22",
+   "lieu": "chamonix",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250208_105149.jpg",
+   "date": "2025-02-08T10:51:49",
+   "lieu": "chamonix",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250208_110450.jpg",
+   "date": "2025-02-08T11:04:50",
+   "lieu": "chamonix",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250208_112125.jpg",
+   "date": "2025-02-08T11:21:25",
+   "lieu": "chamonix",
+   "gps": false,
+   "appareil": "Galaxy S25",
+   "nature": "sans_gps"
+  },
+  {
+   "fichier": "20250208_112632.jpg",
+   "date": "2025-02-08T11:26:32",
+   "lieu": "chamonix",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250208_115231.jpg",
+   "date": "2025-02-08T11:52:31",
+   "lieu": "chamonix",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "floue"
+  },
+  {
+   "fichier": "20250208_122124.jpg",
+   "date": "2025-02-08T12:21:24",
+   "lieu": "chamonix",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250208_122932.jpg",
+   "date": "2025-02-08T12:29:32",
+   "lieu": "chamonix",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250419_102731.jpg",
+   "date": "2025-04-19T10:27:31",
+   "lieu": "zoo",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "rafale"
+  },
+  {
+   "fichier": "20250419_102733.jpg",
+   "date": "2025-04-19T10:27:33",
+   "lieu": "zoo",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "rafale"
+  },
+  {
+   "fichier": "20250419_102734.jpg",
+   "date": "2025-04-19T10:27:34",
+   "lieu": "zoo",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "rafale"
+  },
+  {
+   "fichier": "20250419_104335.jpg",
+   "date": "2025-04-19T10:43:35",
+   "lieu": "zoo",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250419_104447.jpg",
+   "date": "2025-04-19T10:44:47",
+   "lieu": "zoo",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250419_110120.jpg",
+   "date": "2025-04-19T11:01:20",
+   "lieu": "zoo",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250419_110435.jpg",
+   "date": "2025-04-19T11:04:35",
+   "lieu": "zoo",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250419_111202.jpg",
+   "date": "2025-04-19T11:12:02",
+   "lieu": "zoo",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250607_112404.jpg",
+   "date": "2025-06-07T11:24:04",
+   "lieu": "gruyeres",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250607_113357.jpg",
+   "date": "2025-06-07T11:33:57",
+   "lieu": "gruyeres",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250607_114111.jpg",
+   "date": "2025-06-07T11:41:11",
+   "lieu": "gruyeres",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250607_120134.jpg",
+   "date": "2025-06-07T12:01:34",
+   "lieu": "gruyeres",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250607_122552.jpg",
+   "date": "2025-06-07T12:25:52",
+   "lieu": "gruyeres",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250607_123552.jpg",
+   "date": "2025-06-07T12:35:52",
+   "lieu": "gruyeres",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250607_124500.jpg",
+   "date": "2025-06-07T12:45:00",
+   "lieu": "gruyeres",
+   "gps": true,
+   "appareil": "Galaxy A54 5G",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250607_130129.jpg",
+   "date": "2025-06-07T13:01:29",
+   "lieu": "gruyeres",
+   "gps": true,
+   "appareil": "Galaxy A54 5G",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250607_130809.jpg",
+   "date": "2025-06-07T13:08:09",
+   "lieu": "gruyeres",
+   "gps": true,
+   "appareil": "Galaxy A54 5G",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250823_140749.jpg",
+   "date": "2025-08-23T14:07:49",
+   "lieu": "lac_joux",
+   "gps": false,
+   "appareil": "Galaxy S25",
+   "nature": "sans_gps"
+  },
+  {
+   "fichier": "20250823_143324.jpg",
+   "date": "2025-08-23T14:33:24",
+   "lieu": "lac_joux",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250823_145334.jpg",
+   "date": "2025-08-23T14:53:34",
+   "lieu": "lac_joux",
+   "gps": false,
+   "appareil": "Galaxy S25",
+   "nature": "sans_gps"
+  },
+  {
+   "fichier": "20250823_150759.jpg",
+   "date": "2025-08-23T15:07:59",
+   "lieu": "lac_joux",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250823_151337.jpg",
+   "date": "2025-08-23T15:13:37",
+   "lieu": "lac_joux",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250823_153023.jpg",
+   "date": "2025-08-23T15:30:23",
+   "lieu": "lac_joux",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250823_153624.jpg",
+   "date": "2025-08-23T15:36:24",
+   "lieu": "lac_joux",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20251206_171125.jpg",
+   "date": "2025-12-06T17:11:25",
+   "lieu": "montreux",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20251206_173054.jpg",
+   "date": "2025-12-06T17:30:54",
+   "lieu": "montreux",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20251206_174846.jpg",
+   "date": "2025-12-06T17:48:46",
+   "lieu": "montreux",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20251206_181758.jpg",
+   "date": "2025-12-06T18:17:58",
+   "lieu": "montreux",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20251206_182330.jpg",
+   "date": "2025-12-06T18:23:30",
+   "lieu": "montreux",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20251206_183740.jpg",
+   "date": "2025-12-06T18:37:40",
+   "lieu": "montreux",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "floue"
+  },
+  {
+   "fichier": "20250503_151657.jpg",
+   "date": "2025-05-03T15:16:57",
+   "lieu": "parc_ville",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250503_152018.jpg",
+   "date": "2025-05-03T15:20:18",
+   "lieu": "parc_ville",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250503_152136.jpg",
+   "date": "2025-05-03T15:21:36",
+   "lieu": "parc_ville",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250503_154219.jpg",
+   "date": "2025-05-03T15:42:19",
+   "lieu": "parc_ville",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250920_153520.jpg",
+   "date": "2025-09-20T15:35:20",
+   "lieu": "parc_ville",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250920_154148.jpg",
+   "date": "2025-09-20T15:41:48",
+   "lieu": "parc_ville",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250920_160648.jpg",
+   "date": "2025-09-20T16:06:48",
+   "lieu": "parc_ville",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250712_171325.jpg",
+   "date": "2025-07-12T17:13:25",
+   "lieu": "saint_malo",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250712_173718.jpg",
+   "date": "2025-07-12T17:37:18",
+   "lieu": "saint_malo",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250712_175635.jpg",
+   "date": "2025-07-12T17:56:35",
+   "lieu": "saint_malo",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250712_180742.jpg",
+   "date": "2025-07-12T18:07:42",
+   "lieu": "saint_malo",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250712_183146.jpg",
+   "date": "2025-07-12T18:31:46",
+   "lieu": "saint_malo",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250712_183341.jpg",
+   "date": "2025-07-12T18:33:41",
+   "lieu": "saint_malo",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250713_103957.jpg",
+   "date": "2025-07-13T10:39:57",
+   "lieu": "saint_malo",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "rafale"
+  },
+  {
+   "fichier": "20250713_103958.jpg",
+   "date": "2025-07-13T10:39:58",
+   "lieu": "saint_malo",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "rafale"
+  },
+  {
+   "fichier": "20250713_104000.jpg",
+   "date": "2025-07-13T10:40:00",
+   "lieu": "saint_malo",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "rafale"
+  },
+  {
+   "fichier": "20250713_104001.jpg",
+   "date": "2025-07-13T10:40:01",
+   "lieu": "saint_malo",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "rafale"
+  },
+  {
+   "fichier": "20250713_110203.jpg",
+   "date": "2025-07-13T11:02:03",
+   "lieu": "saint_malo",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250713_112213.jpg",
+   "date": "2025-07-13T11:22:13",
+   "lieu": "saint_malo",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250713_114936.jpg",
+   "date": "2025-07-13T11:49:36",
+   "lieu": "saint_malo",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250713_115334.jpg",
+   "date": "2025-07-13T11:53:34",
+   "lieu": "saint_malo",
+   "gps": true,
+   "appareil": "Galaxy A54 5G",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250713_120254.jpg",
+   "date": "2025-07-13T12:02:54",
+   "lieu": "saint_malo",
+   "gps": true,
+   "appareil": "Galaxy A54 5G",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250714_102720.jpg",
+   "date": "2025-07-14T10:27:20",
+   "lieu": "mont_st_michel",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250714_103653.jpg",
+   "date": "2025-07-14T10:36:53",
+   "lieu": "mont_st_michel",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250714_103956.jpg",
+   "date": "2025-07-14T10:39:56",
+   "lieu": "mont_st_michel",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250714_104314.jpg",
+   "date": "2025-07-14T10:43:14",
+   "lieu": "mont_st_michel",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250714_110803.jpg",
+   "date": "2025-07-14T11:08:03",
+   "lieu": "mont_st_michel",
+   "gps": false,
+   "appareil": "Galaxy S25",
+   "nature": "sans_gps"
+  },
+  {
+   "fichier": "20250714_111553.jpg",
+   "date": "2025-07-14T11:15:53",
+   "lieu": "mont_st_michel",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250714_113932.jpg",
+   "date": "2025-07-14T11:39:32",
+   "lieu": "mont_st_michel",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250714_114855.jpg",
+   "date": "2025-07-14T11:48:55",
+   "lieu": "mont_st_michel",
+   "gps": false,
+   "appareil": "Galaxy S25",
+   "nature": "sans_gps"
+  },
+  {
+   "fichier": "20250714_121607.jpg",
+   "date": "2025-07-14T12:16:07",
+   "lieu": "mont_st_michel",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250714_123419.jpg",
+   "date": "2025-07-14T12:34:19",
+   "lieu": "mont_st_michel",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250715_113443.jpg",
+   "date": "2025-07-15T11:34:43",
+   "lieu": "cancale",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250715_115205.jpg",
+   "date": "2025-07-15T11:52:05",
+   "lieu": "cancale",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250715_121745.jpg",
+   "date": "2025-07-15T12:17:45",
+   "lieu": "cancale",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250715_123741.jpg",
+   "date": "2025-07-15T12:37:41",
+   "lieu": "cancale",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250715_130718.jpg",
+   "date": "2025-07-15T13:07:18",
+   "lieu": "cancale",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250715_133246.jpg",
+   "date": "2025-07-15T13:32:46",
+   "lieu": "cancale",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250715_160818.jpg",
+   "date": "2025-07-15T16:08:18",
+   "lieu": "saint_malo",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250715_162152.jpg",
+   "date": "2025-07-15T16:21:52",
+   "lieu": "saint_malo",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250715_163426.jpg",
+   "date": "2025-07-15T16:34:26",
+   "lieu": "saint_malo",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250716_100139.jpg",
+   "date": "2025-07-16T10:01:39",
+   "lieu": "dinan",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250716_101820.jpg",
+   "date": "2025-07-16T10:18:20",
+   "lieu": "dinan",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250716_102743.jpg",
+   "date": "2025-07-16T10:27:43",
+   "lieu": "dinan",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250716_103156.jpg",
+   "date": "2025-07-16T10:31:56",
+   "lieu": "dinan",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250716_104535.jpg",
+   "date": "2025-07-16T10:45:35",
+   "lieu": "dinan",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250716_111418.jpg",
+   "date": "2025-07-16T11:14:18",
+   "lieu": "dinan",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250716_112415.jpg",
+   "date": "2025-07-16T11:24:15",
+   "lieu": "dinan",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250716_113330.jpg",
+   "date": "2025-07-16T11:33:30",
+   "lieu": "dinan",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "floue"
+  },
+  {
+   "fichier": "20250717_113802.jpg",
+   "date": "2025-07-17T11:38:02",
+   "lieu": "cap_frehel",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "rafale"
+  },
+  {
+   "fichier": "20250717_113804.jpg",
+   "date": "2025-07-17T11:38:04",
+   "lieu": "cap_frehel",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "rafale"
+  },
+  {
+   "fichier": "20250717_113805.jpg",
+   "date": "2025-07-17T11:38:05",
+   "lieu": "cap_frehel",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "rafale"
+  },
+  {
+   "fichier": "20250717_115907.jpg",
+   "date": "2025-07-17T11:59:07",
+   "lieu": "cap_frehel",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250717_122148.jpg",
+   "date": "2025-07-17T12:21:48",
+   "lieu": "cap_frehel",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250717_123924.jpg",
+   "date": "2025-07-17T12:39:24",
+   "lieu": "cap_frehel",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250717_124202.jpg",
+   "date": "2025-07-17T12:42:02",
+   "lieu": "cap_frehel",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250717_125042.jpg",
+   "date": "2025-07-17T12:50:42",
+   "lieu": "cap_frehel",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250718_150103.jpg",
+   "date": "2025-07-18T15:01:03",
+   "lieu": "saint_malo",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250718_151016.jpg",
+   "date": "2025-07-18T15:10:16",
+   "lieu": "saint_malo",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250718_152612.jpg",
+   "date": "2025-07-18T15:26:12",
+   "lieu": "saint_malo",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250718_153736.jpg",
+   "date": "2025-07-18T15:37:36",
+   "lieu": "saint_malo",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250718_155647.jpg",
+   "date": "2025-07-18T15:56:47",
+   "lieu": "saint_malo",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "IMG-20250718-WA0022.jpg",
+   "date": null,
+   "lieu": "saint_malo",
+   "gps": false,
+   "appareil": null,
+   "nature": "whatsapp"
+  },
+  {
+   "fichier": "IMG-20250718-WA0041.jpg",
+   "date": null,
+   "lieu": "saint_malo",
+   "gps": false,
+   "appareil": null,
+   "nature": "whatsapp"
+  },
+  {
+   "fichier": "20250719_092415.jpg",
+   "date": "2025-07-19T09:24:15",
+   "lieu": "saint_malo",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20250719_095514.jpg",
+   "date": "2025-07-19T09:55:14",
+   "lieu": "saint_malo",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20251224_183945.jpg",
+   "date": "2025-12-24T18:39:45",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "rafale"
+  },
+  {
+   "fichier": "20251224_183946.jpg",
+   "date": "2025-12-24T18:39:46",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "rafale"
+  },
+  {
+   "fichier": "20251224_183947.jpg",
+   "date": "2025-12-24T18:39:47",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "rafale"
+  },
+  {
+   "fichier": "20251224_190248.jpg",
+   "date": "2025-12-24T19:02:48",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20251224_193121.jpg",
+   "date": "2025-12-24T19:31:21",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20251224_194303.jpg",
+   "date": "2025-12-24T19:43:03",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20251224_195926.jpg",
+   "date": "2025-12-24T19:59:26",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20251224_201347.jpg",
+   "date": "2025-12-24T20:13:47",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20251224_202747.jpg",
+   "date": "2025-12-24T20:27:47",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20251224_203410.jpg",
+   "date": "2025-12-24T20:34:10",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy A54 5G",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20251224_204750.jpg",
+   "date": "2025-12-24T20:47:50",
+   "lieu": "maison",
+   "gps": false,
+   "appareil": "Galaxy A54 5G",
+   "nature": "sans_gps"
+  },
+  {
+   "fichier": "20251224_210009.jpg",
+   "date": "2025-12-24T21:00:09",
+   "lieu": "maison",
+   "gps": true,
+   "appareil": "Galaxy A54 5G",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20251225_122753.jpg",
+   "date": "2025-12-25T12:27:53",
+   "lieu": "parents",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "floue"
+  },
+  {
+   "fichier": "20251225_123841.jpg",
+   "date": "2025-12-25T12:38:41",
+   "lieu": "parents",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20251225_124708.jpg",
+   "date": "2025-12-25T12:47:08",
+   "lieu": "parents",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20251225_130634.jpg",
+   "date": "2025-12-25T13:06:34",
+   "lieu": "parents",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20251225_133037.jpg",
+   "date": "2025-12-25T13:30:37",
+   "lieu": "parents",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20251225_133527.jpg",
+   "date": "2025-12-25T13:35:27",
+   "lieu": "parents",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20251225_134522.jpg",
+   "date": "2025-12-25T13:45:22",
+   "lieu": "parents",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20251225_140404.jpg",
+   "date": "2025-12-25T14:04:04",
+   "lieu": "parents",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "20251225_141934.jpg",
+   "date": "2025-12-25T14:19:34",
+   "lieu": "parents",
+   "gps": false,
+   "appareil": "Galaxy S25",
+   "nature": "sans_gps"
+  },
+  {
+   "fichier": "20251225_142602.jpg",
+   "date": "2025-12-25T14:26:02",
+   "lieu": "parents",
+   "gps": true,
+   "appareil": "Galaxy S25",
+   "nature": "normale"
+  },
+  {
+   "fichier": "IMG-20251225-WA0037.jpg",
+   "date": null,
+   "lieu": "parents",
+   "gps": false,
+   "appareil": null,
+   "nature": "whatsapp"
+  },
+  {
+   "fichier": "20250927_101918 (1).jpg",
+   "nature": "copie_exacte",
+   "de": "20250927_101918.jpg"
+  },
+  {
+   "fichier": "20250607_122552 - Copie.jpg",
+   "nature": "copie_exacte",
+   "de": "20250607_122552.jpg"
+  },
+  {
+   "fichier": "20250713_112213 (1).jpg",
+   "nature": "copie_exacte",
+   "de": "20250713_112213.jpg"
+  },
+  {
+   "fichier": "20250525_133927 - Copie.jpg",
+   "nature": "copie_exacte",
+   "de": "20250525_133927.jpg"
+  },
+  {
+   "fichier": "20250713_120254 (1).jpg",
+   "nature": "copie_exacte",
+   "de": "20250713_120254.jpg"
+  },
+  {
+   "fichier": "20250607_112404 - Copie.jpg",
+   "nature": "copie_exacte",
+   "de": "20250607_112404.jpg"
+  },
+  {
+   "fichier": "20251225_124708 (1).jpg",
+   "nature": "copie_exacte",
+   "de": "20251225_124708.jpg"
+  },
+  {
+   "fichier": "Screenshot_20250503-101512_Chrome.jpg",
+   "nature": "capture_ecran"
+  },
+  {
+   "fichier": "Screenshot_20250715-083045_Maps.jpg",
+   "nature": "capture_ecran"
+  }
+ ]
+}

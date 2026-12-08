@@ -1,0 +1,302 @@
+# Reprise de zéro (décembre 2026) : où on en est
+
+À lire en premier pour reprendre le travail sur un autre ordinateur, par une
+personne ou par une nouvelle session de Claude Code (qui n'aura ni la mémoire
+ni le dossier temporaire de la session du 8 décembre 2026).
+
+Rien n'a été codé. Cette branche ne contient que de la documentation : ce
+fichier, les rapports d'analyse (`rapports/`), quelques scripts d'essai
+(`scripts/`) et les demandes du jour dans `docs/ux/DEMANDES.md`.
+
+## 1. Le point de départ
+
+L'utilisatrice visée a vu l'application en treize étapes et n'est pas
+convaincue du gain de temps. L'auteur a demandé une analyse reprise de zéro,
+sans s'appuyer sur la documentation de décision.
+
+Quatre regards indépendants (parcours réel sur 231 photos d'essai, lecture du
+code, étude des outils existants, conception faite sans voir le dépôt)
+concluent la même chose :
+
+- **Le moteur de tri est bon**, et rapide (une vingtaine de secondes).
+- **L'application rend ce temps sous forme de vérifications** : 14 actions
+  obligatoires avant le premier fichier écrit, environ 95 petites décisions
+  pour 231 photos, des dossiers qui n'existent sur le disque qu'au dernier
+  écran, derrière la sélection et l'album.
+- **Ces validations ne protègent de rien** : la source n'est jamais modifiée
+  et rien n'est supprimé, tout est déjà réversible.
+- **Le tri découpe trop** : sur une année simulée de 3 125 photos, 218
+  dossiers dont 48 % de moins de 5 photos (hypothèses de l'agent, pas de
+  vraies photos). Trois étapes servent à réparer cela à la main.
+- **L'effort est allé à l'apparence** : depuis le 27 octobre, presque tous les
+  commits portent sur la charte et la place des boutons ; le regroupement n'a
+  plus bougé depuis le 26.
+
+Détail : `rapports/rapport_parcours.md`, `rapport_technique.md`,
+`rapport_marche.md`, `rapport_conception.md`.
+
+## 2. Ce que l'auteur a dit le 8 décembre 2026
+
+Dans l'ordre ; la dernière formulation fait foi.
+
+- **Budget IA** : jusqu'à 30 CHF de jetons « si on peut vraiment optimiser le
+  boulot et la qualité » (unité non précisée ; compris comme : par album).
+- **Imprimeur** : « on peut changer d'ifolor ».
+- **But de l'album** : le générer, le modifier, ajouter du texte, puis
+  l'envoyer à imprimer, relié, avec de jolies pages. Imprimeur acceptant un
+  PDF, couverture cartonnée ; un fond mis dans le PDF doit couvrir toute la
+  page à l'impression.
+- **Flux souhaité** : trier très vite par sortie (dossiers vacances, etc.),
+  éliminer doublons, rafales et floues, choisir les meilleures pour l'album
+  « avec peut-être même une présélection », puis un outil pour faire l'album.
+- **Mise en pages** : elle voudrait un outil qui **propose déjà des mises en
+  pages, qu'elle n'a plus qu'à finaliser**. Idée : pendant la sélection,
+  marquer une photo « en grand » ou « en petit » pour diriger la mise en
+  pages.
+- **Sa méthode actuelle** : elle n'utilise jamais la mise en pages automatique
+  d'ifolor, qu'elle juge nulle. Elle copie tout le dossier de l'année,
+  **supprime dans la copie ce qu'elle ne veut pas, dossier par dossier**, puis
+  place à la main ce qui reste. Sa sélection est soustractive. Pour 2025, elle
+  a pioché directement depuis ifolor : il n'existe pas de dossier témoin.
+- **`BESTOF`** n'est pas la sélection de l'album : il sert plus tard, pour
+  retrouver une belle photo de l'année.
+- **Direction retenue** : « un outil qui permet de nettoyer les moches,
+  choisir les bestof, sélectionner pour l'album et faire l'album ».
+- **Photos de test** : le dossier de l'année 2026, pas encore trié, est sur
+  l'autre ordinateur.
+
+## 3. La référence de style : l'album 2024
+
+Observé sur 19 photos de doubles pages (prises de biais : ce sont des
+constats, pas des mesures). Les photos elles-mêmes ne sont pas dans le dépôt.
+
+- **Livre** : A4 paysage, couverture rigide imprimée (photo pleine page et
+  titre), reliure collée.
+- **Fond** : noir sur toutes les pages ; chaque photo cernée d'un filet blanc
+  fin.
+- **Texte** : police d'allure manuscrite ; titres en turquoise au format
+  « Lieu, date » ou « Événement à Lieu, date » ; légendes en blanc,
+  personnelles et drôles (prénoms, anecdotes, une flèche posée sur une photo).
+- **Ordre** : chronologique, par sortie ; des pages de mois ou de saison
+  réunissent le quotidien et listent ce qui s'est passé.
+- **Densité** : de 1 à environ 8 photos par page, 8 à 9 par double page en
+  moyenne sur ce qui a été compté. La sélection vise donc plusieurs centaines
+  de photos.
+- **Dispositions** : des grilles régulières (2×2, 2×4 de portraits, une grande
+  et une bande de petits carrés, une grande photo seule), mais aussi du
+  **placement libre** : photo pleine page à bords perdus servant de fond avec
+  de petites photos posées dessus, photos inclinées, chevauchements, panorama
+  à cheval sur le pli, affiche scannée.
+
+Conséquences : un brouillon d'album doit reprendre ce style par défaut ;
+l'outil de finalisation doit permettre déplacement libre, rotation,
+superposition et photo en fond de page, pas seulement des gabarits ; les
+légendes restent les siennes. Les titres « Lieu, date » et les listes des
+pages de mois peuvent être pré-remplis (lieu, date, calendrier).
+
+## 4. L'outil proposé : trois écrans
+
+Proposition en cours, **pas encore validée par l'auteur**. Une maquette
+cliquable était en construction ; si elle a été terminée, elle est dans
+`maquette/maquette.html` (photos de démonstration libres, aucun nom réel).
+
+Avant ces écrans, le tri par sorties se fait seul, sans étape.
+
+1. **« Votre année »** : les sorties en cartes, dans l'ordre de l'année, avec
+   leur état. Corrections sur place : renommer, réunir, couper. Seules les
+   sorties douteuses sont signalées.
+2. **« Une sortie »** : nettoyer, choisir les coups de cœur et sélectionner
+   pour l'album en **un seul passage par dossier**, dans sa logique
+   soustractive.
+   - Floues, copies et ratées sont déjà dans une bande repliée « mises de
+     côté », avec repêchage en un clic (rien n'est supprimé).
+   - Les rafales sont une pile, la meilleure dessus.
+   - Les photos que l'application ne mettrait pas dans l'album sont
+     estompées ; un clic fait entrer ou sortir une photo.
+   - Sur une photo gardée : taille (grande, normale, petite, pré-remplie),
+     coup de cœur (copié aussi dans `BESTOF`), « ensemble » (même page).
+3. **« L'album »** : un brouillon complet dans le style de la section 3, un
+   bouton « Autres idées » par double page, les outils de finalisation libre,
+   « ce que vous avez modifié ne bouge plus », une relecture avant impression
+   (visage dans le pli, texte trop près du bord, photo trop petite), puis le
+   PDF.
+
+Idées notées, non décidées : un choix de style une fois au début (montré sur
+un vrai chapitre) ; apprendre son goût au fil des dossiers pour ajuster la
+présélection ; une dizaine de questions posées par l'IA dont les réponses
+deviennent des noms de dossiers et des légendes ; un rythme mensuel plutôt
+qu'annuel ; une édition courte pour les grands-parents.
+
+## 5. Impression
+
+Détail : `rapports/rapport_pdf_suisse.md`, `rapport_pdf_etranger.md`,
+`rapport_fond_perdu.md`, `rapport_imprimeurs.md`. Rien n'a été commandé.
+
+- **ifolor n'accepte pas de PDF.**
+- **Bookfactory « PDF-to-Book »** (suisse) est le premier candidat : A4
+  paysage 297 × 210 mm en rigide collé, papier couché, 16 à 400 pages ; lu :
+  78.95 / 106.60 / 140.95 CHF pour 60 / 100 / 150 pages. Pas d'ouverture à
+  plat en A4 paysage ; papier photo seulement en « Flatbook » (100 pages au
+  plus, bien plus cher).
+- **Saal Digital Suisse** est le second : papier photo à plat, 26 à 160 pages,
+  mais pages de 270 × 270 ou 280 × 188 mm, une page de PDF par double page,
+  sRVB obligatoire. L'envoi de PDF pour un compte privé suisse reste à
+  confirmer.
+- **WIRmachenDRUCK.ch** : A4 paysage rigide pour 35 à 40 CHF port compris ;
+  qualité photo inconnue, utile comme épreuve de coupe et de pli.
+- **Fond jusqu'au bord** : il dépend du PDF. Le fond doit dépasser le format
+  fini de 3 mm (page de 303 × 216 mm pour un A4 paysage chez Bookfactory),
+  fourni par l'application et non ajouté par l'imprimeur ; rien entre 0 et
+  10 mm du bord qui ne soit pas à bords perdus ; pas de traits de coupe. En
+  reliure collée, quelques millimètres disparaissent dans le pli.
+- **Le fond noir uni de l'album 2024 est parmi les plus risqués** (bandes,
+  noir bouché, traces) : un **livre d'essai** de 28 pages est indispensable
+  avant le premier vrai album ; son contenu page par page est dans
+  `rapport_fond_perdu.md`.
+- Un PDF de 300 photos de 12 MP a été produit en quelques secondes sans
+  recompression (`scripts/album_pdf/`, voir `rapport_album_technique.md` § 4).
+
+## 6. IA
+
+Détail : `rapports/rapport_album_technique.md` § 2 et 3.
+
+- Prix relus le 08.12.2026 sur
+  https://platform.claude.com/docs/en/about-claude/pricing ; `app/src/lib/tarifs.ts`
+  concorde, sauf le palier de Haiku 5.5 au-delà de 100 000 jetons (non
+  calculé), l'absence de prix de cache et l'absence de Fable 5.2.
+- Une chaîne complète pour 3 000 photos (fiche par photo, rafales, sélection
+  par événement, titres, relecture) est estimée à environ 9 à 11 CHF, à ±50 %
+  sur les volumes ; le niveau à 30 CHF est jugé en grande partie du
+  gaspillage. Aucun appel payant n'a été fait.
+- **Le traitement différé par lots n'est pas accessible depuis une page web**
+  (vérifié par requête) : pas de moitié prix.
+- L'IA ne reconnaît pas les personnes : l'équilibre entre membres de la
+  famille demanderait un regroupement local des visages (5 à 8 jours estimés).
+- Envoyer les photos des enfants à une API en ligne demande l'accord
+  explicite de l'utilisatrice. Les règles de conservation d'Anthropic citées
+  dans `rapport_album_avocat.md` ont été lues via un outil qui résume : à
+  relire sur la page avant de les lui citer.
+
+## 7. Points de vigilance avant toute proposition
+
+Relevés par `gardien-demandes` le 08.12.2026.
+
+- **Règle d'or 3 (« l'humain décide »)** : la présélection et le ménage
+  d'office ne tiennent que comme propositions visibles, refusables et
+  annulables, qu'elle accepte (par exemple en validant le dossier).
+- **Règle d'or 5 (« IA à la carte »)** : un budget accordé d'avance ne vaut
+  pas lancement sans coût affiché. Piste : un seul lancement pour l'année,
+  facultatif, avec son coût annoncé et le plafond.
+- **Présélection** : contraire à P5 et § 6.9 de `docs/SPEC_APP.md`, à D3
+  (sélection automatique essayée en famille, jugée insatisfaisante) et à D18.
+  Il faut une nouvelle décision qui dise ce qui a changé depuis D3.
+- **Budget** : la spécification écrit déjà 50 CHF par album (P9, D22) ;
+  « jusqu'à 30 CHF » est en dessous : à faire préciser.
+- **Quelques écrans au lieu de treize étapes** : chaque fonction de
+  `docs/ux/INVENTAIRE_FONCTIONS.md` doit retrouver une place. Les plus
+  menacées : Dossiers, la fenêtre « Vos lieux », Lieux et sorties, Petits
+  dossiers, Nommage, Consolidation, le décalage d'horloge, la Configuration,
+  et le bilan de la Sortie (preuve de la règle d'or 2, qui ne peut pas
+  disparaître).
+- La ligne du 29.10 de `DEMANDES.md` « Album : ne rien refaire sur cette page
+  pour l'instant » est levée de fait par les demandes du 8 décembre.
+
+## 8. Bogues trouvés (à corriger de toute façon)
+
+- Une photo que le navigateur ne décode pas (HEIC, TIFF, fichier abîmé) reste
+  « à analyser » et bloque la validation de l'Inventaire
+  (`app/src/navigateur/analyses.ts`, bloc `catch` de l'analyse) ; lu dans le
+  code, pas reproduit dans un vrai navigateur.
+- L'étape Album ne se valide pas sans photo retenue (`validerActif` dans
+  `app/src/ui/pages/Album.tsx`) : qui veut seulement trier est coincé.
+- 239 fichiers annoncés sur la page de sortie, 309 dans la fenêtre de
+  confirmation ; « Choisissez les deux dossiers. » écrit deux fois à
+  l'étape 1 ; nom proposé « Ski à Chamonix Chamonix-Mont-Blanc ».
+- Le seuil de flou est appliqué à une mesure différente de celle que les tests
+  valident (`rapport_technique.md` § 3).
+
+## 9. La suite, sur l'ordinateur qui a les photos de 2026
+
+Le dossier source n'est jamais modifié ; choisir un dossier de sortie vide.
+Garder les résultats hors du dépôt (il est public).
+
+1. **Installer** : Node 24 (`app/.nvmrc`), puis dans `app/` : `npm install`
+   et `npm run build`.
+2. **Compter les formats** du dossier 2026 (JPEG, HEIC, vidéos…). S'il y a
+   des HEIC, le bogue de la section 8 bloquera l'Inventaire.
+3. **Essai réel à la main** : ouvrir `app/dist/album-photos.html` dans Chrome
+   ou Edge, « Trier un nouveau dossier », et aller jusqu'au Tri automatique.
+   Noter : nombre de dossiers proposés, nombre de dossiers de moins de 5
+   photos, sorties coupées ou mélangées, nombre de copies, de rafales et de
+   floues proposées, durée de l'analyse.
+   Pour que les voyages soient reconnus, indiquer la maison (page
+   Configuration, modèle dans `config.exemple/`).
+4. **Essai automatique** (facultatif) : depuis `app/`,
+   `VRAC=1 node outils/essai_echelle.mjs DOSSIER CAPTURES`. Il copie tout le
+   dossier dans le stockage du navigateur : prévoir la place et le temps.
+5. **Montrer à l'utilisatrice** la maquette (ou, à défaut, la section 4) et
+   lui poser les questions de la section 10.
+6. **Essais avec l'IA** : seulement avec son accord et une clé API gardée
+   hors du dépôt.
+
+Pièges d'environnement rencontrés sous WSL (Ubuntu 20.04) : après un
+`npm install` propre, Playwright attendait une version de Chromium absente du
+cache et refusait de la télécharger ; contourné avec
+`PLAYWRIGHT_BROWSERS_PATH` pointant vers un dossier contenant un lien vers la
+version présente (`rapport_parcours.md`, partie environnement). Les scripts de
+`scripts/` contiennent des chemins absolus de la session d'origine : les
+adapter.
+
+## 10. Questions ouvertes
+
+Pour l'utilisatrice :
+
+1. Qu'est-ce qui est « nul » dans la mise en pages automatique d'ifolor,
+   concrètement ? Ses reproches deviennent les critères de réussite.
+2. Préfère-t-elle qu'on lui montre « ce que j'enlèverais » dossier par
+   dossier, comme elle fait aujourd'hui, ou tout voir sans proposition ?
+3. Combien de pages et de photos dans l'album 2024, et combien de soirées
+   (choisir, puis mettre en pages) ?
+4. Accepte-t-elle l'envoi de photos réduites à une IA en ligne ?
+
+Pour l'auteur :
+
+1. Accord sur les trois écrans de la section 4, et sur la façon de tenir les
+   règles d'or 3 et 5 (section 7).
+2. Budget : 30 CHF comme plafond à la place des 50 CHF écrits ?
+3. Format et imprimeur de départ : A4 paysage collé chez Bookfactory ?
+
+## 11. Ce qui n'est pas dans cette branche
+
+- Les photos de l'album 2024 et toute photo de famille.
+- Les 231 photos d'essai et les captures d'écran du parcours (plusieurs
+  centaines de Mo) : les photos se refabriquent avec
+  `scripts/parcours/telecharger.sh` et `fabriquer_photos.py`, les captures
+  avec `app/outils/captures_ux.mjs` ou `scripts/parcours/captures_realiste.mjs`.
+- Les gabarits PDF téléchargés chez les imprimeurs (à retélécharger depuis
+  leurs sites).
+
+## 12. Index
+
+| Fichier | Contenu |
+|---|---|
+| `rapports/rapport_parcours.md` | Les 13 étapes vécues sur 231 photos d'essai, décisions comptées, temps estimés |
+| `rapports/rapport_technique.md` | Critique du code : automatique ou manuel, qualité du tri, floues, IA, plateforme, complexité |
+| `rapports/rapport_marche.md` | Outils existants, ce qui est banal, rare, unique |
+| `rapports/rapport_conception.md` | Conception faite sans voir le dépôt, contestation du besoin |
+| `rapports/rapport_album_parcours.md` | Parcours d'album proposé, ce que font les services de livres automatiques |
+| `rapports/rapport_album_technique.md` | Album dans le code, prix IA vérifiés, PDF dans le navigateur, mise en pages, éditeur, effort |
+| `rapports/rapport_album_avocat.md` | Avocat du diable : risques, options contraires, vérifications avant de coder |
+| `rapports/rapport_imprimeurs.md` | Premier tour des imprimeurs et des trois filières |
+| `rapports/rapport_pdf_suisse.md` | Imprimeurs suisses acceptant un PDF, phrases exactes sur le fond perdu, prix |
+| `rapports/rapport_pdf_etranger.md` | Imprimeurs étrangers, coût rendu en Suisse |
+| `rapports/rapport_fond_perdu.md` | Fond jusqu'au bord, pli, couverture rigide, livre d'essai, questions aux imprimeurs |
+| `rapports/notes/` | Notes détaillées des recherches (citations, adresses) |
+| `scripts/parcours/` | Fabrication du jeu de photos d'essai, captures du parcours « réaliste » |
+| `scripts/simulation_tri/` | Simulation d'une année pour mesurer le découpage de `lib/tri.ts` |
+| `scripts/album_pdf/` | Essais de PDF (pdf-lib, écrivain au fil de l'eau, police), calcul des coûts IA |
+| `scripts/fond_perdu/` | Mesure des gabarits d'imprimeurs |
+
+Les rapports sont des sorties d'agents : chacun distingue ce qu'il a vérifié
+de ce qu'il suppose ; leurs chemins `/tmp/…` renvoient au dossier temporaire
+de la session d'origine, qui n'existe plus.

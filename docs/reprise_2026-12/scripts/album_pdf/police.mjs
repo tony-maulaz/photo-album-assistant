@@ -1,0 +1,16 @@
+import { readFileSync } from 'node:fs';
+import { PDFDocument, rgb } from 'pdf-lib';
+import fontkit from '@pdf-lib/fontkit';
+const chemin = process.argv[2];
+const doc = await PDFDocument.create();
+doc.registerFontkit(fontkit);
+const octets = readFileSync(chemin);
+const police = await doc.embedFont(octets, { subset: true });
+const page = doc.addPage([400, 200]);
+const texte = 'Été à Zermatt — « L’affût » : fjord, café, AVATAR, œuf';
+page.drawText(texte, { x: 20, y: 120, size: 14, font: police, color: rgb(0.1, 0.1, 0.1) });
+console.log('largeur du texte à 14 pt :', police.widthOfTextAtSize(texte, 14).toFixed(2), 'pt ; hauteur de ligne', police.heightAtSize(14).toFixed(2));
+const pdf = await doc.save({ useObjectStreams: false });
+console.log('police source', Math.round(octets.length / 1024), 'Ko ; PDF avec sous-ensemble', Math.round(pdf.length / 1024), 'Ko');
+const t = Buffer.from(pdf).toString('latin1');
+console.log('FontFile2/3 incorporé :', /FontFile[23]/.test(t), '; CIDFontType', /CIDFontType[02]/.exec(t)?.[0], '; Identity-H', t.includes('Identity-H'));
