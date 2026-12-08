@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Construit maquette.html : données inventées + vignettes incorporées dans gabarit.html."""
 import base64
+import random
+import re
 import io
 import json
 import os
@@ -55,13 +57,14 @@ ZOO = [
 ZOO_COTES = [(54, 'floue'), (57, 'floue'), (55, 'doublon'), (105, 'floue'), (214, 'floue'), (91, 'floue'),
              (114, 'doublon'), (35, 'ratee'), (82, 'floue'), (145, 'floue'), (111, 'ratee'), (106, 'doublon')]
 
+# Le voyage est un dossier qui contient ses sorties (deux niveaux au plus)
 BRETAGNE = [
-    ('Samedi 12 juillet · la route', [71, 179, 95]),
-    ('Dimanche 13 juillet · plage de Saint-Aubry', [14, 108, 20, 52, 115, 159]),
-    ('Lundi 14 juillet · le Rocher-aux-Moines', [10, 150, 196, 26, 34, 187]),
-    ('Mardi 15 juillet · en bateau', [13, 8, 144, 219, 61]),
-    ('Mercredi 16 juillet · port de Kerlouen', [15, 213, 210, 53, 132]),
-    ('Jeudi 17 juillet · la corniche', [216, 70, 36, 79, 64]),
+    ('Sur la route, 12 juillet', [71, 179, 95]),
+    ('Plage de Saint-Aubry, 13 juillet', [14, 108, 20, 52, 115, 159]),
+    ('Le Rocher-aux-Moines, 14 juillet', [10, 150, 196, 26, 34, 187]),
+    ('En bateau au large, 15 juillet', [13, 8, 144, 219, 61]),
+    ('Port de Kerlouen, 16 juillet', [15, 213, 210, 53, 132]),
+    ('Corniche de Pen-Arvor, 17 juillet', [216, 70, 36, 79, 64]),
 ]
 
 SORTIES = [
@@ -88,8 +91,8 @@ SORTIES = [
     sortie('anniv', 'Juin', 'Anniversaire de Jade, 21 juin', [122, 206, 158, 110], 'afaire',
            verifier='2 photos sans lieu, rangées ici d’après l’heure.'),
     sortie('pique', 'Juin', 'Pique-nique aux Prés-d’Orvin, 28 juin', [22, 155, 162, 154]),
-    sortie('bretagne', 'Juillet', 'Vacances à Saint-Aubry-sur-Mer, 12 au 19 juillet', [], 'afaire', 'voyage',
-           titre='Vacances à Saint-Aubry-sur-Mer', sous='12 au 19 juillet', ouverture=14, lieux=5, jours=8),
+    sortie('bretagne', 'Juillet', 'Vacances en Morvane, 12 au 19 juillet', [], 'afaire', 'voyage',
+           titre='Vacances en Morvane', sous='12 au 19 juillet', ouverture=14, jours=8),
     sortie('feux', 'Août', 'Fête nationale à Valbourg, 1er août', [178, 21, 44]),
     sortie('bivouac', 'Août', 'Bivouac au mont Arvel, 9 août', [43, 39, 30, 212, 164, 221]),
     sortie('ville', 'Septembre', 'Week-end en ville à Grandval, 13 et 14 septembre',
@@ -117,7 +120,66 @@ def charger(i, largeur=LARGEUR, qualite=QUALITE):
 
 
 COURTS = dict(ski='Les Aiguillons', galette='Galette des rois', raquettes='Col des Brumes', lac='Lac de Sorne', zoo='Zoo de Servane', gorges='Gorges du Nant',
-              bretagne='Saint-Aubry', bivouac='Mont Arvel')
+              bretagne='Morvane', bivouac='Mont Arvel')
+
+
+MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre']
+ALEA = random.Random(2025)
+NUMEROS = dict(IMG=4811, DSC=1179)
+
+
+def date_de(nom, mois_sortie):
+    m = re.search(r'(\d+)(?:er)?(?: (?:et|au) \d+)? (' + '|'.join(MOIS) + ')$', nom)
+    if m:
+        return int(m.group(1)), MOIS.index(m.group(2)) + 1
+    return None, MOIS.index(mois_sortie.lower()) + 1
+
+
+def nommer(s, rang, photos, cotes):
+    """Invente pour chaque photo un nom de fichier plausible (téléphone ou appareil photo), une date et une heure."""
+    appareil = 'IMG' if rang % 5 == 1 else 'DSC' if rang % 5 == 3 else 'tel'
+    zoo_appareil = {54, 57, 105, 214, 91}
+    jour0, mois = date_de(s['nom'], s['mois'])
+    t = ALEA.randint(9 * 60 + 30, 14 * 60 + 30)
+    etape, vus = None, {}
+
+    def nom_de(app, jour, t, sec, decal=0):
+        if app == 'tel':
+            sec2 = sec + decal
+            return f'2025{mois:02d}{jour:02d}_{(t + sec2 // 60) // 60:02d}{(t + sec2 // 60) % 60:02d}{sec2 % 60:02d}.jpg'
+        NUMEROS[app] += 1
+        return f'IMG_{NUMEROS[app]}.JPG' if app == 'IMG' else f'DSC{NUMEROS[app]:05d}.JPG'
+
+    def quand(jour, t):
+        return f"{'1er' if jour == 1 else jour} {MOIS[mois - 1]} 2025 à {t // 60:02d}:{t % 60:02d}"
+
+    for k, p in enumerate(photos):
+        if p.get('etape') != etape:
+            etape = p.get('etape')
+            if etape:
+                jour0, _ = date_de(etape, s['mois'])
+                t = ALEA.randint(9 * 60 + 30, 14 * 60)
+        jour = jour0 if jour0 else 3 + 6 * k
+        t += ALEA.randint(2, 14)
+        sec = ALEA.randint(0, 40)
+        app = 'DSC' if s['id'] == 'zoo' and p['id'] in zoo_appareil else appareil
+        p['nom'], p['quand'] = nom_de(app, jour, t, sec), quand(jour, t)
+        vus[p['id']] = (app, jour, t, sec, p['nom'])
+        if 'extras' in p:
+            p['extras'] = [dict(nom=nom_de(app, jour, t, sec, x + 1), quand=p['quand']) for x in range(p['extras'])]
+    for c in cotes:
+        if c['id'] in vus:
+            app, jour, t0, sec, nom = vus[c['id']]
+            if c['genre'] == 'doublon':
+                base, ext = nom.rsplit('.', 1)
+                c['nom'] = f'{base} (1).{ext}'
+            else:
+                c['nom'] = nom_de(app, jour, t0, sec, 9)
+            c['quand'] = quand(jour, t0)
+        else:
+            t += ALEA.randint(3, 20)
+            jour = jour0 or 12
+            c['nom'], c['quand'] = nom_de('tel', jour, t, ALEA.randint(0, 59)), quand(jour, t)
 
 
 def main():
@@ -154,7 +216,7 @@ def main():
                 if hors:
                     p['raison'] = RAISONS[(k // 3) % len(RAISONS)]
                 if jours:
-                    p['jour'] = jours[i]
+                    p['etape'] = jours[i]
                 if i in PILES:
                     p['extras'] = PILES[i]
                 photos.append(p)
@@ -171,7 +233,10 @@ def main():
             utilises.append(p['id'])
         for c in cotes:
             utilises.append(c['id'])
+        nommer(s, len(sorties), photos, cotes)
         d = {k: v for k, v in s.items() if k != 'liste'}
+        if s['id'] == 'bretagne':
+            d['etapes'] = [nom for (nom, _) in BRETAGNE]
         if s['id'] in COURTS:
             d['court'] = COURTS[s['id']]
         d['photos'] = photos
@@ -213,7 +278,7 @@ def main():
             .replace('/*@PHOTOS@*/null', json.dumps(images, separators=(',', ':'))))
     dest = os.path.join(RACINE, 'maquette.html')
     open(dest, 'w', encoding='utf-8').write(html)
-    total = sum(len(s['photos']) + sum(p.get('extras', 0) for p in s['photos']) + len(s['cotes']) for s in sorties)
+    total = sum(len(s['photos']) + sum(len(p.get('extras', [])) for p in s['photos']) + len(s['cotes']) for s in sorties)
     print(f'{dest} : {os.path.getsize(dest) / 1e6:.2f} Mo, {len(images)} images, {len(sorties)} sorties, {total} photos')
 
 

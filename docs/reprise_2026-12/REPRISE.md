@@ -102,27 +102,72 @@ double-clic dans Chrome ou Edge (photos de démonstration libres, aucun nom
 réel ; 220 photos et 26 sorties inventées, pas la densité d'une vraie année).
 Elle n'est pas encore passée par les agents de revue d'interface du projet.
 
+C'est la troisième version, qui intègre les réactions listées plus bas.
+
 Ce qui y marche réellement : la navigation entre les trois écrans ; sur
-« Une sortie », le clic qui fait entrer ou sortir une photo de l'album avec
-les compteurs, les piles de rafales, la bande des mises de côté, les tailles,
-le coup de cœur, « garder ensemble », l'annulation et le clavier ; sur
-« L'album », dix doubles pages composées d'après ces choix, « Autres idées »
-(trois dispositions), la frise des pages, le plateau et les légendes à taper.
-Ce qui est seulement dessiné : renommer, réunir et couper une sortie, les
-outils de finalisation libre (déplacer, incliner, superposer, mettre en fond,
-recadrer, texte, flèche) et « Préparer l'impression ».
+« Votre année », la carte du voyage qui liste ses sorties et la page des
+mises de côté de l'année ; sur « Une sortie », le clic qui fait entrer ou
+sortir une photo de l'album avec les compteurs, les piles de rafales (choisir
+une autre photo, comparer), l'onglet « Mises de côté » groupé par raison avec
+repêchage, les tailles, le coup de cœur, « garder ensemble », les noms de
+fichiers (infobulle, « Voir en grand », interrupteur « Noms »), l'annulation
+et le clavier ; sur « L'album », dix doubles pages composées d'après ces
+choix, « Autres idées » (trois dispositions), le cadre de marge avec son
+interrupteur, la frise des pages, le plateau et les légendes à taper.
+Ce qui est seulement dessiné : renommer, réunir et couper une sortie,
+déplacer une photo vers une autre sortie, le réglage du flou, les outils de
+finalisation libre (déplacer, incliner, superposer, mettre en fond, recadrer,
+texte, flèche) et « Préparer l'impression ».
 
-Quatre questions à lui poser devant la maquette :
+Réserves de l'agent qui l'a construite : le cadre de marge est net sur le
+fond noir mais faible sur une photo pleine page de teinte moyenne, et ses
+deux traits près du pli peuvent se confondre avec lui (une bande teintée se
+lirait mieux) ; à 1280×580, l'écran d'un voyage ne laisse qu'une rangée de
+photos visible à l'arrivée ; les sorties d'un voyage ne se valident pas une à
+une ; l'onglet dit « Mises de côté » alors que la bande dit « à mettre de
+côté » avant validation.
 
-1. Un seul clic sort une photo de l'album, sans confirmation (l'annulation
-   existe) : est-ce confortable, ou préfère-t-elle une croix à cliquer ?
-2. Veut-elle marquer la taille et « ensemble » dès le tri, ou seulement
-   choisir et laisser le reste à l'écran de l'album ?
-3. Préfère-t-elle des photos plus grandes pour juger, ou en voir davantage
-   d'un coup ?
-4. Un livre entier déjà composé qu'elle corrige, ou des pages vides qu'elle
-   remplit avec « Autres idées » ? Les pages de mois avec leur liste :
-   proposées par l'application, ou toujours créées par elle ?
+Réponses reçues le 08.12.2026 après la maquette (« c'est hyper cool ») :
+
+1. **Pas de confirmation** : un seul clic sort une photo de l'album ou l'y
+   remet.
+2. **Les marques dès le tri** : taille et « ensemble » se posent pendant le
+   passage par dossier.
+3. **Petites photos, avec un zoom** comme dans la maquette (« Voir en
+   grand »).
+4. **Un livre déjà composé**, qu'elle corrige.
+
+Demandes nées de la maquette :
+
+- **Une marge affichée tout autour de la page** de l'album, pour montrer
+  jusqu'où mettre du texte sans risquer la coupe (zone sûre : 10 mm des
+  bords d'après `rapport_fond_perdu.md`, davantage côté pli en reliure
+  collée).
+- **« C'est où que l'on peut trier doublons, rafales ou floues ? »** : dans
+  la maquette, c'est sur « Une sortie » (le « +2 » d'une pile de rafale, et
+  la bande « mises de côté » en bas), mais l'auteur ne l'a pas trouvé : cet
+  endroit doit être plus visible.
+
+- **Les mises de côté sur un onglet entier**, pas dans une bande qui se
+  déplie sur une demi-page : un quatrième onglet « Mises de côté » à côté de
+  « Toutes · Pour l'album · Hors album », groupé par raison (floues,
+  doublons, ratées), avec le réglage du flou. La bande du bas reste une ligne
+  de résumé dont le bouton « Vérifier » ouvre cet onglet. Pour tenir la règle
+  d'or 3, les photos sont « à mettre de côté » tant que la sortie n'est pas
+  quittée ; une photo repêchée revient « hors album ».
+- **Un voyage contient ses sorties** : « un dossier vacances Belgique et
+  dedans des répertoires avec les sorties que l'on a faites pendant les
+  vacances ». Le moteur le fait déjà (`lib/tri.ts` : un dossier `Voyage_…`
+  avec un sous-dossier par étape, deux niveaux au plus) ; à montrer dans les
+  écrans. À améliorer : nommer le voyage par pays ou région (« Vacances en
+  Belgique ») plutôt que par son lieu principal, et ne plus couper un voyage
+  en deux pour un jour sans photo (`rapport_technique.md` § 2).
+- **Le nom du fichier de chaque photo** visible pendant le tri, « soit sous
+  la photo soit en tooltip » : infobulle au survol, nom dans « Voir en
+  grand », et un interrupteur « Noms » pour l'écrire sous les photos.
+
+Reste à lui demander : les pages de mois avec leur liste d'événements
+doivent-elles être proposées par l'application, ou toujours créées par elle ?
 
 `maquette/outils/` permet de la reconstruire (chemins à adapter).
 
