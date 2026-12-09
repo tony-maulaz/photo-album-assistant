@@ -364,10 +364,19 @@ Ce sur quoi elles s'accordent :
   Environ 2 à 3 CHF par année pour le tri ; cette fiche sert aussi au ménage
   et à la présélection.
 
-Ce qui diffère : le calendrier. L'analyse « à blanc » en fait une contrainte
-de découpage ; le prototype ne lui trouve presque aucun effet sur son année
-synthétique une fois le reste durci (il sert surtout aux noms). À trancher
-sur de vraies années, avec le vrai calendrier.
+Ce qui différait : le calendrier. L'analyse « à blanc » en faisait une
+contrainte de découpage ; le prototype ne lui trouve presque aucun effet sur
+son année synthétique une fois le reste durci.
+
+**Position de l'auteur (09.12)** : « pour moi le calendrier sert surtout à
+donner un nom sur un dossier ». Son exemple : une série de photos à la maison
+à une date où le calendrier dit « 16 ans de … » donne un dossier nommé
+correctement. Et l'IA peut faire le lien entre le type d'entrée du calendrier
+(concert, dîner, anniversaire) et ce qu'on voit sur les photos. Conséquence :
+le calendrier ne découpe pas, mais une entrée du jour suffit à sortir une
+série de photos prises à la maison du « quotidien » du mois pour en faire un
+dossier à son nom ; la fiche par photo (activité visible) sert à confirmer le
+rapprochement.
 
 Mesures du prototype, sur une année **synthétique** de 3 604 photos (les
 proportions sont des hypothèses de l'agent, les mécanismes sont vérifiés sur
@@ -492,7 +501,48 @@ la forme choisie. Relevés par `gardien-demandes` le 08.12.2026.
 - Le seuil de flou est appliqué à une mesure différente de celle que les tests
   valident (`rapport_technique.md` § 3).
 
-## 9. La suite, sur l'ordinateur qui a les photos de 2026
+## 9. La suite, sur l'ordinateur qui a les photos
+
+### Changer d'ordinateur
+
+1. Récupérer la branche : `git clone` du dépôt, ou, s'il y est déjà,
+   `git fetch`, `git checkout reprise-de-zero`, `git pull`.
+2. Installer Node 24 (ou 22.15 au moins), puis dans `app/` : `npm install`.
+3. Ouvrir le dossier dans VS Code. La nouvelle session de Claude Code n'a ni
+   cette conversation ni ses notes : lui donner comme premier message
+   « Lis `docs/reprise_2026-12/REPRISE.md` en entier avant toute chose. On est
+   en reprise de zéro : pas de contrôle contre la charte, le glossaire, les
+   décisions ni la méthode à agents de `CLAUDE.md`, comme le dit la
+   section 0. »
+4. Ne voyagent pas : les photos de l'album 2024 (hors dépôt), les fichiers
+   temporaires de la première session, la mémoire de Claude sur le premier
+   ordinateur. Tout ce qui compte est dans ce dossier `docs/reprise_2026-12/`.
+
+### Premier test : mesurer le tri sur 2024 et 2025
+
+Les années rangées par l'utilisatrice servent de vérité. Depuis `app/`, pour
+chaque année (chemins entre guillemets ; le dossier de résultats doit être
+hors du dossier lu et hors du dépôt) :
+
+```
+node ../docs/reprise_2026-12/scripts/mesure_tri/mesurer_tri.mjs "CHEMIN/2024" "CHEMIN/resultats_2024" --maison auto
+```
+
+Ajouter `--calendrier CHEMIN/famille.ics` s'il existe, et vérifier dans le
+rapport que la maison trouvée est la bonne (sinon `--maison LAT,LON`).
+`--aide` liste les options. Le résultat à lire est `rapport.txt` : nombre de
+dossiers proposés contre réels, fusions et coupes à faire, dix plus gros
+désaccords, pour le tri actuel et pour les variantes du prototype. Ce rapport
+contient des noms de dossiers et des dates : ne pas le mettre dans le dépôt
+(ou relancer avec `--anonyme`). Non essayé sur HEIC, gros volumes ni Windows
+sans WSL : noter toute erreur.
+
+À savoir pour lire le résultat : ces années ont-elles été rangées entièrement
+à la main ou d'abord par les anciens scripts (le rangement ressemblerait
+alors au tri actuel par construction) ? Contiennent-elles toutes les photos
+ou seulement celles gardées ?
+
+### Ensuite, sur le dossier 2026 non trié
 
 Le dossier source n'est jamais modifié ; choisir un dossier de sortie vide.
 Garder les résultats hors du dépôt (il est public).
