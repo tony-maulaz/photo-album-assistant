@@ -335,6 +335,73 @@ présélection ; une dizaine de questions posées par l'IA dont les réponses
 deviennent des noms de dossiers et des légendes ; un rythme mensuel plutôt
 qu'annuel ; une édition courte pour les grands-parents.
 
+## 4 bis. Le tri automatique : analyse du 9 décembre
+
+L'auteur a demandé si le tri restait « comme avant » et si l'on pouvait faire
+mieux avec tout ce dont on dispose. Deux analyses indépendantes :
+`rapports/rapport_tri_conception.md` (conçu sans voir le code, avec l'état de
+l'art) et `rapports/rapport_tri_existant.md` (depuis le code, avec un
+prototype). **Rien n'est encore changé dans `app/src/lib/tri.ts`.**
+
+Ce sur quoi elles s'accordent :
+
+- **Le tri entièrement automatique est la bonne idée, s'il est prudent** :
+  réunir plutôt que couper. Un dossier trop réuni se voit et se coupe sur
+  place ; un dossier en trop coûte une ouverture et oblige à retrouver
+  l'autre morceau.
+- **Pas de petit dossier par défaut** : en dessous de quelques photos, on
+  rattache à la sortie voisine ou au quotidien du mois.
+- **Les images reçues par messagerie et les captures** sortent du tri (un
+  dossier « Reçues » par mois, ou attachées au jour).
+- **Tenir compte de l'appareil** : deux téléphones à deux endroits ne doivent
+  pas hacher une sortie ; les photos d'un appareil sans GPS se rattachent par
+  l'heure.
+- **Dire quand il n'est pas sûr**, par une marque sur le dossier, au lieu des
+  trois étapes de réparation à la main.
+- **L'IA ne fait pas le regroupement** ; elle tranche les cas que les règles
+  ne voient pas. Montage conseillé : une fiche par photo par le petit modèle
+  avant le tri, puis un grand modèle qui raisonne sur le texte des fiches.
+  Environ 2 à 3 CHF par année pour le tri ; cette fiche sert aussi au ménage
+  et à la présélection.
+
+Ce qui diffère : le calendrier. L'analyse « à blanc » en fait une contrainte
+de découpage ; le prototype ne lui trouve presque aucun effet sur son année
+synthétique une fois le reste durci (il sert surtout aux noms). À trancher
+sur de vraies années, avec le vrai calendrier.
+
+Mesures du prototype, sur une année **synthétique** de 3 604 photos (les
+proportions sont des hypothèses de l'agent, les mécanismes sont vérifiés sur
+le code réel) :
+
+| | Dossiers | Moins de 5 photos | Fusions et coupes à faire | Accord (F1) |
+|---|---|---|---|---|
+| Application actuelle | 304 | 150 (49 %) | 354 | 0,81 |
+| Trois premières règles | 175 | 27 (15 %) | 181 | 0,87 |
+| Toutes les règles | 139 | 1 | 125 | 0,93 |
+
+Les trois premières règles, par ordre de gain : taille minimale d'une sortie,
+images sans heure à part, prise en compte de l'appareil. Effort estimé pour
+durcir `tri.ts` : 4 à 5 jours ; 3 à 5 de plus pour un seul passage avec un
+niveau de confiance par dossier. Seul recul mesuré : sur les 231 photos
+d'essai, le prototype fait un peu moins bien (0,94 contre 0,97), ses seuils
+n'étant pas calibrés.
+
+**L'outil de mesure sur de vraies années** est dans
+`scripts/mesure_tri/mesurer_tri.mjs` (mode d'emploi en tête du fichier). Il
+prend une année déjà rangée à la main, fait comme si tout était en vrac,
+lance le tri de l'application (et les variantes du prototype `tri_durci.ts`
+posé à côté) et compare au rangement réel. Lecture seule, aucun réseau.
+
+```
+cd app && nvm use
+node ../docs/reprise_2026-12/scripts/mesure_tri/mesurer_tri.mjs \
+  "ANNEE_RANGEE" "DOSSIER_DE_RESULTATS" --maison auto
+```
+
+Non essayé : HEIC, gros volumes, Windows. L'auteur prévoit de fournir les
+années 2024 et 2025 rangées par l'utilisatrice : c'est la prochaine mesure à
+faire, avant de porter quoi que ce soit dans `tri.ts`.
+
 ## 5. Impression
 
 Détail : `rapports/rapport_pdf_suisse.md`, `rapport_pdf_etranger.md`,

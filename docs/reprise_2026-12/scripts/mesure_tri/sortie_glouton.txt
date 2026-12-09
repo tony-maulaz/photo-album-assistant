@@ -1,0 +1,11 @@
+départ (application) : 1063 actions de réparation sur 3 années, 906 dossiers, 441 petits, F1 0.81
+1. + tailleMin        →   815 actions,  636 dossiers,  156 petits, F1 0.82
+2. + messagerie       →   680 actions,  655 dossiers,  144 petits, F1 0.84
+3. + deuxAppareils    →   557 actions,  534 dossiers,   87 petits, F1 0.86
+4. + lieuxRecurrents  →   492 actions,  497 dossiers,   66 petits, F1 0.87
+5. + presMaison       →   436 actions,  441 dossiers,    3 petits, F1 0.89
+6. + suiteSansGps     →   401 actions,  428 dossiers,    3 petits, F1 0.91
+7. + calendrier       →   395 actions,  428 dossiers,    3 petits, F1 0.91
+8. + sautLieu         →   391 actions,  428 dossiers,    3 petits, F1 0.91
+9. + jourSansPhoto    →   388 actions,  425 dossiers,    3 petits, F1 0.92
+10. + voisinage        →   386 actions,  425 dossiers,    3 petits, F1 0.92

@@ -1,0 +1,68 @@
+
+C1. Une image de messagerie un jour sans autre photo ; une autre un jour de sortie (16 km) ; une autre pendant un voyage
+  application : Sans_lieu_04.03.25 (1) | Commune_10.03.25 (9) | Voyage_Commune_05-06.04.25 (13)
+  prototype   : Sans_lieu_04-10.03.25 (2) | Commune_10.03.25 (8) | Voyage_Commune_05-06.04.25 (12) | Sans_lieu_06.04.25 (1)
+
+C2. Six photos à la maison en une demi-heure, dont une avec une position qui dérive à 300 m
+  application : Maison/03.25 (5) | Commune_04.03.25 (1)
+  prototype   : Maison/03.25 (6)
+
+C3. Trois photos à la place de jeux à 400 m, puis deux à la maison le soir
+  application : Commune_04.03.25 (3) | Maison/03.25 (2)
+  prototype   : Maison/03.25 (5)
+
+C4. Deux téléphones : sortie de 20 photos en 2 h à 16 km (TelA) ; l’autre parent prend 3 photos à la maison pendant ce temps (TelB)
+  application : Commune_04.03.25 (6) | Maison/03.25 (3) | Commune_04.03.25_b (5) | Commune_04.03.25_c (5) | Commune_04.03.25_d (4)
+  prototype   : Commune_04.03.25 (20) | Maison/03.25 (3)
+
+C5a. Week-end de 3 jours pris seulement à l’appareil photo (aucune position), matin et après-midi
+  application : Sans_lieu_10.05.25 (8) | Sans_lieu_10.05.25_b (8) | Sans_lieu_11.05.25 (8) | Sans_lieu_11.05.25_b (8) | Sans_lieu_12.05.25 (8) | Sans_lieu_12.05.25_b (8)
+  prototype   : Sans_lieu_10-12.05.25 (48)
+
+C5b. Sortie de 12 photos à l’appareil photo l’après-midi ; deux photos de téléphone à la maison le matin
+  application : Maison/10.05.25 (14)
+  prototype   : Maison/05.25 (2) | Sans_lieu_10.05.25 (12)
+
+C6. Semaine de ski à 130 km, le 4e jour sans photo
+  application : Voyage_Commune_15-17.02.25 (24) | Voyage_Commune_19-21.02.25 (24)
+  prototype   : Voyage_Commune_15-21.02.25 (48)
+
+C7. Un parent en camp 4 jours à 90 km (TelA) ; l’autre photographie à la maison les 2e et 3e soirs (TelB)
+  application : Voyage_Commune_21-22.04.25 (16) | Maison/04.25 (6) | Commune_23.04.25 (8) | Commune_24.04.25 (8)
+  prototype   : Voyage_Commune_21-24.04.25 (32) | Maison/04.25 (6)
+
+C8. Anniversaire à la maison : 8 photos (calendrier : « Goûter anniversaire » 15 h–17 h) ; un autre jour 12 photos sans événement
+  application : Maison/05.25 (11) | Maison/03.06.25 (12)
+  prototype   : Maison/05.25 (3) | Maison/21.05.25 (8) | Maison/03.06.25 (12)
+
+C9. Activité de chaque semaine : 8 samedis, 3 photos au même terrain à 3 km
+  application : Commune_04.01.25 (3) | Commune_11.01.25 (3) | Commune_18.01.25 (3) | Commune_25.01.25 (3) | Commune_01.02.25 (3) | Commune_08.02.25 (3) | Commune_15.02.25 (3) | Commune_22.02.25 (3)
+  prototype   : Lieu_habituel_1 (24)
+
+C10. Deux sorties qui s’enchaînent sans passer par la maison : zoo à 30 km au nord (10 h–11 h 30), restaurant à 25 km au sud (12 h 45)
+  application : Commune_14.06.25 (16)
+  prototype   : Commune_14.06.25 (10) | Commune_14.06.25_b (6)
+
+C11. Week-end chez les parents (70 km, lieu connu) : samedi et dimanche
+  application : Voyage_Chez_Parents_29-30.03.25 (24)
+  prototype   : Voyage_Chez_Parents_29-30.03.25 (24)
+
+C12. Deux excursions d’un jour, samedi à 80 km au nord, dimanche à 70 km au sud, retour à la maison le soir sans photo
+  application : Voyage_Commune_18-19.01.25/Commune_18.01.25 (10) | Voyage_Commune_18-19.01.25/Commune_19.01.25 (10)
+  prototype   : Voyage_Commune_18-19.01.25/Commune_18.01.25 (10) | Voyage_Commune_18-19.01.25/Commune_19.01.25 (10)
+
+C13. Fête de deux jours à 6 km, retour à la maison le soir (2 photos) ; calendrier : « Fête du village » sur 2 jours
+  application : Commune_31.05.25 (12) | Maison/05.25 (2) | Commune_01.06.25 (10)
+  prototype   : Commune_31.05-01.06.25 (22) | Maison/05.25 (2)
+
+C14. Vacances à 1000 km, 5 jours : base, une excursion à 45 km le 3e jour, 30 % des photos à l’appareil photo
+  application : Voyage_Commune_15-19.07.25/Commune_15-19.07.25 (59) | Voyage_Commune_15-19.07.25/Commune_17.07.25 (11)
+  prototype   : Voyage_Commune_15-19.07.25/Commune_15-19.07.25 (59) | Voyage_Commune_15-19.07.25/Commune_17.07.25 (11)
+
+C15. La même semaine de vacances SANS maison indiquée
+  application : Commune_15-16.07.25 (22) | Commune_17.07.25 (8) | Commune_17-19.07.25 (25)
+  prototype   : Commune_15-16.07.25 (22) | Commune_17.07.25 (8) | Commune_17-19.07.25 (25)
+
+C16. Photo prise en route (1 photo à 10 km de la destination, 40 minutes avant) puis sortie de 10 photos
+  application : Commune_21.06.25 (11)
+  prototype   : Commune_21.06.25 (11)

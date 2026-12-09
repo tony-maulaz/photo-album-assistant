@@ -1,0 +1,223 @@
+
+=== S1. Famille complète (deux téléphones, un appareil photo, 150 images de messagerie, 3 % de dérive) ; maison et 2 lieux connus
+    3604 photos ; 129 dossiers réels au niveau fin, 124 au niveau haut ; 780 sans position
+  niveau haut
+  variante                           dossiers  < 5 photos  1 photo coupes fusions précision rappel    F1
+  actuel (application)                    304  150 (49 %)      62     87     267      92 %   72 %  0.81
+  contrôle (prototype, tout éteint)       304  150 (49 %)      62     87     267      92 %   72 %  0.81
+  + messagerie à part (mois)              302  139 (46 %)      52     59     237      97 %   72 %  0.82
+  + messagerie (sortie du jour)           302  141 (47 %)      52     57     235      95 %   72 %  0.82
+  + près de la maison → quotidien         250   95 (38 %)      34     85     211      92 %   77 %  0.83
+  + taille minimale (3)                   210   51 (24 %)       0     89     175      90 %   76 %  0.82
+  + voisinage (sans GPS)                  305  152 (50 %)      61     87     268      92 %   72 %  0.81
+  + deux appareils                        238  100 (42 %)      50     89     203      92 %   76 %  0.84
+  + appareil photo seul (sans GPS)        298  149 (50 %)      61     84     258      92 %   75 %  0.83
+  + saut de lieu                          308  152 (49 %)      62     83     267      93 %   72 %  0.81
+  + jour sans photo (voyage)              302  149 (49 %)      61     87     265      92 %   73 %  0.81
+  + lieux récurrents                      285  138 (48 %)      60     87     248      90 %   74 %  0.81
+  + calendrier                            286  140 (49 %)      62     87     249      92 %   74 %  0.82
+  TROIS (taille, messagerie, 2 app.)      175   27 (15 %)       0     65     116      96 %   79 %  0.87
+  CINQ (+ lieux récurrents, près)         143    1 ( 1 %)       0     61      80      95 %   84 %  0.89
+  TOUS sans calendrier                    139    1 ( 1 %)       0     55      70      97 %   89 %  0.93
+  TOUS avec calendrier                    139    1 ( 1 %)       0     54      69      98 %   89 %  0.93
+  TOUS, messagerie → sortie du jour       139    4 ( 3 %)       0     50      65      96 %   90 %  0.93
+  niveau fin
+  variante                           dossiers  < 5 photos  1 photo coupes fusions précision rappel    F1
+  actuel (application)                    309  150 (49 %)      62     91     271      90 %   62 %  0.73
+  contrôle (prototype, tout éteint)       309  150 (49 %)      62     91     271      90 %   62 %  0.73
+  + messagerie à part (mois)              307  139 (45 %)      52     60     238      95 %   62 %  0.75
+  + messagerie (sortie du jour)           307  141 (46 %)      52     60     238      94 %   62 %  0.75
+  + près de la maison → quotidien         255   95 (37 %)      34     89     215      89 %   68 %  0.78
+  + taille minimale (3)                   215   51 (24 %)       0     93     179      87 %   67 %  0.76
+  + voisinage (sans GPS)                  310  152 (49 %)      61     91     272      90 %   62 %  0.73
+  + deux appareils                        243  100 (41 %)      50     93     207      90 %   68 %  0.78
+  + appareil photo seul (sans GPS)        303  149 (49 %)      61     88     262      91 %   66 %  0.76
+  + saut de lieu                          313  152 (49 %)      62     87     271      91 %   62 %  0.74
+  + jour sans photo (voyage)              307  149 (49 %)      61     91     269      90 %   64 %  0.74
+  + lieux récurrents                      290  138 (48 %)      60     91     252      87 %   65 %  0.74
+  + calendrier                            291  140 (48 %)      62     91     253      90 %   64 %  0.75
+  TROIS (taille, messagerie, 2 app.)      180   27 (15 %)       0     66     117      94 %   72 %  0.81
+  CINQ (+ lieux récurrents, près)         148    1 ( 1 %)       0     62      81      93 %   79 %  0.85
+  TOUS sans calendrier                    144    1 ( 1 %)       0     56      71      96 %   84 %  0.90
+  TOUS avec calendrier                    144    1 ( 1 %)       0     55      70      97 %   85 %  0.90
+  TOUS, messagerie → sortie du jour       144    4 ( 3 %)       0     53      68      96 %   86 %  0.90
+
+  contrôle : prototype tout éteint IDENTIQUE à l'application
+
+  actuel (application) — voyages : 2025-02-15→2025-02-17 (42 ph., 1 ét.) | 2025-02-19→2025-02-21 (29 ph., 1 ét.) | 2025-03-30→2025-03-31 (25 ph., 1 ét.) | 2025-04-21→2025-04-22 (20 ph., 1 ét.) | 2025-05-11→2025-05-12 (42 ph., 1 ét.) | 2025-07-15→2025-07-28 (281 ph., 6 ét.) | 2025-10-26→2025-10-27 (24 ph., 1 ét.)
+  petits dossiers : 150, dont 150 morceaux d'un dossier réel plus gros ; dossiers réels d'un seul tenant : 72/124 ; dossiers proposés purs : 231/304
+    ete                      275 photos,   1 dossiers réels →   1 dossiers proposés ;    0 photos dans un dossier dominé par autre chose
+    ski                       70 photos,   1 dossiers réels →   2 dossiers proposés ;    0 photos dans un dossier dominé par autre chose
+    camp                      38 photos,   1 dossiers réels →   3 dossiers proposés ;    0 photos dans un dossier dominé par autre chose
+    maison_pendant_camp        8 photos,   1 dossiers réels →   1 dossiers proposés ;    0 photos dans un dossier dominé par autre chose
+    weekend_ville             41 photos,   1 dossiers réels →   1 dossiers proposés ;    0 photos dans un dossier dominé par autre chose
+    weekend_appareil          75 photos,   1 dossiers réels →   6 dossiers proposés ;    0 photos dans un dossier dominé par autre chose
+    noel                      80 photos,   1 dossiers réels →   4 dossiers proposés ;    0 photos dans un dossier dominé par autre chose
+    we_parents                47 photos,   2 dossiers réels →   2 dossiers proposés ;    0 photos dans un dossier dominé par autre chose
+    we_gp                     31 photos,   2 dossiers réels →   2 dossiers proposés ;    0 photos dans un dossier dominé par autre chose
+    camping                   47 photos,   1 dossiers réels →   1 dossiers proposés ;    0 photos dans un dossier dominé par autre chose
+    fete                      32 photos,   1 dossiers réels →   2 dossiers proposés ;    0 photos dans un dossier dominé par autre chose
+    maison                   604 photos,  12 dossiers réels →  39 dossiers proposés ;   19 photos dans un dossier dominé par autre chose
+    anniversaire              47 photos,   3 dossiers réels →   6 dossiers proposés ;   15 photos dans un dossier dominé par autre chose
+    sortie                  1363 photos,  64 dossiers réels → 127 dossiers proposés ;   33 photos dans un dossier dominé par autre chose
+    maison_2e_tel             75 photos,   9 dossiers réels →  11 dossiers proposés ;    0 photos dans un dossier dominé par autre chose
+    en_route                  19 photos,  12 dossiers réels →  12 dossiers proposés ;    0 photos dans un dossier dominé par autre chose
+    sortie_appareil_seul      85 photos,   5 dossiers réels →   5 dossiers proposés ;    0 photos dans un dossier dominé par autre chose
+    grands_parents           206 photos,  15 dossiers réels →  15 dossiers proposés ;    0 photos dans un dossier dominé par autre chose
+    hebdo                     94 photos,   1 dossiers réels →  30 dossiers proposés ;   32 photos dans un dossier dominé par autre chose
+    tout_pres                108 photos,  12 dossiers réels →  38 dossiers proposés ;    6 photos dans un dossier dominé par autre chose
+    en_passant                37 photos,  10 dossiers réels →  25 dossiers proposés ;    2 photos dans un dossier dominé par autre chose
+    maison_chargee            72 photos,   6 dossiers réels →  10 dossiers proposés ;    0 photos dans un dossier dominé par autre chose
+    messagerie               150 photos,  44 dossiers réels →  96 dossiers proposés ;   90 photos dans un dossier dominé par autre chose
+    TROP COUPÉ foot (94 ph.) : 5→Commune_26.04.25, 5→Commune_28.02-01.03.25, 5→Commune_29.03.25, 5→Commune_14.06.25, 4→Commune_18.01.25, 4→Commune_07.06.25, 4→Chez_Grands_Parents_10.05.25
+    TROP COUPÉ we_appareil (75 ph.) : 15→Sans_lieu_29.09.25, 14→Sans_lieu_30.09.25_b, 13→Sans_lieu_28.09.25_b, 12→Sans_lieu_28.09.25, 12→Sans_lieu_29.09.25_b, 9→Sans_lieu_30.09.25
+    TROP COUPÉ quotidien_2025-11 (94 ph.) : 55→Maison/11.25, 8→Maison/19.11.25, 8→Maison/29.11.25, 6→Maison/04.11.25, 3→Commune_03.11.25, 3→Commune_08.11.25, 2→Commune_30.11.25
+    TROP COUPÉ quotidien_2025-05 (95 ph.) : 61→Maison/05.25, 12→Maison/19.05.25, 4→Commune_01.05.25, 4→Commune_20.05.25, 4→Commune_18.05.25, 3→Commune_27.05.25, 2→Commune_29.05.25
+    TROP COUPÉ quotidien_2025-12 (95 ph.) : 65→Maison/12.25, 10→Maison/30.12.25, 5→Commune_10-11.12.25, 4→Commune_03.12.25, 4→Commune_28.12.25, 2→Commune_29.12.25, 2→Commune_05.12.25
+    TROP COUPÉ ski (70 ph.) : 41→Voyage_Commune_15-17.02.25, 29→Voyage_Commune_19-21.02.25
+    TROP COUPÉ quotidien_2025-01 (56 ph.) : 29→Maison/01.25, 12→Maison/20.01.25, 5→Commune_03-05.01.25, 4→Commune_14.01.25, 2→Maison/08.01.25, 2→Commune_05.01.25, 1→Commune_13.01.25
+    TROP COUPÉ quotidien_2025-04 (74 ph.) : 49→Maison/04.25, 12→Maison/07.04.25, 3→Commune_02.04.25, 2→Commune_12.04.25, 2→Commune_11.04.25, 2→Commune_14.04.25, 1→Maison/20.04.25
+    TROP COUPÉ sortie_0 (40 ph.) : 16→Commune_07.09.25, 10→Commune_07.09.25_e, 6→Commune_07.09.25_b, 5→Commune_07.09.25_d, 2→Commune_07.09.25_c, 1→Maison/09.25
+    TROP COUPÉ sortie_13 (39 ph.) : 16→Commune_14.03.25, 15→Commune_14.03.25_e, 4→Commune_14.03.25_b, 3→Commune_14.03.25_c, 1→Commune_14.03.25_d
+    TROP COUPÉ sortie_17 (42 ph.) : 19→Commune_30.06.25, 11→Commune_30.06.25_e, 5→Commune_30.06.25_b, 5→Commune_30.06.25_c, 2→Commune_30.06.25_d
+    TROP COUPÉ sortie_7 (40 ph.) : 18→Commune_22.12.25, 8→Commune_22.12.25_f, 4→Maison/12.25, 4→Commune_22.12.25_c, 3→Commune_22.12.25_d, 2→Commune_22.12.25_b, 1→Commune_22.12.25_e
+
+  TROIS (taille, messagerie, 2 app.) — voyages : 2025-02-15→2025-02-17 (41 ph., 1 ét.) | 2025-02-19→2025-02-21 (29 ph., 1 ét.) | 2025-03-30→2025-03-31 (25 ph., 1 ét.) | 2025-04-21→2025-04-24 (38 ph., 1 ét.) | 2025-05-11→2025-05-12 (41 ph., 1 ét.) | 2025-07-15→2025-07-28 (275 ph., 6 ét.) | 2025-10-26→2025-10-27 (22 ph., 1 ét.)
+  règles : images sans heure mises à part (150) ; photos à la maison d’un autre appareil ignorées (11) ; sortie continuée malgré des photos à la maison (57) ; petites sorties isolées mises au quotidien (61)
+  petits dossiers : 27, dont 27 morceaux d'un dossier réel plus gros ; dossiers réels d'un seul tenant : 72/124 ; dossiers proposés purs : 132/175
+    ete                      275 photos,   1 dossiers réels →   1 dossiers proposés ;    0 photos dans un dossier dominé par autre chose
+    ski                       70 photos,   1 dossiers réels →   2 dossiers proposés ;    0 photos dans un dossier dominé par autre chose
+    camp                      38 photos,   1 dossiers réels →   1 dossiers proposés ;    0 photos dans un dossier dominé par autre chose
+    maison_pendant_camp        8 photos,   1 dossiers réels →   1 dossiers proposés ;    0 photos dans un dossier dominé par autre chose
+    weekend_ville             41 photos,   1 dossiers réels →   1 dossiers proposés ;    0 photos dans un dossier dominé par autre chose
+    weekend_appareil          75 photos,   1 dossiers réels →   6 dossiers proposés ;    0 photos dans un dossier dominé par autre chose
+    noel                      80 photos,   1 dossiers réels →   1 dossiers proposés ;    0 photos dans un dossier dominé par autre chose
+    we_parents                47 photos,   2 dossiers réels →   2 dossiers proposés ;    0 photos dans un dossier dominé par autre chose
+    we_gp                     31 photos,   2 dossiers réels →   2 dossiers proposés ;    0 photos dans un dossier dominé par autre chose
+    camping                   47 photos,   1 dossiers réels →   1 dossiers proposés ;    0 photos dans un dossier dominé par autre chose
+    fete                      32 photos,   1 dossiers réels →   2 dossiers proposés ;    0 photos dans un dossier dominé par autre chose
+    maison                   604 photos,  12 dossiers réels →  22 dossiers proposés ;   21 photos dans un dossier dominé par autre chose
+    anniversaire              47 photos,   3 dossiers réels →   4 dossiers proposés ;   16 photos dans un dossier dominé par autre chose
+    sortie                  1363 photos,  64 dossiers réels →  71 dossiers proposés ;   11 photos dans un dossier dominé par autre chose
+    maison_2e_tel             75 photos,   9 dossiers réels →  11 dossiers proposés ;    0 photos dans un dossier dominé par autre chose
+    en_route                  19 photos,  12 dossiers réels →  12 dossiers proposés ;    0 photos dans un dossier dominé par autre chose
+    sortie_appareil_seul      85 photos,   5 dossiers réels →   5 dossiers proposés ;    0 photos dans un dossier dominé par autre chose
+    grands_parents           206 photos,  15 dossiers réels →  15 dossiers proposés ;    0 photos dans un dossier dominé par autre chose
+    hebdo                     94 photos,   1 dossiers réels →  29 dossiers proposés ;   38 photos dans un dossier dominé par autre chose
+    tout_pres                108 photos,  12 dossiers réels →  32 dossiers proposés ;    6 photos dans un dossier dominé par autre chose
+    en_passant                37 photos,  10 dossiers réels →  13 dossiers proposés ;    4 photos dans un dossier dominé par autre chose
+    maison_chargee            72 photos,   6 dossiers réels →   7 dossiers proposés ;    3 photos dans un dossier dominé par autre chose
+    messagerie               150 photos,  44 dossiers réels →  12 dossiers proposés ;   44 photos dans un dossier dominé par autre chose
+    TROP COUPÉ foot (94 ph.) : 5→Commune_26.04.25, 5→Commune_28.02-01.03.25, 5→Commune_29.03.25, 5→Commune_14.06.25, 4→Commune_18.01.25, 4→Commune_07.06.25, 4→Chez_Grands_Parents_10.05.25
+    TROP COUPÉ we_appareil (75 ph.) : 15→Sans_lieu_29.09.25, 14→Sans_lieu_30.09.25_b, 13→Sans_lieu_28.09.25_b, 12→Sans_lieu_28.09.25, 12→Sans_lieu_29.09.25_b, 9→Sans_lieu_30.09.25
+    TROP COUPÉ quotidien_2025-11 (94 ph.) : 64→Maison/11.25, 8→Maison/19.11.25, 8→Maison/29.11.25, 8→Maison/04.11.25, 3→Commune_03.11.25, 3→Commune_08.11.25
+    TROP COUPÉ ski (70 ph.) : 41→Voyage_Commune_15-17.02.25, 29→Voyage_Commune_19-21.02.25
+    TROP COUPÉ quotidien_2025-05 (95 ph.) : 67→Maison/05.25, 12→Maison/19.05.25, 4→Commune_01.05.25, 4→Commune_20.05.25, 4→Commune_18.05.25, 3→Commune_27.05.25, 1→Commune_17.05.25
+    TROP COUPÉ quotidien_2025-12 (95 ph.) : 71→Maison/12.25, 11→Maison/30.12.25, 5→Commune_10-11.12.25, 4→Commune_03.12.25, 4→Commune_28.12.25
+    TROP COUPÉ quotidien_2025-01 (56 ph.) : 33→Maison/01.25, 12→Maison/20.01.25, 5→Commune_03-05.01.25, 4→Commune_14.01.25, 2→Maison/08.01.25
+    TROP COUPÉ quotidien_2025-06 (93 ph.) : 73→Maison/06.25, 11→Maison/03.06.25, 4→Commune_18.06.25, 3→Commune_29.06.25, 2→Commune_20-21.06.25
+    TROP COUPÉ quotidien_2025-04 (74 ph.) : 55→Maison/04.25, 13→Maison/07.04.25, 3→Commune_02.04.25, 2→Commune_12.04.25, 1→Maison/20.04.25
+    TROP COUPÉ quotidien_2025-10 (83 ph.) : 64→Maison/10.25, 10→Maison/08.10.25, 5→Commune_29-30.10.25, 4→Commune_23.10.25
+    TROP COUPÉ sortie_15 (30 ph.) : 14→Commune_18.01.25, 14→Commune_18.01.25_b, 1→Maison/01.25, 1→Sans_lieu_01-29.01.25
+    TROP COUPÉ quotidien_2025-08 (75 ph.) : 60→Maison/08.25, 12→Maison/18.08.25, 3→Commune_26.08.25
+
+  TOUS avec calendrier — voyages : 2025-02-15→2025-02-21 (70 ph., 1 ét.) | 2025-03-30→2025-03-31 (25 ph., 1 ét.) | 2025-04-21→2025-04-24 (38 ph., 1 ét.) | 2025-05-11→2025-05-12 (41 ph., 1 ét.) | 2025-07-15→2025-07-28 (275 ph., 6 ét.) | 2025-10-26→2025-10-27 (22 ph., 1 ét.)
+  règles : lieux habituels réunis en un dossier (1) ; images sans heure mises à part (150) ; moments coupés par un changement de lieu (2) ; gros moments sans position laissés à part (5) ; moments sans position réunis (6) ; voyage continué malgré un jour sans photo (1) ; photos à la maison d’un autre appareil ignorées (12) ; sortie continuée malgré des photos à la maison (57) ; sorties réunies par un événement du calendrier (1) ; petites sorties près de la maison mises au quotidien (51) ; petites sorties isolées mises au quotidien (23) ; fêtes à la maison isolées par le calendrier (2)
+  petits dossiers : 1, dont 1 morceaux d'un dossier réel plus gros ; dossiers réels d'un seul tenant : 75/124 ; dossiers proposés purs : 108/139
+    ete                      275 photos,   1 dossiers réels →   1 dossiers proposés ;    0 photos dans un dossier dominé par autre chose
+    ski                       70 photos,   1 dossiers réels →   1 dossiers proposés ;    0 photos dans un dossier dominé par autre chose
+    camp                      38 photos,   1 dossiers réels →   1 dossiers proposés ;    0 photos dans un dossier dominé par autre chose
+    maison_pendant_camp        8 photos,   1 dossiers réels →   1 dossiers proposés ;    0 photos dans un dossier dominé par autre chose
+    weekend_ville             41 photos,   1 dossiers réels →   1 dossiers proposés ;    0 photos dans un dossier dominé par autre chose
+    weekend_appareil          75 photos,   1 dossiers réels →   1 dossiers proposés ;    0 photos dans un dossier dominé par autre chose
+    noel                      80 photos,   1 dossiers réels →   1 dossiers proposés ;    0 photos dans un dossier dominé par autre chose
+    we_parents                47 photos,   2 dossiers réels →   2 dossiers proposés ;    0 photos dans un dossier dominé par autre chose
+    we_gp                     31 photos,   2 dossiers réels →   2 dossiers proposés ;    0 photos dans un dossier dominé par autre chose
+    camping                   47 photos,   1 dossiers réels →   1 dossiers proposés ;    0 photos dans un dossier dominé par autre chose
+    fete                      32 photos,   1 dossiers réels →   1 dossiers proposés ;    0 photos dans un dossier dominé par autre chose
+    maison                   604 photos,  12 dossiers réels →  20 dossiers proposés ;    3 photos dans un dossier dominé par autre chose
+    anniversaire              47 photos,   3 dossiers réels →   4 dossiers proposés ;    8 photos dans un dossier dominé par autre chose
+    sortie                  1363 photos,  64 dossiers réels →  71 dossiers proposés ;   13 photos dans un dossier dominé par autre chose
+    maison_2e_tel             75 photos,   9 dossiers réels →  12 dossiers proposés ;    0 photos dans un dossier dominé par autre chose
+    en_route                  19 photos,  12 dossiers réels →  12 dossiers proposés ;    0 photos dans un dossier dominé par autre chose
+    sortie_appareil_seul      85 photos,   5 dossiers réels →   5 dossiers proposés ;    0 photos dans un dossier dominé par autre chose
+    grands_parents           206 photos,  15 dossiers réels →  15 dossiers proposés ;    0 photos dans un dossier dominé par autre chose
+    hebdo                     94 photos,   1 dossiers réels →  10 dossiers proposés ;   19 photos dans un dossier dominé par autre chose
+    tout_pres                108 photos,  12 dossiers réels →  17 dossiers proposés ;    6 photos dans un dossier dominé par autre chose
+    en_passant                37 photos,  10 dossiers réels →  13 dossiers proposés ;    4 photos dans un dossier dominé par autre chose
+    maison_chargee            72 photos,   6 dossiers réels →   7 dossiers proposés ;    3 photos dans un dossier dominé par autre chose
+    messagerie               150 photos,  44 dossiers réels →  12 dossiers proposés ;   44 photos dans un dossier dominé par autre chose
+    TROP COUPÉ foot (94 ph.) : 69→Lieu_habituel_1, 4→Commune_18.01.25, 4→Chez_Grands_Parents_10.05.25, 4→Commune_03-05.01.25, 4→Commune_12-13.07.25, 3→Commune_28.06.25, 2→Commune_02.08.25
+    TROP COUPÉ quotidien_2025-01 (56 ph.) : 39→Maison/01.25, 12→Maison/20.01.25, 5→Commune_03-05.01.25
+    TROP COUPÉ quotidien_2025-12 (95 ph.) : 79→Maison/12.25, 11→Maison/30.12.25, 5→Commune_10-11.12.25
+    TROP COUPÉ sortie_15 (30 ph.) : 15→Commune_18.01.25_b, 13→Commune_18.01.25, 1→Maison/01.25, 1→Sans_lieu_01-29.01.25
+    TROP COUPÉ quotidien_2025-04 (74 ph.) : 59→Maison/04.25, 13→Maison/07.04.25, 2→Lieu_habituel_1
+    TROP COUPÉ quotidien_2025-10 (83 ph.) : 68→Maison/10.25, 10→Maison/08.10.25, 5→Commune_29-30.10.25
+    TROP COUPÉ quotidien_2025-05 (95 ph.) : 82→Maison/05.25, 12→Maison/19.05.25, 1→Lieu_habituel_1
+    TROP COUPÉ quotidien_2025-06 (93 ph.) : 80→Maison/06.25, 11→Maison/03.06.25, 2→Commune_20-21.06.25
+    TROP COUPÉ quotidien_2025-08 (75 ph.) : 63→Maison/08.25, 12→Maison/18.08.25
+    TROP RÉUNI Sans_lieu_02-30.06.25 (16 ph.) : 6→recues_2025-06, 3→sortie_44, 2→sortie_17, 2→sortie_42, 1→sortie_40, 1→sortie_33, 1→sortie_57
+    TROP COUPÉ quotidien_2025-11 (94 ph.) : 85→Maison/11.25, 8→Maison/19.11.25, 1→Sans_lieu_04.11.25
+    TROP COUPÉ quotidien_2025-09 (66 ph.) : 57→Maison/09.25, 9→Maison/18.09.25
+
+=== S2. La même année, sans maison indiquée
+    3604 photos ; 129 dossiers réels au niveau fin, 124 au niveau haut ; 780 sans position
+  niveau haut
+  variante                           dossiers  < 5 photos  1 photo coupes fusions précision rappel    F1
+  actuel (application)                    277   85 (31 %)      31    129     282      84 %   33 %  0.47
+  + maison trouvée seule                  304  150 (49 %)      62     87     267      92 %   72 %  0.81
+  TOUS avec calendrier                    139    1 ( 1 %)       0     54      69      98 %   89 %  0.93
+  niveau fin
+  variante                           dossiers  < 5 photos  1 photo coupes fusions précision rappel    F1
+  actuel (application)                    277   85 (31 %)      31    129     277      84 %   44 %  0.58
+  + maison trouvée seule                  309  150 (49 %)      62     91     271      90 %   62 %  0.73
+  TOUS avec calendrier                    144    1 ( 1 %)       0     55      70      97 %   85 %  0.90
+
+=== S3. Cas idéal : un seul téléphone, ni appareil photo, ni dérive, ni messagerie
+    3095 photos ; 109 dossiers réels au niveau fin, 104 au niveau haut ; 274 sans position
+  niveau haut
+  variante                           dossiers  < 5 photos  1 photo coupes fusions précision rappel    F1
+  actuel (application)                    198   70 (35 %)      29     19     113      98 %   79 %  0.88
+  TROIS (taille, messagerie, 2 app.)      152   22 (14 %)       0     23      71      98 %   82 %  0.89
+  CINQ (+ lieux récurrents, près)         126    1 ( 1 %)       0     18      40      98 %   85 %  0.91
+  TOUS avec calendrier                    120    1 ( 1 %)       0     17      33      98 %   89 %  0.93
+  niveau fin
+  variante                           dossiers  < 5 photos  1 photo coupes fusions précision rappel    F1
+  actuel (application)                    203   70 (34 %)      29     20     114      97 %   71 %  0.82
+  TROIS (taille, messagerie, 2 app.)      157   22 (14 %)       0     24      72      97 %   75 %  0.84
+  CINQ (+ lieux récurrents, près)         131    1 ( 1 %)       0     19      41      96 %   79 %  0.87
+  TOUS avec calendrier                    125    1 ( 1 %)       0     18      34      97 %   84 %  0.90
+
+=== S4a. Autre tirage (graine 777)
+    3486 photos ; 130 dossiers réels au niveau fin, 125 au niveau haut ; 701 sans position
+  niveau haut
+  variante                           dossiers  < 5 photos  1 photo coupes fusions précision rappel    F1
+  actuel (application)                    303  149 (49 %)      63     92     270      94 %   73 %  0.82
+  TROIS (taille, messagerie, 2 app.)      178   27 (15 %)       0     67     120      96 %   79 %  0.87
+  CINQ (+ lieux récurrents, près)         149    1 ( 1 %)       0     62      86      96 %   83 %  0.89
+  TOUS sans calendrier                    144    1 ( 1 %)       0     58      77      97 %   86 %  0.91
+  TOUS avec calendrier                    144    1 ( 1 %)       0     57      76      97 %   86 %  0.91
+  niveau fin
+  variante                           dossiers  < 5 photos  1 photo coupes fusions précision rappel    F1
+  actuel (application)                    309  150 (49 %)      63     94     273      91 %   61 %  0.73
+  TROIS (taille, messagerie, 2 app.)      184   28 (15 %)       0     67     121      94 %   69 %  0.80
+  CINQ (+ lieux récurrents, près)         155    2 ( 1 %)       0     62      87      94 %   75 %  0.83
+  TOUS sans calendrier                    150    2 ( 1 %)       0     58      78      95 %   79 %  0.86
+  TOUS avec calendrier                    150    2 ( 1 %)       0     57      77      96 %   79 %  0.87
+
+=== S4b. Autre tirage (graine 2024), 8 % de dérive
+    3309 photos ; 126 dossiers réels au niveau fin, 121 au niveau haut ; 735 sans position
+  niveau haut
+  variante                           dossiers  < 5 photos  1 photo coupes fusions précision rappel    F1
+  actuel (application)                    318  173 (54 %)      80     97     294      93 %   70 %  0.80
+  TROIS (taille, messagerie, 2 app.)      176   29 (16 %)       0     74     129      96 %   76 %  0.85
+  CINQ (+ lieux récurrents, près)         146    1 ( 1 %)       0     69      94      96 %   80 %  0.87
+  TOUS sans calendrier                    139    1 ( 1 %)       0     57      75      97 %   85 %  0.91
+  TOUS avec calendrier                    139    1 ( 1 %)       0     56      74      97 %   85 %  0.91
+  niveau fin
+  variante                           dossiers  < 5 photos  1 photo coupes fusions précision rappel    F1
+  actuel (application)                    324  174 (54 %)      80    100     298      90 %   58 %  0.71
+  TROIS (taille, messagerie, 2 app.)      181   29 (16 %)       0     76     131      94 %   67 %  0.78
+  CINQ (+ lieux récurrents, près)         151    1 ( 1 %)       0     71      96      93 %   72 %  0.82
+  TOUS sans calendrier                    144    1 ( 1 %)       0     59      77      95 %   79 %  0.87
+  TOUS avec calendrier                    144    1 ( 1 %)       0     58      76      96 %   80 %  0.87
