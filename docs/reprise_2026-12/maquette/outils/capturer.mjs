@@ -110,82 +110,150 @@ for (const [l, h] of [[1440, 900], [1280, 580]]) {
   }
   // écran 3
   await page.goto(F + '#/album'); await page.reload(); await page.waitForTimeout(400);
-  await cap('3_album'); await controle('album');
   const txt3 = sel => page.evaluate(q => { const e = document.querySelector(q); return e ? e.innerText.replace(/\s+/g, ' ').trim() : null; }, sel);
-  const larg = () => page.evaluate(() => { const r = document.querySelector('#dp').getBoundingClientRect(); return `${r.width.toFixed(0)} × ${r.height.toFixed(0)} px`; });
-  // toutes les doubles pages, dans toutes leurs dispositions : textes dans la zone sûre, barres qui ne dépassent pas
+  const taille = () => page.evaluate(() => { const r = document.querySelector('#dp').getBoundingClientRect(); return `${r.width.toFixed(0)} × ${r.height.toFixed(0)}`; });
+  const centre = async sel => { const b = await page.locator(sel).first().boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2, b]; };
+  // ---- cinquième version : l'écran « L'album » ----
+  // toutes les doubles pages, toutes leurs dispositions, dans les deux formats : textes dans la zone sûre, barres qui ne dépassent pas
   const tour = await page.evaluate(() => {
-    const out = []; const n = doubles().length; let nb = 0; const parPage = [];
-    for (let d = 0; d < n; d++) { parPage.push(doubles()[d].pages[0] + ':' + disposDe(doubles()[d]).length); for (const [cle, nom] of disposDe(doubles()[d])) {
-      nb++; etat.double = d; etat.idees[doubles()[d].cle] = cle; etat.marges = true; etat.planche = null; rendre3();
-      for (const q of ['#outilsIdees', '#ligne3']) { const barre = document.querySelector(q), dernier = barre.lastElementChild.getBoundingClientRect().right, bord = barre.getBoundingClientRect().right - 12;
-        if (dernier > bord + 0.5) out.push(`p. ${doubles()[d].pages.join('–')} « ${nom} » : ${q} dépasse de ${(dernier - bord).toFixed(0)} px`); }
-      const dp = document.querySelector('#dp'), m = [...dp.querySelectorAll('.marge')].map(x => x.getBoundingClientRect()), milieu = dp.getBoundingClientRect().left + dp.getBoundingClientRect().width / 2;
-      let mesure = 0;
-      for (const el of dp.querySelectorAll('.tx, .tx .legende')) {
-        // en largeur : l'encre du texte ; en hauteur : la boîte de ligne (la police manuscrite a une zone de contenu bien plus haute que ses lettres)
-        const b0 = el.getBoundingClientRect(); let r = { left: b0.left, right: b0.right, top: b0.top, bottom: b0.bottom };
-        if (el.textContent.trim() && !el.matches('.legende')) { const g = document.createRange(); g.selectNodeContents(el); const q = g.getBoundingClientRect(); r.left = q.left; r.right = q.right; }
-        const z = m[(r.left + r.right) / 2 < milieu ? 0 : 1];
-        const dep = Math.max(z.left - r.left, r.right - z.right, z.top - r.top, r.bottom - z.bottom);
-        if (dep > 0.6) { mesure++; out.push(`p. ${doubles()[d].pages.join('–')} « ${nom} » : « ${(el.textContent.trim() || el.dataset.vide).slice(0, 24)} » dépasse de ${dep.toFixed(1)} px`); }
+    const out = [], resume = [];
+    for (const format of ['paysage', 'portrait']) {
+      recommencer(format); etat.marges = true; etat.vue = 2; let nb = 0;
+      const n = doubles().length;
+      for (let d = 0; d < n; d++) for (const cle of disposDe(doubles()[d])) {
+        nb++; etat.double = d; etat.idees[doubles()[d].cle] = cle; etat.planche = null; etat.panneau = null; rendre3();
+        const sp = doubles()[d], nom = nomDispo(cle), ou = `${format} p. ${sp.pages.join('–')} « ${nom} »`;
+        for (const q of ['#outils5', '#sousPage', '.app']) { const barre = document.querySelector(q), dernier = barre.lastElementChild.getBoundingClientRect().right, bord = barre.getBoundingClientRect().right - 8; if (dernier > bord + 0.5) out.push(`${ou} : ${q} dépasse de ${(dernier - bord).toFixed(0)} px`); }
+        const dp = document.querySelector('#dp'), rd = dp.getBoundingClientRect(), u = rd.height / PH, b = etat.bord * MM * u, pli = etat.pli * MM * u, mil = rd.left + rd.width / 2;
+        let mesure = 0;
+        for (const el of dp.querySelectorAll('.tx, .tx .legende')) {
+          // en largeur : l'encre du texte ; en hauteur : la boîte de ligne (la police manuscrite a une zone de contenu bien plus haute que ses lettres)
+          const b0 = el.getBoundingClientRect(); let r = { left: b0.left, right: b0.right, top: b0.top, bottom: b0.bottom };
+          if (el.textContent.trim() && !el.matches('.legende')) { const g = document.createRange(); g.selectNodeContents(el); const q = g.getBoundingClientRect(); r.left = q.left; r.right = q.right; }
+          const droite = (r.left + r.right) / 2 >= mil, z = droite ? { left: mil + pli, right: rd.right - b } : { left: rd.left + b, right: mil - pli };
+          const dep = Math.max(z.left - r.left, r.right - z.right, rd.top + b - r.top, r.bottom - (rd.bottom - b));
+          if (dep > 0.6) { mesure++; if (!(sp.cle === 'duo-q03' && !droite)) out.push(`${ou} : « ${(el.textContent.trim() || el.dataset.vide).slice(0, 24)} » dépasse de ${dep.toFixed(1)} px`); }
+        }
+        if ((mesure > 0) !== (textesHors(sp).length > 0)) out.push(`${ou} : avertissement calculé (${textesHors(sp).length}) et mesure (${mesure}) ne concordent pas`);
+        // aucune photo hors de la page (sauf fonds et photos inclinées)
+        for (const e of disposer(sp, cle)) if (e.t === 'photo' && !e.rot && (e.x < -0.01 || e.y < -0.01 || e.x + e.w > 2 * PW + 0.01 || e.y + e.h > PH + 0.01 || e.w < 6 || e.h < 6)) out.push(`${ou} : photo hors page ou trop petite (${e.x.toFixed(0)},${e.y.toFixed(0)} ${e.w.toFixed(0)}×${e.h.toFixed(0)})`);
       }
-      if ((mesure > 0) !== (textesHors(doubles()[d]).length > 0)) out.push(`p. ${doubles()[d].pages.join('–')} « ${nom} » : l’avertissement calculé (${textesHors(doubles()[d]).length}) ne correspond pas à la mesure (${mesure})`);
-    } }
-    for (const d of doubles()) delete etat.idees[d.cle];
-    etat.double = doubleDe('zoo'); rendre3();
-    return { out, nb, parPage };
-  });
-  console.log(`  ${tour.nb} dispositions essayées (page:nombre ${tour.parPage.join(' ')}) ; textes hors de la zone sûre ou barres qui dépassent (${l}) :`, tour.out.length ? '\n    ' + tour.out.join('\n    ') : 'aucun');
-  console.log(`  double page (${l}×${h}), sans barre du bas : colonne ouverte`, await larg(), '| colonne :', await page.evaluate(() => document.querySelector('#plateau').getBoundingClientRect().width), 'px | frise :', await page.evaluate(() => document.querySelector('#frise').getBoundingClientRect().height), 'px | barre du bas :', await page.evaluate(() => !!document.querySelector('#bas3')));
-  if (quoi === 'tout') {
-    console.log('  cadre (px) :', await page.evaluate(() => { const dp = document.querySelector('#dp').getBoundingClientRect(); return [...document.querySelectorAll('#dp .marge')].map(x => { const r = x.getBoundingClientRect(); return `bords ${(r.left - dp.left).toFixed(1)}/${(r.top - dp.top).toFixed(1)}, largeur ${r.width.toFixed(1)}`; }).join(' ; ') + ` ; page ${(dp.width / 2).toFixed(1)}×${dp.height.toFixed(1)}`; }));
-    await page.click('#marges'); await cap('3_album_sans_marges'); await page.click('#marges');
-    await page.click('#replierListe'); await cap('3_album_colonne_repliee'); await controle('album, colonne repliée'); console.log('    colonne repliée', await larg());
-    await page.click('#deplierListe');
-    await page.dragAndDrop('.pl.non', '#dp'); await page.waitForTimeout(150); console.log('    glisser une photo vers la page ->', await txt3('#plateau .compte'), '|', await txt3('#ligne3 b'));
-    await page.goto(F + '#/album'); await page.reload(); await page.waitForTimeout(400);
-    // K. propositions
-    const dispo = () => page.evaluate(() => dispoDe(doubles()[etat.double]));
-    await page.click('#propositions'); await page.waitForTimeout(150); await cap('3_album_propositions'); await controle('propositions');
-    console.log('  propositions :', await page.evaluate(() => [...document.querySelectorAll('.prop span')].map(e => e.textContent).join(' | ')), '| double page pendant la planche :', await larg(), '| bouton « Autres idées » :', await page.evaluate(() => !!document.querySelector('#autres')), '| message :', await txt3('.plateau .garde'));
-    const np = await page.evaluate(() => document.querySelectorAll('.prop').length);
-    for (let k = 1; k < np; k++) { await page.click(`.prop:nth-child(${k + 1})`); await page.waitForTimeout(80); await cap(`3_album_proposition_${k + 1}`); }
-    console.log('    après un clic sur la dernière :', await dispo(), '| marquée :', await txt3('.prop.choisie span'));
-    await page.click('#encoreProp'); console.log('    « Encore d’autres » :', await page.evaluate(() => [...document.querySelectorAll('.prop span')].map(e => e.textContent).join(' | ')), '|', await txt3('#toast')); await cap('3_album_propositions_encore');
-    await page.click('#annulerProp'); console.log('    « Annuler » -> disposition', await dispo(), '| liste des photos revenue :', await page.evaluate(() => !!document.querySelector('.pl')));
-    await page.click('#propositions'); await page.click('.prop[data-prop="fond"]'); await page.click('#garderProp'); console.log('    « Garder » -> disposition', await dispo(), '|', await txt3('#toast'));
-    await page.click('#dp .legende'); await page.keyboard.type('Le coyote nous a suivis du regard !'); await page.click('#propositions'); await page.waitForTimeout(100);
-    console.log('    page avec un texte tapé :', await txt3('.plateau .garde')); await cap('3_album_propositions_texte');
-    await page.click('.prop[data-prop="grille"]'); console.log('    légende après une autre proposition :', await page.evaluate(() => document.querySelector('#dp .legende').textContent), '| cadenas :', await page.evaluate(() => !!document.querySelector('#dp .cadenas')));
-    await cap('3_album_legende'); await page.click('.prop[data-prop="grande"]'); await page.click('#garderProp');
-    await page.click('#dp .photo'); await cap('3_album_photo_choisie'); await controle('photo choisie');
-    await page.click('#rail button'); console.log('  outil :', await txt3('#toast'));
-    await page.click('#rail .fermer'); await page.click('.pl.non'); await cap('3_album_photo_posee');
-    const n = await page.evaluate(() => document.querySelectorAll('.fr').length);
-    for (let i = 0; i < n; i++) { await page.click(`.fr[data-d="${i}"]`); await cap(`3_album_double_${String(i + 1).padStart(2, '0')}`); await controle('double ' + (i + 1)); }
-    const iv = await page.evaluate(() => [...document.querySelectorAll('.fr')].findIndex(b => b.title.includes('Morvane')));
-    for (const [d, nom] of [[0, 'double_01'], [4, 'double_05'], [iv, 'voyage']]) {
-      await page.click(`.fr[data-d="${d}"]`); await page.click('#propositions'); await page.waitForTimeout(120); await cap(`3_album_${nom}_propositions`); await controle(nom + ' propositions');
-      await page.click('.prop:nth-child(2)'); await cap(`3_album_${nom}_proposition_2`); await page.click('.prop:nth-child(3)'); await cap(`3_album_${nom}_proposition_3`); await page.click('#annulerProp');
+      resume.push(`${format} : ${nb} dispositions sur ${n} doubles pages`);
     }
-    // I. avertissements en icône, « Préparer l'impression » en haut
-    console.log('  signes sur la frise :', await page.evaluate(() => [...document.querySelectorAll('.fr .signe')].map(e => e.parentElement.querySelector('.lg').innerText.replace(/\s+/g, ' ')).join(' | ')));
-    await page.click('#alertes'); await cap('3_album_alertes_liste'); console.log('  liste :', await page.evaluate(() => [...document.querySelectorAll('.menu .point')].map(e => e.innerText.trim()).join(' | ')));
-    await page.click('.menu .point:nth-of-type(2)'); await page.waitForTimeout(100); console.log('    clic sur la 2e ->', await txt3('#ligne3 b'), '| repère :', await txt3('#dp .repere span')); await cap('3_album_alerte');
-    await page.click('#imprimer'); await cap('3_album_preparer_impression'); await controle('préparer l’impression'); console.log('  fenêtre d’impression :', await txt3('.fenetre'));
-    await page.click('#creerPdf'); console.log('    « Créer le PDF » :', await txt3('#toast')); await page.click('#fermerImp');
-    // J. page « Impression »
+    recommencer('paysage'); etat.marges = false; etat.double = doubleDe('zoo'); rendre3();
+    return { out, resume };
+  });
+  console.log(`  ${tour.resume.join(' ; ')} — anomalies (${l}×${h}) :`, tour.out.length ? '\n    ' + tour.out.join('\n    ') : 'aucune (hors l’exemple voulu de la page « Mars »)');
+  // dimensions de la page affichée
+  const dims = await page.evaluate(() => {
+    const cas = [['paysage', 2, null], ['paysage', 2, 'photos'], ['paysage', 2, 'dispo'], ['paysage', 1, null], ['paysage', 1, 'photos'], ['portrait', 2, null], ['portrait', 2, 'photos'], ['portrait', 1, 'photos']], out = [];
+    for (const [f, v, pan] of cas) {
+      if (etat.format !== f) recommencer(f); etat.vue = v; etat.double = doubleDe('zoo'); etat.planche = null; etat.panneau = null; if (pan === 'dispo') ouvrirPlanche(); else etat.panneau = pan; rendre3();
+      const r = document.querySelector('#dp').getBoundingClientRect(), m = mesures();
+      out.push(`${f} ${v} page${v > 1 ? 's' : ''}, ${pan === 'photos' ? 'panneau Photos ouvert' + (m.dessus ? ' (par-dessus la page)' : '') : pan === 'dispo' ? 'panneau Disposition ouvert' : 'panneau fermé'} : ${r.width.toFixed(0)} × ${r.height.toFixed(0)}`);
+    }
+    recommencer('paysage'); etat.vue = 2; etat.panneau = null; etat.planche = null; etat.double = doubleDe('zoo'); rendre3();
+    return out;
+  });
+  console.log(`  dimensions de la page (${l}×${h}) :\n    ` + dims.join('\n    '));
+  if (quoi === 'tout') {
+    await page.goto(F + '#/album'); await page.reload(); await page.waitForTimeout(400);
+    console.log('  arrivée :', await txt3('#sousPage b'), '| barres :', await page.evaluate(() => `titre « L’album » : ${!!document.querySelector('#ligne3')}, rail : ${!!document.querySelector('.rail')}, barre du bas : ${!!document.querySelector('#bas3')}`), '| plein :', await page.evaluate(() => [...document.querySelectorAll('#ecran3 .plein, #appAlbum .plein')].map(e => e.innerText.trim()).join(', ')), '| marges visibles :', await page.evaluate(() => document.querySelector('#dp').classList.contains('avec-marges')));
+    // M. manipulation directe
+    let [x, y, b] = await centre('#dp .photo[data-cle="zoo-86"]');
+    await page.mouse.move(x, y); await page.waitForTimeout(80); await cap('3_album_survol_recadrer');
+    await page.mouse.click(x, y); await page.waitForTimeout(100); await cap('3_album_photo_choisie'); await controle('photo choisie');
+    console.log('  photo choisie : poignées', await page.evaluate(() => document.querySelectorAll('#dp .photo.choisie .poignee').length), '| mini-barre :', await page.evaluate(() => [...document.querySelectorAll('.mini-barre button')].map(e => e.title.split(' :')[0]).join(' · ')), '| simple clic : déplacée ?', await page.evaluate(() => Object.keys(etat.manuel).length > 0));
+    await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + 70, y - 30, { steps: 6 }); await page.mouse.up(); await page.waitForTimeout(100);
+    let [rx, ry] = await centre('#dp .photo.choisie .poignee.rot'); await page.mouse.move(rx, ry); await page.mouse.down(); await page.mouse.move(rx - 22, ry + 6, { steps: 5 }); await cap('3_album_incliner_geste'); await page.mouse.up(); await page.waitForTimeout(100);
+    let [px0, py0] = await centre('#dp .photo.choisie .poignee'); [x, y] = await centre('#dp .photo.choisie'); await page.mouse.move(px0, py0); await page.mouse.down(); await page.mouse.move(px0 - (x - px0) * 0.5, py0 - (y - py0) * 0.5, { steps: 5 }); await page.mouse.up(); await page.waitForTimeout(100);
+    await cap('3_album_photo_deplacee_inclinee');
+    console.log('  les autres photos n’ont pas bougé :', await page.evaluate(() => { const avant = disposerLibre(doubles()[etat.double], 'grande').filter(e => e.t === 'photo' && e.p.cle !== 'zoo-86'); return avant.every(e => { const el = document.querySelector(`#dp .photo[data-cle="${e.p.cle}"]`), b = el.dataset.b.split(',').map(Number); return Math.abs(b[0] - e.x) < 0.01 && Math.abs(b[1] - e.y) < 0.01 && Math.abs(b[2] - e.w) < 0.01; }); }));
+    console.log('  après déplacer, incliner, agrandir :', await page.evaluate(() => JSON.stringify(etat.manuel['zoo-0'])), '| annuler :', await page.evaluate(() => etat.annuler.map(a => a.nom).join(' ; ')));
+    await page.keyboard.press('Escape');
+    const [ax, ay] = await centre('#dp .photo[data-cle="zoo-57"]'), [bx, by] = await centre('#dp .photo[data-cle="zoo-54"]');
+    await page.mouse.move(ax, ay); await page.mouse.down(); await page.mouse.move(bx, by, { steps: 8 }); await cap('3_album_echanger_geste'); await page.mouse.up(); await page.waitForTimeout(100);
+    console.log('  glissée sur une autre :', await txt3('#toast'));
+    await page.click('[data-outil="dispo"]'); await page.waitForTimeout(100); console.log('  panneau Disposition, page modifiée :', await txt3('#panneau .garde')); await page.click('.prop:nth-child(2)'); await cap('3_album_disposition_apres_gestes');
+    console.log('    la photo déplacée garde sa place :', await page.evaluate(() => { const m = etat.manuel['zoo-0']['zoo-86']; const b = document.querySelector('#dp .photo[data-cle="zoo-86"]').dataset.b.split(',').map(Number); return Math.abs(b[0] - m.x) < 0.01 && Math.abs(b[4] - m.rot) < 0.01; }));
+    await page.click('[data-pan="annulerDispo"]');
+    for (let k = 0; k < 4; k++) await page.keyboard.press('Control+z');
+    console.log('  après 4 Ctrl+Z :', await page.evaluate(() => JSON.stringify(etat.manuel)), '|', await txt3('#toast'));
+    [x, y] = await centre('#dp .photo[data-cle="zoo-86"]'); await page.mouse.click(x, y); await page.click('.mini-barre [data-mb="recadrer"]'); await cap('3_album_recadrer'); await controle('recadrer'); await page.click('#recNon');
+    await page.click('.mini-barre [data-mb="fond"]'); await cap('3_album_mise_en_fond'); await page.keyboard.press('Control+z');
+    // N. panneau « Photos »
+    await page.click('[data-outil="photos"]'); await page.waitForTimeout(150); await cap('3_album_photos'); await controle('panneau photos');
+    console.log('  panneau Photos :', await txt3('#panneau h2'), '|', await txt3('#panneau .compte'), '|', await txt3('#panneau .case'), '| vignettes de', await page.evaluate(() => Math.round(document.querySelector('.pv').getBoundingClientRect().width)), 'px | largeur', await page.evaluate(() => document.querySelector('#panneau').getBoundingClientRect().width), '| page :', await taille(), '| par-dessus :', await page.evaluate(() => document.querySelector('#atelier').classList.contains('dessus')));
+    const [hx, hy] = await centre('#poigneeL'); await page.mouse.move(hx, hy); await page.mouse.down(); await page.mouse.move(hx + 300, hy, { steps: 4 }); await page.mouse.up();
+    console.log('    bord tiré à fond :', await page.evaluate(() => document.querySelector('#panneau').getBoundingClientRect().width), 'px ; page', await taille());
+    await page.mouse.move(hx + 120, hy); await page.mouse.down(); await page.mouse.move(40, hy, { steps: 4 }); await page.mouse.up(); console.log('    bord tiré au plus étroit :', await page.evaluate(() => document.querySelector('#panneau').getBoundingClientRect().width), 'px');
+    await page.evaluate(() => { etat.lPanneau = 300; rendre3(); });
+    for (const v of ['1', '4']) { await page.fill('#tailleV', v); await page.dispatchEvent('#tailleV', 'input'); console.log(`    curseur de taille à ${v} :`, await page.evaluate(() => Math.round(document.querySelector('.pv').getBoundingClientRect().width)), 'px'); }
+    await page.evaluate(() => { etat.tv = 3; rendre3(); });
+    await page.click('[data-portee="toutes"]'); await cap('3_album_photos_toutes'); await controle('toutes les photos'); console.log('    toutes les photos :', await txt3('#panneau h2'), '|', await txt3('#panneau .compte'), '| sorties :', await page.evaluate(() => document.querySelectorAll('#panneau h3').length));
+    await page.selectOption('#sauter', 'zoo'); await page.waitForTimeout(100);
+    // retirer des photos de la page, puis les reposer à plusieurs
+    await page.evaluate(() => { etat.panneau = null; rendre3(); });
+    for (const c of ['zoo-57', 'zoo-55', 'zoo-91']) { [x, y] = await centre(`#dp .photo[data-cle="${c}"]`); await page.mouse.click(x, y); await page.click('.mini-barre [data-mb="retirer"]'); }
+    await cap('3_album_photos_retirees');
+    await page.click('[data-outil="photos"]'); await page.click('[data-portee="sortie"]'); await page.click('#filtreNon');
+    console.log('  après 3 photos retirées :', await txt3('#panneau .compte'), '|', await txt3('#panneau .case'), '| vignettes :', await page.evaluate(() => document.querySelectorAll('.pv').length));
+    await page.click('.pv:nth-child(1)'); await page.waitForTimeout(450); await page.click('.pv:nth-child(3)', { modifiers: ['Shift'] }); await cap('3_album_selection_multiple'); await controle('sélection multiple');
+    console.log('    sélection (clic puis Maj+clic) :', await txt3('#panneau .p-pied'));
+    await page.click('[data-pan="ici"]'); await page.waitForTimeout(150); await cap('3_album_selection_posee'); await controle('après la pose');
+    console.log('    après « Mettre sur cette page » :', await txt3('#toast'), '| panneau :', await txt3('#panneau h2'), '|', await txt3('#panneau .garde'), '| photos sur la double page :', await page.evaluate(() => document.querySelectorAll('#dp .photo').length));
+    await page.click('[data-pan="garder"]'); await page.keyboard.press('Control+z'); console.log('    Ctrl+Z :', await txt3('#toast'));
+    await page.click('[data-outil="photos"]'); await page.click('.pv:nth-child(1)'); await page.waitForTimeout(450); await page.click('.pv:nth-child(2)'); await page.click('[data-pan="nouvelle"]'); await page.waitForTimeout(150); await cap('3_album_nouvelle_page');
+    console.log('    « Mettre sur une nouvelle page » :', await txt3('#sousPage b'), '| frise :', await txt3('.fr[aria-current] .lg')); await page.click('[data-pan="garder"]');
+    await page.click('[data-outil="photos"]'); await page.dragAndDrop('.pv', '#dp'); await page.waitForTimeout(150); console.log('    glisser une photo sur la page :', await txt3('#toast')); await page.click('[data-pan="garder"]');
+    await page.goto(F + '#/album'); await page.reload(); await page.waitForTimeout(400);
+    // O. une page, deux pages
+    await page.click('[data-vue="1"]'); await page.waitForTimeout(120); await cap('3_album_une_page'); await controle('une page'); console.log('  1 page :', await txt3('#sousPage b'), '| page', await taille(), '| frise :', await txt3('.fr[aria-current] .lg'));
+    await page.click('#dSuiv'); console.log('    flèche ->', await txt3('#sousPage b')); await page.click('#dSuiv'); console.log('    flèche ->', await txt3('#sousPage b')); await page.click('#dPrec');
+    await page.click('[data-outil="photos"]'); await page.waitForTimeout(100); await cap('3_album_une_page_photos'); await controle('une page, photos'); console.log('    panneau ouvert : page', await taille(), '| par-dessus :', await page.evaluate(() => document.querySelector('#atelier').classList.contains('dessus')));
+    await page.click('[data-outil="dispo"]'); await page.waitForTimeout(100); await cap('3_album_une_page_dispositions'); console.log('    propositions pour une page :', await page.evaluate(() => [...document.querySelectorAll('.prop span')].map(e => e.textContent).join(' | ')));
+    await page.click('.prop:nth-child(3)'); await page.click('[data-pan="garder"]'); await page.click('[data-vue="2"]'); await cap('3_album_deux_pages_apres');
+    console.log('    retour à 2 pages : disposition', await page.evaluate(() => dispoDe(doubles()[etat.double])));
+    await page.goto(F + '#/album'); await page.reload(); await page.waitForTimeout(400);
+    // P. changer la disposition
+    await cap('3_album'); await controle('album');
+    await page.click('[data-outil="dispo"]'); await page.waitForTimeout(150); await cap('3_album_dispositions'); await controle('dispositions');
+    console.log('  dispositions :', await page.evaluate(() => [...document.querySelectorAll('.prop span')].map(e => e.textContent).join(' | ')), '| vignette de', await page.evaluate(() => Math.round(document.querySelector('.prop .dp').getBoundingClientRect().width)), 'px | page', await taille(), '| message :', await txt3('#panneau .garde'));
+    const np = await page.evaluate(() => document.querySelectorAll('.prop').length);
+    for (let k = 1; k < np; k++) { await page.click(`.prop:nth-child(${k + 1})`); await page.waitForTimeout(80); await cap(`3_album_disposition_${k + 1}`); }
+    await page.click('[data-pan="encore"]'); console.log('    « Encore d’autres » :', await page.evaluate(() => [...document.querySelectorAll('.prop span')].map(e => e.textContent).join(' | ')), '|', await txt3('#toast')); await cap('3_album_dispositions_encore');
+    await page.click('[data-pan="annulerDispo"]'); console.log('    « Annuler » ->', await page.evaluate(() => dispoDe(doubles()[etat.double])));
+    await page.click('[data-outil="dispo"]'); await page.click('.prop:nth-child(3)'); await page.click('[data-pan="garder"]'); console.log('    « Garder » ->', await page.evaluate(() => dispoDe(doubles()[etat.double])), '|', await txt3('#toast')); await page.keyboard.press('Control+z'); console.log('    Ctrl+Z ->', await page.evaluate(() => dispoDe(doubles()[etat.double])));
+    // Q. marges
+    await page.click('#dp .legende'); await page.keyboard.type('Le coyote nous a suivis du regard !'); await cap('3_album_texte_tape_marges'); console.log('  texte tapé : marges visibles', await page.evaluate(() => document.querySelector('#dp').classList.contains('avec-marges')));
+    await page.keyboard.press('Enter'); await page.click('#dp .titre'); await cap('3_album_texte_choisi_marges'); console.log('    titre choisi : marges visibles', await page.evaluate(() => document.querySelector('#dp').classList.contains('avec-marges')), '| bande du pli :', await page.evaluate(() => getComputedStyle(document.querySelector('#dp .bande-pli')).display));
+    await page.keyboard.press('Escape'); console.log('    rien de choisi : marges visibles', await page.evaluate(() => document.querySelector('#dp').classList.contains('avec-marges')));
+    await page.click('#marges'); await cap('3_album_marges');
+    const n = await page.evaluate(() => document.querySelectorAll('.fr').length);
+    for (let i = 0; i < n; i++) { await page.click(`.fr[data-d="${i}"] .dp`, { position: { x: 5, y: 5 }, force: true }); await cap(`3_album_double_${String(i + 1).padStart(2, '0')}`); await controle('double ' + (i + 1)); }
+    await page.click('#marges');
+    // I. avertissements, impression
+    await page.click('#alertes'); await cap('3_album_alertes_liste'); console.log('  avertissements :', await page.evaluate(() => [...document.querySelectorAll('.menu .point')].map(e => e.innerText.trim()).join(' | ')));
+    await page.click('.menu .point:nth-of-type(2)'); await page.waitForTimeout(100); console.log('    clic sur le 2e ->', await txt3('#sousPage b'), '| repère :', await txt3('#dp .repere span')); await cap('3_album_alerte');
+    await page.click('#imprimer'); await cap('3_album_preparer_impression'); await controle('préparer l’impression'); await page.click('#fermerImp');
+    // O. format : choisi avant, changer = recommencer
     await page.click('#regler'); await page.waitForTimeout(150); await cap('3_impression'); await controle('impression');
     await page.screenshot({ path: `${OUT}3_impression_entiere_${l}x${h}.png`, fullPage: true });
-    console.log('  page Impression :', await txt3('#ligne5 h1'), '| profils :', await page.evaluate(() => [...document.querySelectorAll('.profil span')].map(e => e.textContent).join(' | ')), '|', await txt3('#effet5'));
-    await page.fill('#bord5', '4'); console.log('    bords à 4 mm : alerte visible', await page.evaluate(() => !document.querySelector('#alerte5').hidden), '|', await txt3('#alerte5')); await cap('3_impression_4mm');
-    await page.fill('#bord5', '1'); await page.locator('#bord5').blur(); console.log('    1 mm tapé ->', await page.inputValue('#bord5'), 'mm');
-    await page.fill('#bord5', '18'); console.log('    bords à 18 mm :', await txt3('#effet5'), '|', await txt3('#modifie5'));
-    await page.click('#retour5b'); await page.waitForTimeout(150); console.log('    dans l’album :', await page.evaluate(() => { const dp = document.querySelector('#dp').getBoundingClientRect(), r = document.querySelector('#dp .marge').getBoundingClientRect(); return `cadre à ${((r.left - dp.left) / dp.height * 210).toFixed(1)} mm du bord`; }), '| avertissements :', await txt3('#alertes'), '| repères sur la page :', await page.evaluate(() => document.querySelectorAll('#dp .repere').length)); await cap('3_album_marges_18mm');
-    await page.click('#reglages'); await page.waitForTimeout(100); await page.click('.profil input[value="saal"]'); console.log('    profil Saal Digital ->', await page.inputValue('#bord5'), 'et', await page.inputValue('#pli5'), 'mm'); await cap('3_impression_autre_profil');
-    await page.click('.profil input[value="bf-rigide"]'); await page.click('[data-pas="pli5:1"]'); console.log('    bouton + du pli ->', await page.inputValue('#pli5'), 'mm'); await page.click('.profil input[value="bf-rigide"]'); console.log('    reclic sur le profil ->', await page.inputValue('#pli5'), 'mm');
-    await page.click('#retour5'); await page.waitForTimeout(100); console.log('    retour :', await txt3('#alertes'));
+    await page.fill('#bord5', '18'); console.log('  page Impression, bords à 18 mm :', await txt3('#effet5')); await page.click('.profil input[value="bf-rigide"]');
+    await page.click('#changerFormat'); await cap('3_impression_changer_format'); await controle('changer de format'); console.log('  confirmation :', await txt3('.fenetre'));
+    await page.click('#formatOui'); await page.waitForTimeout(200); await cap('3_album_portrait'); await controle('portrait');
+    console.log('    après confirmation :', await txt3('#toast'), '| format', await page.evaluate(() => etat.format), '| page', await taille(), '| légende gardée :', await page.evaluate(() => parId.zoo.textes['zoo-l0']));
+    await page.evaluate(() => { etat.marges = false; rendre3(); });
+    const np2 = await page.evaluate(() => document.querySelectorAll('.fr').length);
+    for (let i = 0; i < np2; i++) { await page.click(`.fr[data-d="${i}"] .dp`, { position: { x: 5, y: 5 }, force: true }); await cap(`3_album_portrait_double_${String(i + 1).padStart(2, '0')}`); await controle('portrait double ' + (i + 1)); }
+    await page.click('.fr[data-d="5"] .dp', { position: { x: 5, y: 5 }, force: true }); await page.click('[data-outil="photos"]'); await page.waitForTimeout(100); await cap('3_album_portrait_photos'); await controle('portrait, photos');
+    await page.click('[data-outil="dispo"]'); await page.waitForTimeout(100); await cap('3_album_portrait_dispositions'); console.log('    dispositions en portrait :', await page.evaluate(() => [...document.querySelectorAll('.prop span')].map(e => e.textContent).join(' | '))); await page.click('[data-pan="garder"]');
+    await page.click('[data-vue="1"]'); await page.waitForTimeout(100); await cap('3_album_portrait_une_page'); await page.click('#marges'); await cap('3_album_portrait_une_page_marges'); await page.click('[data-vue="2"]'); await cap('3_album_portrait_marges'); await page.click('#marges');
+    // le premier choix du format
+    await page.goto(F + '#/annee'); await page.reload(); await page.waitForTimeout(300); await page.click('.nav button[data-vers="3"]'); await page.waitForTimeout(200); await cap('3_album_choix_format'); await controle('choix du format');
+    console.log('  première ouverture de « L’album » :', await txt3('.choix-boite h1'), '| brouillon visible :', await page.evaluate(() => !document.querySelector('#atelier').hidden));
+    await page.click('[data-choix="portrait"]'); await cap('3_album_choix_format_portrait'); await page.click('[data-choix="paysage"]'); await page.click('#composer'); await page.waitForTimeout(200);
+    console.log('    « Composer l’album » ->', await txt3('#sousPage b'), '| format', await page.evaluate(() => etat.format));
   }
   if (quoi === 'tout') {
     // ---- quatrième version : créer les dossiers, renommer, fichiers renommés ----
@@ -225,8 +293,8 @@ for (const [l, h] of [[1440, 900], [1280, 580]]) {
     await page.fill('#champNom', 'Zoo de Servane avec les cousins, 19 avril'); await page.click('.bulle [data-r="oui"]');
     console.log('  titre ->', await txt('#ligne2 h1'), '| fichiers ->', await page.evaluate(() => [...document.querySelectorAll('.nom-f')].slice(0, 2).map(e => e.title.split(' · ')[0] + ' = ' + e.textContent).join(' ; ')), '| qui débordent :', await debord());
     await cap('2_sortie_renommee'); await controle('sortie renommée');
-    await page.click('.nav button[data-vers="3"]'); await page.waitForTimeout(200);
-    console.log('  album ->', await txt('#dp .titre'), '| liste ->', await txt('.plateau h3'), '| frise ->', await txt('.fr[aria-current] .lg'));
+    await page.click('.nav button[data-vers="3"]'); await page.waitForTimeout(200); await page.click('#composer'); await page.waitForTimeout(200);
+    console.log('  album ->', await txt('#dp .titre'), '| frise ->', await txt('.fr[aria-current] .lg'));
     await cap('3_album_sortie_renommee'); await controle('album après renommage');
     await page.click('.nav button[data-vers="1"]'); console.log('  carte ->', await txt('.carte[data-sortie="zoo"] h3'));
     // une sortie du voyage, renommée depuis son menu

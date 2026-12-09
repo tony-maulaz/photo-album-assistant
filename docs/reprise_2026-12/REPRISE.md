@@ -121,7 +121,23 @@ double-clic dans Chrome ou Edge (photos de démonstration libres, aucun nom
 réel ; 220 photos et 26 sorties inventées, pas la densité d'une vraie année).
 Elle n'est pas encore passée par les agents de revue d'interface du projet.
 
-C'est la quatrième version, qui intègre les réactions listées plus bas. Par
+C'est la **cinquième version**, qui intègre les réactions listées plus bas.
+Par rapport à la quatrième, l'écran « L'album » est refondu : choix du format
+(paysage ou portrait) avant le brouillon, deux barres au lieu de trois,
+panneau « Photos » large et réglable (cette sortie ou toutes les photos,
+sélection multiple, « Mettre sur cette page »), gestes réels sur les photos
+(déplacer, changer la taille, incliner, échanger, passer devant ou derrière,
+mettre en fond, retirer), affichage d'une ou deux pages, « Changer la
+disposition » en grandes vignettes, cadre de marge ambre affiché seulement
+quand on travaille un texte, Annuler et Refaire. Seulement dessinés :
+« Texte », « Flèche », « Fond », « Page », le recadrage et l'impression.
+Défauts connus : sur l'écran du choix de format, l'aperçu « Paysage »
+déborde de sa carte ; à 1280×580 le panneau « Photos » passe par-dessus la
+page en vue deux pages ; une photo déplacée laisse sa place vide ; les
+variantes de disposition en portrait ne sont contrôlées que par la
+géométrie.
+
+Description de la quatrième version, pour mémoire. Par
 rapport au paragraphe suivant, elle ajoute, réellement utilisables : « Créer
 les dossiers » avec son aperçu de l'arborescence, le renommage d'une sortie
 (nom sur le disque et noms des fichiers qui suivent), sur « L'album » la
@@ -230,6 +246,34 @@ Demandes nées de la maquette :
     ouvre six à huit vignettes composées avec ses vraies photos, affichées
     dans la colonne de gauche ; un clic applique la proposition en grand sur
     la page avant de valider. Remplace « Autres idées ».
+
+- **Écran « L'album », seconde passe** (09.12, après un regard neuf sur la
+  quatrième version ; accepté, en cours dans la cinquième) :
+  - deux barres au lieu de trois (plus de rangée de titre), flèches de pages
+    de part et d'autre de la page, Annuler et Refaire, « Préparer
+    l'impression » en bouton simple ;
+  - **les outils sur la photo elle-même** (décision finale, après avoir
+    envisagé un rail à gauche puis l'avoir écarté pour garder la place aux
+    photos) : poignées pour déplacer, changer la taille et incliner ; une
+    petite icône « Recadrer » au survol ; une mini-barre accrochée à la
+    photo sélectionnée (devant ou derrière, mettre en fond, retirer) ;
+    « Texte », « Flèche », « Fond » et « Page » dans la barre au-dessus de
+    la page ;
+  - **des photos plus grandes** dans un panneau à largeur réglable ; on y
+    choisit entre **toutes les photos ou une sortie**, on en **sélectionne
+    plusieurs** et on les envoie d'un coup sur la page ; deux états
+    seulement (sur une page ou non) ; le brouillon place toutes les photos
+    choisies ;
+  - **le livre peut être en portrait ou en paysage** ; ce choix se fait
+    **avant la mise en pages**, et le changer ensuite prévient que la mise
+    en pages sera perdue et recommence ; les photos choisies, leurs tailles
+    et les textes déjà tapés sont gardés (accepté par l'auteur) ;
+  - **affichage d'une ou deux pages** (au moins en paysage) : en « 1 page »,
+    c'est la hauteur qui limite, donc le panneau des photos tient à côté
+    d'une grande page ;
+  - le bouton s'appelle « Changer la disposition » et ses vignettes sont
+    plus grandes ; le cadre de marge prend une teinte distincte et ne
+    s'affiche que lorsqu'on travaille un texte, ou à la demande.
 
 Reste à lui demander : les pages de mois avec leur liste d'événements
 doivent-elles être proposées par l'application, ou toujours créées par elle ?
