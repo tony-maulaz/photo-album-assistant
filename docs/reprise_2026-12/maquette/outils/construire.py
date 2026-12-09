@@ -18,7 +18,7 @@ FICHIERS = sorted(os.listdir(SRC))
 
 LARGEUR = 448
 QUALITE = 58
-GRANDES = [189, 14, 54, 214, 170, 43]  # servent en pleine page : version plus large
+GRANDES = [189, 14, 54, 214, 170, 43, 109]  # servent en pleine page : version plus large
 
 
 def sortie(id, mois, nom, photos, etat='afaire', type='sortie', **k):

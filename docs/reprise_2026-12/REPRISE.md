@@ -121,7 +121,20 @@ double-clic dans Chrome ou Edge (photos de démonstration libres, aucun nom
 réel ; 220 photos et 26 sorties inventées, pas la densité d'une vraie année).
 Elle n'est pas encore passée par les agents de revue d'interface du projet.
 
-C'est la **cinquième version**, qui intègre les réactions listées plus bas.
+C'est la **sixième version**. Elle ajoute à la cinquième : une photo glissée
+de la liste reste là où on la lâche, sans recomposition de la page (un lot
+se pose en éventail, « Mettre sur cette page » en cascade au centre) ; la
+couverture à plat (derrière, dos, devant) en tête de la frise, avec le titre
+et le texte du dos à taper, la largeur du dos calculée d'après le nombre de
+pages (formule d'exemple), quatre dispositions et trois avertissements.
+Défauts connus de la sixième : la page que quitte une photo se recompose
+encore toute seule ; à 36 pages le dos fait 6,5 mm et son texte est
+illisible à l'écran ; une photo qui court sur toute la couverture peut
+mettre un visage sur le dos sans que rien le signale ; le sens du texte du
+dos (de bas en haut) est à confirmer avec l'imprimeur.
+
+Description de la cinquième version, qui intègre les réactions listées plus
+bas.
 Par rapport à la quatrième, l'écran « L'album » est refondu : choix du format
 (paysage ou portrait) avant le brouillon, deux barres au lieu de trois,
 panneau « Photos » large et réglable (cette sortie ou toutes les photos,
@@ -274,6 +287,21 @@ Demandes nées de la maquette :
   - le bouton s'appelle « Changer la disposition » et ses vignettes sont
     plus grandes ; le cadre de marge prend une teinte distincte et ne
     s'affiche que lorsqu'on travaille un texte, ou à la demande.
+
+- **Une photo posée reste où on la pose** (09.12) : glissée de la liste sur
+  la page, elle reste à l'endroit du lâcher, sans mise en pages
+  automatique ; pour redistribuer la page, elle clique elle-même sur
+  « Changer la disposition ». Seule une page neuve et vide reçoit une
+  première disposition.
+- **La couverture et le texte du dos** (09.12) : à prévoir. Proposé : une
+  case « Couverture » en tête de la frise, montrée à plat (derrière, dos,
+  devant), le texte du dos pré-rempli et modifiable, la largeur du dos
+  calculée d'après le nombre de pages (chez Bookfactory en A4 paysage collé,
+  mesuré sur leurs gabarits : 6,0 mm à 28 pages, 8,0 à 60, 10,8 à 100, 14,4
+  à 150), des avertissements (texte du dos trop long, dos trop étroit pour
+  un texte, dos d'une autre couleur que les plats). La couverture se termine
+  en dernier, une fois le nombre de pages arrêté ; voir
+  `rapport_fond_perdu.md` § couverture.
 
 Reste à lui demander : les pages de mois avec leur liste d'événements
 doivent-elles être proposées par l'application, ou toujours créées par elle ?

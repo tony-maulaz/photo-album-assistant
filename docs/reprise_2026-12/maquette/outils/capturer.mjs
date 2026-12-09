@@ -122,8 +122,9 @@ for (const [l, h] of [[1440, 900], [1280, 580]]) {
       const n = doubles().length;
       for (let d = 0; d < n; d++) for (const cle of disposDe(doubles()[d])) {
         nb++; etat.double = d; etat.idees[doubles()[d].cle] = cle; etat.planche = null; etat.panneau = null; rendre3();
-        const sp = doubles()[d], nom = nomDispo(cle), ou = `${format} p. ${sp.pages.join('–')} « ${nom} »`;
+        const sp = doubles()[d], nom = nomDispo(cle), ou = `${format} ${nomPages(sp)} « ${nom} »`;
         for (const q of ['#outils5', '#sousPage', '.app']) { const barre = document.querySelector(q), dernier = barre.lastElementChild.getBoundingClientRect().right, bord = barre.getBoundingClientRect().right - 8; if (dernier > bord + 0.5) out.push(`${ou} : ${q} dépasse de ${(dernier - bord).toFixed(0)} px`); }
+        if (sp.type === 'couv') continue;
         const dp = document.querySelector('#dp'), rd = dp.getBoundingClientRect(), u = rd.height / PH, b = etat.bord * MM * u, pli = etat.pli * MM * u, mil = rd.left + rd.width / 2;
         let mesure = 0;
         for (const el of dp.querySelectorAll('.tx, .tx .legende')) {
@@ -200,28 +201,47 @@ for (const [l, h] of [[1440, 900], [1280, 580]]) {
     console.log('  après 3 photos retirées :', await txt3('#panneau .compte'), '|', await txt3('#panneau .case'), '| vignettes :', await page.evaluate(() => document.querySelectorAll('.pv').length));
     await page.click('.pv:nth-child(1)'); await page.waitForTimeout(450); await page.click('.pv:nth-child(3)', { modifiers: ['Shift'] }); await cap('3_album_selection_multiple'); await controle('sélection multiple');
     console.log('    sélection (clic puis Maj+clic) :', await txt3('#panneau .p-pied'));
+    const autres = () => page.evaluate(() => JSON.stringify([...document.querySelectorAll('#dp .photo')].filter(e => !(etat.manuel[doubles()[etat.double].cle] || {})[e.dataset.cle]).map(e => e.dataset.cle + ':' + e.dataset.b)));
+    const avantPose = await autres();
     await page.click('[data-pan="ici"]'); await page.waitForTimeout(150); await cap('3_album_selection_posee'); await controle('après la pose');
-    console.log('    après « Mettre sur cette page » :', await txt3('#toast'), '| panneau :', await txt3('#panneau h2'), '|', await txt3('#panneau .garde'), '| photos sur la double page :', await page.evaluate(() => document.querySelectorAll('#dp .photo').length));
-    await page.click('[data-pan="garder"]'); await page.keyboard.press('Control+z'); console.log('    Ctrl+Z :', await txt3('#toast'));
-    await page.click('[data-outil="photos"]'); await page.click('.pv:nth-child(1)'); await page.waitForTimeout(450); await page.click('.pv:nth-child(2)'); await page.click('[data-pan="nouvelle"]'); await page.waitForTimeout(150); await cap('3_album_nouvelle_page');
-    console.log('    « Mettre sur une nouvelle page » :', await txt3('#sousPage b'), '| frise :', await txt3('.fr[aria-current] .lg')); await page.click('[data-pan="garder"]');
-    await page.click('[data-outil="photos"]'); await page.dragAndDrop('.pv', '#dp'); await page.waitForTimeout(150); console.log('    glisser une photo sur la page :', await txt3('#toast')); await page.click('[data-pan="garder"]');
+    console.log('    après « Mettre sur cette page » :', await txt3('#toast'), '| panneau Disposition ouvert tout seul :', await page.evaluate(() => etat.panneau === 'dispo'), '| photos sur la double page :', await page.evaluate(() => document.querySelectorAll('#dp .photo').length), '| les autres ont bougé :', (await autres()) !== avantPose, '| posées :', await page.evaluate(() => Object.entries(etat.manuel[doubles()[etat.double].cle] || {}).map(([c, m]) => `${c} en ${m.x.toFixed(0)},${m.y.toFixed(0)}`).join(' ; ')));
+    await page.click('[data-outil="dispo"]'); await page.waitForTimeout(120); await cap('3_album_redistribuee'); console.log('    « Changer la disposition » demandé : photos encore figées', await page.evaluate(() => Object.keys(etat.manuel[doubles()[etat.double].cle] || {}).length), '| dans la disposition :', await page.evaluate(() => document.querySelectorAll('#dp .photo').length));
+    await page.click('[data-pan="annulerDispo"]'); console.log('    « Annuler » : photos de nouveau là où elle les avait posées', await page.evaluate(() => Object.keys(etat.manuel[doubles()[etat.double].cle] || {}).length));
+    await page.keyboard.press('Control+z'); console.log('    Ctrl+Z :', await txt3('#toast'));
+    await page.evaluate(() => { etat.panneau = 'photos'; rendre3(); }); await page.click('.pv:nth-child(1)'); await page.waitForTimeout(450); await page.click('.pv:nth-child(2)'); await page.click('[data-pan="nouvelle"]'); await page.waitForTimeout(150); await cap('3_album_nouvelle_page');
+    console.log('    « Mettre sur une nouvelle page » :', await txt3('#sousPage b'), '| frise :', await txt3('.fr[aria-current] .lg'), '|', await txt3('#toast'), '| dos :', await page.evaluate(() => dosMm() + ' mm pour ' + totalPages() + ' pages'));
+    // R. le lâcher tombe sous le pointeur : 1 et 2 pages, paysage et portrait
+    for (const [format, vue] of [['paysage', 2], ['paysage', 1], ['portrait', 2], ['portrait', 1]]) {
+      await page.goto(F + '#/album'); await page.reload(); await page.waitForTimeout(300);
+      await page.evaluate(([f, v]) => { if (f !== etat.format) recommencer(f); etat.vue = v; etat.cote = 'D'; etat.double = doubleDe('zoo'); etat.panneau = 'photos'; etat.portee = 'toutes'; rendre3(); }, [format, vue]);
+      const bd = await page.locator('#dp').boundingBox(), fx = vue === 2 && format === 'paysage' ? 0.74 : 0.62, fy = 0.36, av2 = await autres();
+      await page.dragAndDrop('.pv >> nth=3', '#dp', { targetPosition: { x: bd.width * fx, y: bd.height * fy } }); await page.waitForTimeout(150);
+      const ecartPx = await page.evaluate(([fx2, fy2]) => { const d = document.querySelector('#dp').getBoundingClientRect(), r = document.querySelector('#dp .photo.choisie').getBoundingClientRect(); return [Math.abs(r.left + r.width / 2 - d.left - d.width * fx2), Math.abs(r.top + r.height / 2 - d.top - d.height * fy2)].map(v => v.toFixed(1)).join(' / '); }, [fx, fy]);
+      console.log(`    lâcher, ${format} ${vue} page${vue > 1 ? 's' : ''} : écart entre le pointeur et le centre de la photo ${ecartPx} px | choisie avec poignées : ${await page.evaluate(() => document.querySelectorAll('#dp .photo.choisie .poignee').length)} | les autres ont bougé : ${(await autres()) !== av2}`);
+      if (format === 'paysage' && vue === 2) {
+        await cap('3_album_photo_lachee'); await controle('photo lâchée');
+        await page.evaluate(() => { etat.panneau = 'photos'; rendre3(); }); for (const k of [6, 7, 8]) await page.click(`.pv >> nth=${k}`, { delay: 0 }).then(() => page.waitForTimeout(430));
+        const bd2 = await page.locator('#dp').boundingBox(); await page.dragAndDrop('.pv >> nth=7', '#dp', { targetPosition: { x: bd2.width * 0.7, y: bd2.height * 0.7 } }); await page.waitForTimeout(150);
+        await cap('3_album_lot_lache'); console.log('    lot de 3 lâché :', await txt3('#toast'), '| inclinaisons :', await page.evaluate(() => Object.values(etat.manuel[doubles()[etat.double].cle]).map(m => m.rot).join(', ')));
+      }
+      if (format === 'portrait' && vue === 1) await cap('3_album_portrait_photo_lachee');
+    }
     await page.goto(F + '#/album'); await page.reload(); await page.waitForTimeout(400);
     // O. une page, deux pages
     await page.click('[data-vue="1"]'); await page.waitForTimeout(120); await cap('3_album_une_page'); await controle('une page'); console.log('  1 page :', await txt3('#sousPage b'), '| page', await taille(), '| frise :', await txt3('.fr[aria-current] .lg'));
     await page.click('#dSuiv'); console.log('    flèche ->', await txt3('#sousPage b')); await page.click('#dSuiv'); console.log('    flèche ->', await txt3('#sousPage b')); await page.click('#dPrec');
     await page.click('[data-outil="photos"]'); await page.waitForTimeout(100); await cap('3_album_une_page_photos'); await controle('une page, photos'); console.log('    panneau ouvert : page', await taille(), '| par-dessus :', await page.evaluate(() => document.querySelector('#atelier').classList.contains('dessus')));
-    await page.click('[data-outil="dispo"]'); await page.waitForTimeout(100); await cap('3_album_une_page_dispositions'); console.log('    propositions pour une page :', await page.evaluate(() => [...document.querySelectorAll('.prop span')].map(e => e.textContent).join(' | ')));
+    await page.click('[data-outil="dispo"]'); await page.waitForTimeout(100); await cap('3_album_une_page_dispositions'); console.log('    propositions pour une page :', await page.evaluate(() => [...document.querySelectorAll('.prop > span')].map(e => e.textContent).join(' | ')));
     await page.click('.prop:nth-child(3)'); await page.click('[data-pan="garder"]'); await page.click('[data-vue="2"]'); await cap('3_album_deux_pages_apres');
     console.log('    retour à 2 pages : disposition', await page.evaluate(() => dispoDe(doubles()[etat.double])));
     await page.goto(F + '#/album'); await page.reload(); await page.waitForTimeout(400);
     // P. changer la disposition
     await cap('3_album'); await controle('album');
     await page.click('[data-outil="dispo"]'); await page.waitForTimeout(150); await cap('3_album_dispositions'); await controle('dispositions');
-    console.log('  dispositions :', await page.evaluate(() => [...document.querySelectorAll('.prop span')].map(e => e.textContent).join(' | ')), '| vignette de', await page.evaluate(() => Math.round(document.querySelector('.prop .dp').getBoundingClientRect().width)), 'px | page', await taille(), '| message :', await txt3('#panneau .garde'));
+    console.log('  dispositions :', await page.evaluate(() => [...document.querySelectorAll('.prop > span')].map(e => e.textContent).join(' | ')), '| vignette de', await page.evaluate(() => Math.round(document.querySelector('.prop .dp').getBoundingClientRect().width)), 'px | page', await taille(), '| message :', await txt3('#panneau .garde'));
     const np = await page.evaluate(() => document.querySelectorAll('.prop').length);
     for (let k = 1; k < np; k++) { await page.click(`.prop:nth-child(${k + 1})`); await page.waitForTimeout(80); await cap(`3_album_disposition_${k + 1}`); }
-    await page.click('[data-pan="encore"]'); console.log('    « Encore d’autres » :', await page.evaluate(() => [...document.querySelectorAll('.prop span')].map(e => e.textContent).join(' | ')), '|', await txt3('#toast')); await cap('3_album_dispositions_encore');
+    await page.click('[data-pan="encore"]'); console.log('    « Encore d’autres » :', await page.evaluate(() => [...document.querySelectorAll('.prop > span')].map(e => e.textContent).join(' | ')), '|', await txt3('#toast')); await cap('3_album_dispositions_encore');
     await page.click('[data-pan="annulerDispo"]'); console.log('    « Annuler » ->', await page.evaluate(() => dispoDe(doubles()[etat.double])));
     await page.click('[data-outil="dispo"]'); await page.click('.prop:nth-child(3)'); await page.click('[data-pan="garder"]'); console.log('    « Garder » ->', await page.evaluate(() => dispoDe(doubles()[etat.double])), '|', await txt3('#toast')); await page.keyboard.press('Control+z'); console.log('    Ctrl+Z ->', await page.evaluate(() => dispoDe(doubles()[etat.double])));
     // Q. marges
@@ -230,7 +250,8 @@ for (const [l, h] of [[1440, 900], [1280, 580]]) {
     await page.keyboard.press('Escape'); console.log('    rien de choisi : marges visibles', await page.evaluate(() => document.querySelector('#dp').classList.contains('avec-marges')));
     await page.click('#marges'); await cap('3_album_marges');
     const n = await page.evaluate(() => document.querySelectorAll('.fr').length);
-    for (let i = 0; i < n; i++) { await page.click(`.fr[data-d="${i}"] .dp`, { position: { x: 5, y: 5 }, force: true }); await cap(`3_album_double_${String(i + 1).padStart(2, '0')}`); await controle('double ' + (i + 1)); }
+    const nomCap = () => page.evaluate(() => { const d = doubles()[etat.double]; return d.type === 'couv' ? 'couverture' : d.type === 'un' ? 'page_01' : 'pages_' + d.pages.map(x => String(x).padStart(2, '0')).join('-'); });
+    for (let i = 0; i < n; i++) { await page.click(`.fr[data-d="${i}"] .dp`, { position: { x: 5, y: 5 }, force: true }); await cap('3_album_' + await nomCap()); await controle('double ' + (i + 1)); }
     await page.click('#marges');
     // I. avertissements, impression
     await page.click('#alertes'); await cap('3_album_alertes_liste'); console.log('  avertissements :', await page.evaluate(() => [...document.querySelectorAll('.menu .point')].map(e => e.innerText.trim()).join(' | ')));
@@ -245,13 +266,35 @@ for (const [l, h] of [[1440, 900], [1280, 580]]) {
     console.log('    après confirmation :', await txt3('#toast'), '| format', await page.evaluate(() => etat.format), '| page', await taille(), '| légende gardée :', await page.evaluate(() => parId.zoo.textes['zoo-l0']));
     await page.evaluate(() => { etat.marges = false; rendre3(); });
     const np2 = await page.evaluate(() => document.querySelectorAll('.fr').length);
-    for (let i = 0; i < np2; i++) { await page.click(`.fr[data-d="${i}"] .dp`, { position: { x: 5, y: 5 }, force: true }); await cap(`3_album_portrait_double_${String(i + 1).padStart(2, '0')}`); await controle('portrait double ' + (i + 1)); }
-    await page.click('.fr[data-d="5"] .dp', { position: { x: 5, y: 5 }, force: true }); await page.click('[data-outil="photos"]'); await page.waitForTimeout(100); await cap('3_album_portrait_photos'); await controle('portrait, photos');
-    await page.click('[data-outil="dispo"]'); await page.waitForTimeout(100); await cap('3_album_portrait_dispositions'); console.log('    dispositions en portrait :', await page.evaluate(() => [...document.querySelectorAll('.prop span')].map(e => e.textContent).join(' | '))); await page.click('[data-pan="garder"]');
+    for (let i = 0; i < np2; i++) { await page.click(`.fr[data-d="${i}"] .dp`, { position: { x: 5, y: 5 }, force: true }); await cap('3_album_portrait_' + await nomCap()); await controle('portrait double ' + (i + 1)); }
+    await page.click('.fr[data-d="7"] .dp', { position: { x: 5, y: 5 }, force: true }); await page.click('[data-outil="photos"]'); await page.waitForTimeout(100); await cap('3_album_portrait_photos'); await controle('portrait, photos');
+    await page.click('[data-outil="dispo"]'); await page.waitForTimeout(100); await cap('3_album_portrait_dispositions'); console.log('    dispositions en portrait :', await page.evaluate(() => [...document.querySelectorAll('.prop > span')].map(e => e.textContent).join(' | '))); await page.click('[data-pan="garder"]');
     await page.click('[data-vue="1"]'); await page.waitForTimeout(100); await cap('3_album_portrait_une_page'); await page.click('#marges'); await cap('3_album_portrait_une_page_marges'); await page.click('[data-vue="2"]'); await cap('3_album_portrait_marges'); await page.click('#marges');
+    // S. la couverture et le texte du dos
+    await page.goto(F + '#/album/1'); await page.reload(); await page.waitForTimeout(400);
+    await cap('3_album_couverture'); await controle('couverture');
+    console.log('  couverture :', await txt3('#sousPage'), '| étiquettes :', await page.evaluate(() => [...document.querySelectorAll('#dp .et-couv')].map(e => e.textContent).join(' · ')), '| page', await taille(), '| avertissements :', await txt3('#alertes'), '| frise :', await page.evaluate(() => [...document.querySelectorAll('.fr .lg')].slice(0, 3).map(e => e.innerText.replace(/\s+/g, ' ').trim()).join(' | ')));
+    console.log('    géométrie :', await page.evaluate(() => { const g = geoCouv(), d = document.querySelector('#dp').getBoundingClientRect(), mm = d.height / (g.H / MM); return `dos ${dosMm()} mm = ${(g.dos / MM * mm).toFixed(1)} px ; rembord ${(g.R / MM).toFixed(0)} mm ; à plat ${(g.L / MM).toFixed(0)} × ${(g.H / MM).toFixed(0)} mm`; }));
+    await page.click('#marges'); await cap('3_album_couverture_marges'); await controle('couverture, marges'); console.log('    repères :', await page.evaluate(() => `rembord ${document.querySelectorAll('#dp .rembord').length}, zones sûres ${document.querySelectorAll('#dp .marge').length}, traits du dos ${document.querySelectorAll('#dp .trait-dos').length}`)); await page.click('#marges');
+    await page.click('#alertes'); await cap('3_album_couverture_avertissements'); console.log('    liste :', await page.evaluate(() => [...document.querySelectorAll('.menu .point')].map(e => e.innerText.trim()).join(' | '))); await page.keyboard.press('Escape');
+    await page.fill('#texteDos', 'Famille Dupré · Nos aventures 2025'); await cap('3_album_couverture_dos_modifie'); console.log('    texte du dos tapé ->', await txt3('#dp .dos'), '| avertissements :', await txt3('#alertes'));
+    await page.fill('#texteDos', 'Famille Dupré · ' + 'Nos aventures de l’année, au fil des saisons et des sorties · '.repeat(4) + '2025'); console.log('    texte très long -> avertissements :', await txt3('#alertes'), '|', await page.evaluate(() => avertCouv(dispoDe(doubles()[0])).map(v => v.court).join(' | '))); await cap('3_album_couverture_dos_trop_long');
+    await page.fill('#texteDos', 'Famille Dupré · 2025');
+    await page.click('#dp .titre-couv'); await page.keyboard.press('Control+a'); await page.keyboard.type('Notre année 2025'); await page.keyboard.press('Enter'); console.log('    titre tapé ->', await page.evaluate(() => etat.couv.titre));
+    await page.click('[data-outil="dispo"]'); await page.waitForTimeout(150); await cap('3_album_couverture_dispositions'); await controle('couverture, dispositions'); console.log('    dispositions de couverture :', await page.evaluate(() => [...document.querySelectorAll('.prop > span')].map(e => e.textContent).join(' | ')));
+    for (const k of [2, 3, 4]) { await page.click(`.prop:nth-child(${k})`); await page.waitForTimeout(80); await cap(`3_album_couverture_disposition_${k}`); console.log(`      ${k} : avertissements`, await txt3('#alertes')); }
+    await page.click('[data-pan="annulerDispo"]');
+    [x, y] = await centre('#dp .photo[data-cle="bretagne-14"]'); await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + 60, y + 40, { steps: 5 }); await page.mouse.up(); await page.waitForTimeout(100);
+    [rx, ry] = await centre('#dp .photo.choisie .poignee.rot'); await page.mouse.move(rx, ry); await page.mouse.down(); await page.mouse.move(rx + 18, ry + 5, { steps: 4 }); await page.mouse.up(); await page.waitForTimeout(100);
+    await cap('3_album_couverture_photo_deplacee'); console.log('    gestes sur la couverture :', await page.evaluate(() => JSON.stringify(etat.manuel.couv)));
+    await page.keyboard.press('Escape'); await page.click('[data-outil="photos"]'); await page.waitForTimeout(100); const bc = await page.locator('#dp').boundingBox();
+    await page.dragAndDrop('.pv >> nth=12', '#dp', { targetPosition: { x: bc.width * 0.8, y: bc.height * 0.72 } }); await page.waitForTimeout(150); await cap('3_album_couverture_photo_lachee');
+    console.log('    photo lâchée sur la couverture :', await txt3('#toast'), '| elle reste aussi sur sa page :', await page.evaluate(() => { const c = etat.couv.extras[0]; return c + ' p. ' + (pagesDesPhotos().get(c) || {}).page; }));
+    await page.click('.fr[data-d="1"] .dp', { position: { x: 5, y: 5 }, force: true }); await cap('3_album_page_01_titre'); console.log('    page 1 :', await txt3('#sousPage b'), '|', await txt3('#dp .titre'));
+    await page.click('#regler'); await page.waitForTimeout(100); console.log('    page Impression :', await page.evaluate(() => [...document.querySelectorAll('.champ-r')].map(e => e.innerText.replace(/\s+/g, ' ')).find(t => t.startsWith('Dos du livre')))); await cap('3_impression_dos');
     // le premier choix du format
     await page.goto(F + '#/annee'); await page.reload(); await page.waitForTimeout(300); await page.click('.nav button[data-vers="3"]'); await page.waitForTimeout(200); await cap('3_album_choix_format'); await controle('choix du format');
-    console.log('  première ouverture de « L’album » :', await txt3('.choix-boite h1'), '| brouillon visible :', await page.evaluate(() => !document.querySelector('#atelier').hidden));
+    console.log('  première ouverture de « L’album » :', await txt3('.choix-boite h1'), '| brouillon visible :', await page.evaluate(() => !document.querySelector('#atelier').hidden), '| aperçus dans leur carte :', await page.evaluate(() => [...document.querySelectorAll('.carte-format')].every(c => { const a = c.querySelector('.illus').getBoundingClientRect(), d = c.querySelector('.dp').getBoundingClientRect(); return d.left >= a.left && d.right <= a.right && d.top >= a.top && d.bottom <= a.bottom; })));
     await page.click('[data-choix="portrait"]'); await cap('3_album_choix_format_portrait'); await page.click('[data-choix="paysage"]'); await page.click('#composer'); await page.waitForTimeout(200);
     console.log('    « Composer l’album » ->', await txt3('#sousPage b'), '| format', await page.evaluate(() => etat.format));
   }

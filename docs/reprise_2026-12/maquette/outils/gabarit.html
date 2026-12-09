@@ -409,8 +409,8 @@ code, .chemin { font-family: var(--police); font-variant-numeric: tabular-nums; 
 .carte-format:hover { border-color: var(--contour); }
 .carte-format[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); background: var(--accent-doux); }
 .carte-format .illus { height: min(190px, 26vh); display: grid; place-items: center; background: var(--table); border-radius: 8px; }
-.carte-format .illus .dp { height: 76%; width: auto; box-shadow: 0 6px 16px rgb(15 15 15 / .3); }
-.carte-format .illus.portrait .dp { height: 88%; }
+.carte-format .illus .dp { width: 88%; height: auto; box-shadow: 0 6px 16px rgb(15 15 15 / .3); }
+.carte-format .illus.portrait .dp { height: 88%; width: auto; }
 .app-album { display: flex; align-items: center; gap: 8px; margin-left: 12px; flex: none; }
 .maquette .court { display: none; }
 @media (max-width: 1559px) { body.e3 .maquette .long { display: none; } body.e3 .maquette .court { display: inline; } }
@@ -483,7 +483,7 @@ code, .chemin { font-family: var(--police); font-variant-numeric: tabular-nums; 
 .prop .dp { width: 100%; height: auto; border-radius: 2px; box-shadow: 0 0 0 1px var(--filet-fort); }
 .prop:hover .dp { box-shadow: 0 0 0 2px var(--contour); }
 .prop.choisie .dp { box-shadow: 0 0 0 3px var(--accent); }
-.prop span { font-size: 14px; line-height: 18px; color: var(--texte); }
+.prop > span { font-size: 14px; line-height: 18px; color: var(--texte); }
 .prop i { font-style: normal; font-size: 14px; line-height: 18px; color: var(--accent-doux-texte); font-weight: 600; display: inline-flex; gap: 4px; align-items: center; }
 .prop i svg { width: 14px; height: 14px; stroke-width: 2.4; }
 .plateau .garde { display: flex; gap: 6px; align-items: flex-start; color: var(--texte); margin-top: 4px; }
@@ -564,6 +564,24 @@ code, .chemin { font-family: var(--police); font-variant-numeric: tabular-nums; 
 .dp .bande-pli { position: absolute; top: 0; bottom: 0; background: rgb(255 201 77 / .17); z-index: 44; pointer-events: none; display: none; }
 .dp.avec-marges .marge, .dp.avec-marges .bande-pli { display: block; }
 .dp:not(.mini) .tx:not(.legende) { cursor: pointer; }
+.dp .aplat .note { position: absolute; inset: 0; display: grid; place-items: center; color: #6b7079; font: 500 14px/20px var(--police); text-align: center; }
+.dp .dos { display: grid; place-items: center; overflow: hidden; }
+.dp .dos span { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; line-height: 1; }
+.dp .titre-couv { white-space: normal; line-height: 1.2; text-shadow: 0 1px 6px rgb(0 0 0 / .6); outline: none; cursor: text; border-radius: 4px; }
+.dp:not(.mini) .titre-couv:hover { box-shadow: 0 0 0 1px rgb(255 255 255 / .45); }
+.dp:not(.mini) .titre-couv:focus { box-shadow: 0 0 0 1.5px var(--turquoise); }
+.dp .centre { text-align: center; }
+.dp .et-couv { position: absolute; transform: translate(-50%, -50%); background: rgb(11 11 12 / .85); color: #fff; font: 500 14px/20px var(--police); padding: 0 8px; border-radius: 999px; white-space: nowrap; z-index: 48; pointer-events: none; }
+.dp .rembord { position: absolute; background: repeating-linear-gradient(45deg, rgb(255 201 77 / .34) 0 6px, rgb(255 201 77 / .14) 6px 12px); z-index: 44; pointer-events: none; display: none; }
+.dp .rembord span { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); background: rgb(11 11 12 / .85); color: #ffe6a3; font: 500 14px/20px var(--police); padding: 0 8px; border-radius: 999px; white-space: nowrap; }
+.dp .trait-dos { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px solid #ffc94d; filter: drop-shadow(0 0 1px #000); z-index: 46; pointer-events: none; display: none; }
+.dp .trait-dos.garde { border-left-style: dashed; }
+.dp.avec-marges .rembord, .dp.avec-marges .trait-dos { display: block; }
+.sous-page .gauche { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.sous-page .gauche label { font-weight: 500; }
+.sous-page .gauche input { height: 32px; width: 200px; border: 1px solid var(--contour); border-radius: 8px; padding: 0 10px; font: inherit; font-size: 14px; color: var(--texte); background: var(--surface); min-width: 60px; flex: 0 1 200px; }
+.sous-page .gauche span { color: var(--texte-2); }
+.sous-page .gauche span b { color: var(--texte); }
 .dp .tx.choisi { outline: 1.5px dashed var(--turquoise); outline-offset: 3px; }
 .dp .pli.bord-g { left: 0; } .dp .pli.bord-d { left: auto; right: 0; }
 .legende-marge { display: inline-flex; align-items: center; gap: 8px; color: var(--texte-2); white-space: nowrap; }
@@ -726,7 +744,8 @@ for (const s of S) {
   s.cotes.filter(c => !c.num).forEach(numeroter);
 }
 const etat = { ecran: 1, sortie: 'zoo', filtre: 'toutes', coches: new Set(), aide: null, double: 0, idees: {}, choisie: null, annuler: [], refaire: [], defile1: 0, marges: false, noms: false, dossiers: false, planche: null, profil: 'bf-rigide', bord: 10, pli: 15,
-  format: 'paysage', formatChoisi: false, formatVoulu: null, vue: 2, cote: 'G', panneau: null, lPanneau: 300, tv: 3, portee: 'sortie', filtreNon: false, selPhotos: new Set(), ordrePv: [], ajouts: {}, nouvelles: [], nNouv: 0, texteChoisi: null, manuel: {}, manuelBase: {}, zHaut: 10 };
+  format: 'paysage', formatChoisi: false, formatVoulu: null, vue: 2, cote: 'G', panneau: null, lPanneau: 300, tv: 3, portee: 'sortie', filtreNon: false, selPhotos: new Set(), ordrePv: [], ajouts: {}, nouvelles: [], nNouv: 0, texteChoisi: null, manuel: {}, manuelBase: {}, zHaut: 10,
+  couv: { titre: 'Famille Dupré 2025', dos: 'Famille Dupré · 2025', extras: [], retirees: [] } };
 
 const toutes = s => s.photos.flatMap(p => [p, ...(p.extras || [])]);
 function compte(s) {
@@ -1375,7 +1394,8 @@ function construireLivre() {
   const batir = () => {
     EXCLUES = new Set([...Object.values(etat.ajouts).flatMap(a => [...a.G, ...a.D]), ...etat.nouvelles.flatMap(n => n.photos)]);
     const idx = new Map(); S.forEach(s => albumDe(s).forEach(p => idx.set(p.cle, p)));
-    const livre = [];
+    const cv = ['lac-109', 'bretagne-14', 'ski-170', 'zoo-214', ...etat.couv.extras].filter((c, i, l) => l.indexOf(c) === i && !etat.couv.retirees.includes(c)).map(c => idx.get(c)).filter(Boolean);
+    const livre = [{ cle: 'couv', type: 'couv', sorties: [], nom: 'Couverture', pages: null, gauche: { type: 'couv', photos: cv }, droite: { type: 'couv', photos: [] } }];
     const pousser = sp => {
       livre.push(sp);
       for (const n of etat.nouvelles.filter(x => x.apres === sp.cle)) {
@@ -1385,6 +1405,7 @@ function construireLivre() {
           gauche: { type: 'photos', titre: null, cleTxt: 'l0', s: id, photos: ps }, droite: { type: 'photos', s: id, photos: [] } });
       }
     };
+    pousser({ cle: 'page1', type: 'un', sorties: [], nom: 'Page de titre', gauche: { type: 'vide', photos: [] }, droite: { type: 'titrePage', photos: [], s: 'couv' } });
     for (const it of PLAN) {
       if (it.saut) { livre.push({ saut: it.saut, sautPages: it.pages }); continue; }
       let sps = [];
@@ -1406,11 +1427,11 @@ function construireLivre() {
     }
     for (const sp of livre) {
       const a = !sp.saut && etat.ajouts[sp.cle]; if (!a) continue;
-      (sp.gauche.type === 'ouverture' ? sp.droite : sp.gauche).photos.push(...a.G.map(c => idx.get(c)).filter(Boolean));
+      (sp.gauche.type === 'ouverture' || sp.gauche.type === 'vide' ? sp.droite : sp.gauche).photos.push(...a.G.map(c => idx.get(c)).filter(Boolean));
       sp.droite.photos.push(...a.D.map(c => idx.get(c)).filter(Boolean));
     }
     let page = 2;
-    for (const sp of livre) { if (sp.saut) { page += sp.sautPages; continue; } sp.pages = [page, page + 1]; page += 2; }
+    for (const sp of livre) { if (sp.saut) { page += sp.sautPages; continue; } if (sp.type === 'couv') continue; if (sp.type === 'un') { sp.pages = [0, 1]; continue; } sp.pages = [page, page + 1]; page += 2; }
     return livre;
   };
   let livre = batir();
@@ -1543,6 +1564,8 @@ function pageLibre(ps, a, cote) { // pêle-mêle : la disposition « grande et p
 const MOIS_DE = { grande: 0, grille: 1, libre: 2, bande: 0, grandePli: 1, penche: 2, fond: 2, rang: 1, centre: 2 };
 function dispoPage(spec, cle, cote, fond) {
   if (!spec) return [];
+  if (spec.type === 'vide') return [{ t: 'aplat', x: 0, y: 0, w: PW, h: PH, couleur: '#dedcd5', note: 'Intérieur de la couverture' }];
+  if (spec.type === 'titrePage') return [{ t: 'titre', grand: true, centre: true, txt: etat.couv.titre, x: MXP, y: PH * 0.4, w: PW - MX - MXP }];
   if (spec.type === 'mois') return dispoMois(spec, MOIS_DE[cle] || 0);
   if (spec.type === 'ouverture') return dispoOuverture(spec, cle === 'o2' ? 2 : 0);
   const els = [], titre = !!spec.titre, a = aire(titre || spec.legendeSeule, cote);
@@ -1620,7 +1643,7 @@ function dispoOuverturePano(sp) {
 /* ---------- les dispositions proposées ---------- */
 const NOMS_DISPO = { grande: 'Une grande et des petites', grille: 'Grille régulière', fond: 'Photo en fond, petites posées dessus', pano: 'Panorama à cheval sur le pli',
   bande: 'Une grande, une bande de petites', centre: 'Une grande au centre, petites aux coins', libre: 'Pêle-mêle incliné', penche: 'Grille un peu penchée',
-  ouvPano: 'Panorama sur les deux pages', o0: 'Photo pleine page', o2: 'Photo encadrée',
+  ouvPano: 'Panorama sur les deux pages', devant: 'Photo sur le devant seulement', tour: 'Photo qui court sur le devant, le dos et le derrière', uni: 'Fond uni et petite photo centrée', mosaique: 'Mosaïque de quatre photos', o0: 'Photo pleine page', o2: 'Photo encadrée',
   'o0+grande': 'Ouverture pleine page', 'o2+libre': 'Ouverture encadrée, pêle-mêle', 'o0+grille': 'Pleine page et grille', 'o0+bande': 'Pleine page, une grande et une bande',
   'o2+centre': 'Ouverture encadrée, une grande au centre', 'o0+rang': 'Pleine page et une rangée', 'o2+grille': 'Ouverture encadrée et grille' };
 const nomDispo = c => c === 'rang' ? (portrait() ? 'En colonne' : 'En une rangée') : c === 'grandePli' ? (portrait() ? 'La grande en bas' : 'La grande côté pli') : NOMS_DISPO[c] || c;
@@ -1631,6 +1654,8 @@ const DISPOS = {
 };
 const fondPossible = sp => (sp.gauche.type === 'photos' && !sp.gauche.titre && sp.gauche.photos.length >= 1 && sp.gauche.photos.length <= 5) || (!sp.droite.titre && !sp.droite.legendeSeule && sp.droite.photos.length >= 1 && sp.droite.photos.length <= 5);
 function disposDe(sp) { // dispositions d'une double page entière
+  if (sp.type === 'couv') return ['devant', 'tour', 'uni', 'mosaique'];
+  if (sp.type === 'un') return ['grande'];
   if (sp.type === 'voyage' || sp.type === 'duo') return DISPOS[sp.type];
   const n = sp.gauche.photos.length + sp.droite.photos.length;
   const l = DISPOS.sortie.filter(d => (d !== 'pano' || n >= 3) && (d !== 'fond' || fondPossible(sp)));
@@ -1640,25 +1665,28 @@ const dispoDe = sp => { const l = disposDe(sp), c = etat.idees[sp.cle]; return c
 const defautPage = spec => spec.type === 'ouverture' ? 'o0' : 'grande';
 function parties(sp) { const c = dispoDe(sp); return c === 'pano' ? ['grande', 'grande'] : c === 'ouvPano' ? ['o0', 'grande'] : c.includes('+') ? c.split('+') : [c, c]; }
 function candidats(sp) { // [clé, intitulé] ; en « 1 page », les propositions ne portent que sur la page affichée
-  if (etat.vue === 2) return disposDe(sp).map(c => [c, nomDispo(c)]);
+  if (etat.vue === 2 || sp.type === 'couv' || sp.type === 'un') return disposDe(sp).map(c => [c, nomDispo(c)]);
   const spec = etat.cote === 'G' ? sp.gauche : sp.droite, [cg, cd] = parties(sp);
   const l = spec.type === 'mois' ? ['grande', 'grille', 'libre'] : spec.type === 'ouverture' ? ['o0', 'o2'] : ['grande', 'grille', 'bande', 'centre', 'rang', 'libre', 'grandePli', 'penche', 'fond'];
   const nomM = { grande: portrait() ? 'Photos en grille sous la liste' : 'Photos à côté de la liste', grille: 'Photos en bande', libre: 'Photos pêle-mêle' };
   return l.map(k => [etat.cote === 'G' ? `${k}+${cd}` : `${cg}+${k}`, spec.type === 'mois' ? nomM[k] : nomDispo(k)]);
 }
-function disposer(sp, cle) { // les photos déplacées, redimensionnées ou inclinées à la main gardent leur place ; les autres suivent la disposition
+function disposer(sp, cle) { // les photos déplacées, redimensionnées, inclinées ou posées à la main gardent leur place ; les autres suivent la disposition
   const man = etat.manuel[sp.cle];
   if (!man || !Object.keys(man).length) return disposerLibre(sp, cle);
-  const tous = [...sp.gauche.photos, ...sp.droite.photos], figees = els => tous.filter(p => man[p.cle]).forEach(p => { const m = man[p.cle]; els.push({ t: 'photo', p, x: m.x, y: m.y, w: m.w, h: m.h, rot: m.rot || 0, fond: !!m.fond, z: m.z != null ? m.z : 9, manuel: true }); });
-  // tant que la disposition reste celle où elle a commencé à déplacer, rien d'autre ne bouge (la place de la photo déplacée reste libre) ;
-  // dans une autre disposition, les photos restantes se répartissent sans elle
-  if (normeDispo(etat.manuelBase[sp.cle] || '') === normeDispo(cle)) { const els = disposerLibre(sp, cle).filter(e => !(e.t === 'photo' && man[e.p.cle])); figees(els); return els; }
-  const copie = { ...sp, gauche: { ...sp.gauche, photos: sp.gauche.photos.filter(p => !man[p.cle]), photoFigee: sp.gauche.photo && !!man[sp.gauche.photo.cle] }, droite: { ...sp.droite, photos: sp.droite.photos.filter(p => !man[p.cle]) } };
-  const els = disposerLibre(copie, cle); figees(els);
+  const tous = [...sp.gauche.photos, ...sp.droite.photos], posee = p => !!(man[p.cle] && man[p.cle].pose), figee = p => !!man[p.cle];
+  const sans = f => ({ ...sp, gauche: { ...sp.gauche, photos: sp.gauche.photos.filter(p => !f(p)), photoFigee: !!sp.gauche.photo && f(sp.gauche.photo) }, droite: { ...sp.droite, photos: sp.droite.photos.filter(p => !f(p)) } });
+  // une photo posée depuis le panneau n'entre jamais dans la disposition : rien ne bouge autour d'elle.
+  // une photo de la page déplacée à la main : tant que la disposition reste la même, sa place d'origine reste libre et les autres ne bougent pas ;
+  // dans une autre disposition, les photos restantes se répartissent sans elle.
+  const memeBase = sp.type === 'couv' || normeDispo(etat.manuelBase[sp.cle] || '') === normeDispo(cle);
+  const els = memeBase ? disposerLibre(sans(posee), cle).filter(e => !(e.t === 'photo' && man[e.p.cle])) : disposerLibre(sans(figee), cle);
+  tous.filter(figee).forEach(p => { const m = man[p.cle]; els.push({ t: 'photo', p, x: m.x, y: m.y, w: m.w, h: m.h, rot: m.rot || 0, fond: !!m.fond, z: m.z != null ? m.z : 9, manuel: true }); });
   return els;
 }
 const normeDispo = c => c === 'pano' || c === 'ouvPano' || c.includes('+') || !c ? c : c + '+' + c;
 function disposerLibre(sp, cle) {
+  if (sp.type === 'couv') return dispoCouv(sp, cle);
   if (cle === 'pano') return dispoPano(sp);
   if (cle === 'ouvPano') return dispoOuverturePano(sp);
   const [cg, cd] = cle.includes('+') ? cle.split('+') : [cle, cle];
@@ -1690,6 +1718,7 @@ function serie(sp, vues, enTete) {
 
 /* ---------- avertissements : calculés, pour suivre les marges réglées et la disposition choisie ---------- */
 function textesHors(sp, cle) {
+  if (sp.type === 'couv') return [];
   const b = etat.bord * MM, pli = etat.pli * MM, out = [];
   for (const e of disposer(sp, cle || dispoDe(sp))) {
     if (!['titre', 'legende', 'liste', 'mois', 'sous'].includes(e.t)) continue;
@@ -1701,6 +1730,7 @@ function textesHors(sp, cle) {
   return out;
 }
 function reperesDe(sp, cle) {
+  if (sp.type === 'couv') return avertCouv(cle);
   const out = [];
   if (sp.cle === 'ski-0' && cle === 'pano') out.push({ genre: 'pli', x: PW - 8.5, y: portrait() ? 46 : 14, w: 17, h: 24, txt: 'Dans le pli : un visage y disparaîtrait', court: 'Photo dans le pli', page: sp.pages[0] });
   textesHors(sp, cle).slice(0, 4).forEach((e, i) => out.push({ genre: 'texte', x: e.x - 8.6, y: e.y - 1.5, w: 17, h: e.t === 'liste' ? 37 : e.t === 'mois' ? 16 : 12, txt: i ? '' : 'Texte trop près du bord', court: 'Texte trop près du bord', cls: e.x < 30 ? 'gauche' : '', page: sp.pages[e.x >= PW ? 1 : 0], suite: i > 0 }));
@@ -1713,26 +1743,74 @@ function avertissements() {
   return out;
 }
 
-/* ---------- dessin d'une double page, ou d'une seule de ses pages ---------- */
-const styleDp = vue => `aspect-ratio:${vue === 1 ? PW : 2 * PW}/${PH};--u:${(100 / PH).toFixed(4)}cqh`;
+/* ---------- la couverture, à plat : derrière, dos, devant ---------- */
+const DOS_COULEUR = '#16263a', REMBORD = 15 * MM;   // rembord : la partie qui tourne autour du carton (15 mm, valeur d'exemple)
+const dosMm = () => Math.round((4 + 0.07 * totalPages()) * 10) / 10;   // formule d'exemple : 4 mm + 0,07 mm par page
+function geoCouv() { const dos = dosMm() * MM, R = REMBORD; return { dos, R, L: 2 * PW + dos + 2 * R, H: PH + 2 * R, xDos: R + PW, xDevant: R + PW + dos }; }
+const tailleDos = () => borne((dosMm() - 4) * MM * 0.9, 0.9, 4.5);   // hauteur des lettres du dos, en unités : 2 mm de garde de chaque côté
+const dosTropLong = () => etat.couv.dos.length * 0.52 * tailleDos() > PH - 20 * MM;
+function dispoCouv(sp, cle) {
+  const g = geoCouv(), { R, dos, xDos, xDevant, L, H } = g, ps = sp.gauche.photos, hero = ps[0], els = [];
+  const titre = { t: 'titreCouv', txt: etat.couv.titre, x: xDevant + 10, y: R + 10, w: PW - 20, couleur: '#fff' };
+  if (cle === 'tour') { if (hero) els.push({ t: 'photo', p: hero, x: 0, y: 0, w: L, h: H, fond: true, z: 1 }); }
+  else {
+    els.push({ t: 'aplat', x: 0, y: 0, w: L, h: H, couleur: DOS_COULEUR });
+    if (cle === 'devant') {
+      if (hero) els.push({ t: 'photo', p: hero, x: xDevant, y: 0, w: PW + R, h: H, fond: true, z: 1 });
+      if (ps[1]) els.push({ t: 'photo', p: ps[1], ...contenir({ x: R + PW * 0.3, y: R + PH * 0.34, w: PW * 0.4, h: PH * 0.32 }, borne(ps[1].r, 0.7, 1.6)), z: 3 });
+    } else if (cle === 'uni') {
+      if (hero) els.push({ t: 'photo', p: hero, ...contenir({ x: xDevant + PW * 0.2, y: R + PH * 0.32, w: PW * 0.6, h: PH * 0.5 }, borne(hero.r, 0.7, 1.6)), z: 3 });
+      Object.assign(titre, { y: R + PH * 0.12, couleur: '#3ad6c9', centre: true });
+    } else {
+      const n = Math.min(4, ps.length);
+      if (n) grilleDans({ x: xDevant + 12, y: R + 27, w: PW - 24, h: PH - 39 }, n, 2, 0.9, 1.6).forEach((b, i) => els.push({ t: 'photo', p: ps[i], ...b, z: 3 }));
+      Object.assign(titre, { y: R + 9, couleur: '#3ad6c9' });
+    }
+  }
+  els.push(titre, { t: 'dos', txt: etat.couv.dos, x: xDos, y: R + 10 * MM, w: dos, h: PH - 20 * MM, taille: tailleDos() });
+  [['Derrière', R + PW / 2], ['Dos du livre', xDos + dos / 2], ['Devant', xDevant + PW / 2]].forEach(([txt, x]) => els.push({ t: 'etiquette', txt, x, y: H - R / 2, w: 0 }));
+  return els;
+}
+function avertCouv(cle) {
+  const g = geoCouv(), out = [], rep = (genre, court, txt, y) => out.push({ genre, court, txt, x: g.xDos + g.dos / 2 - 8.5, y, w: 17, h: 22 });
+  if (dosTropLong()) rep('dosLong', 'Texte du dos trop long', 'Texte du dos trop long', g.H * 0.12);
+  if (dosMm() < 8) rep('dosEtroit', 'Dos étroit : texte difficile à lire', `Dos de ${String(dosMm()).replace('.', ',')} mm : texte difficile à lire`, g.H * 0.36);
+  if (cle === 'devant') rep('couleur', 'Le dos et les plats n’ont pas la même couleur', 'Couleurs différentes : un décalage se verra', g.H * 0.62);
+  return out;
+}
+/* ---------- dessin d'une double page, d'une seule de ses pages, ou de la couverture ---------- */
+function repereVue(sp, vue = etat.vue, cote = etat.cote) { // largeur et hauteur du dessin, en unités, et décalage de la page affichée
+  if (sp && sp.type === 'couv') { const g = geoCouv(); return { L: g.L, H: g.H, dec: 0, une: false, couv: g }; }
+  return { L: vue === 1 ? PW : 2 * PW, H: PH, dec: vue === 1 && cote === 'D' ? PW : 0, une: vue === 1 };
+}
+const styleDp = (vue, sp) => { const g = repereVue(sp, vue); return `aspect-ratio:${g.L.toFixed(2)}/${g.H.toFixed(2)};--u:${(100 / g.H).toFixed(4)}cqh`; };
+const nomPages = (sp, vue = 2, cote = 'G') => sp.type === 'couv' ? 'Couverture' : sp.type === 'un' ? 'Page 1' : vue === 1 ? `Page ${sp.pages[cote === 'G' ? 0 : 1]}` : `Pages ${sp.pages[0]}–${sp.pages[1]}`;
 function htmlDouble(sp, mini, forcee, vue = 2, cote = 'G') {
-  const idee = forcee || dispoDe(sp), dec = vue === 1 && cote === 'D' ? PW : 0, L = vue === 1 ? PW : 2 * PW;
-  const visible = e => vue === 2 || (e.x + (e.w || 0) > dec + 0.01 && e.x < dec + PW - 0.01);
-  const px = v => (v / L * 100).toFixed(3), py = v => (v / PH * 100).toFixed(3);
+  const idee = forcee || dispoDe(sp), g = repereVue(sp, vue, cote), { L, H, dec, une } = g;
+  const visible = e => !une || (e.x + (e.w || 0) > dec + 0.01 && e.x < dec + PW - 0.01);
+  const px = v => (v / L * 100).toFixed(3), py = v => (v / H * 100).toFixed(3);
   let h = '', ti = 0;
   for (const e of disposer(sp, idee)) {
     const cleT = `${sp.cle}:${ti}`; if (e.t !== 'photo') ti++;
     if (!visible(e)) continue;
     const st = `left:${px(e.x - dec)}%;top:${py(e.y)}%;width:${px(e.w)}%;`;
     if (e.t === 'photo') {
-      const grand = !mini && (e.fond || e.w > 150 || vue === 1) && IMG[e.p.id + 'g'];
+      const grand = !mini && (e.fond || e.w > 150 || une) && IMG[e.p.id + 'g'];
       const ch = !mini && etat.choisie === e.p.cle;
       h += `<div class="el photo ${e.fond ? 'fond' : ''} ${ch ? 'choisie' : ''}" data-cle="${e.p.cle}" data-b="${[e.x, e.y, e.w, e.h, e.rot || 0, e.z || 2].map(v => +v.toFixed(3)).join(',')}" ${mini ? '' : `title="${ch ? 'Glissez pour déplacer ; les coins changent la taille, le rond incline. Glissée sur une autre photo, elles s’échangent.' : 'Un clic pour la choisir ; glissez pour la déplacer.'}"`} style="${st}height:${py(e.h)}%;z-index:${e.z || 2};${e.rot ? `transform:rotate(${e.rot}deg);` : ''}"><img src="${grand || IMG[e.p.id]}" alt="" decoding="sync" draggable="false">${mini ? '' : `<button class="recadrer-coin" data-mb="recadrer" title="Recadrer" aria-label="Recadrer">${ic('recadrer')}</button>`}${ch ? '<i class="poignee" style="left:-7px;top:-7px"></i><i class="poignee ne" style="right:-7px;top:-7px"></i><i class="poignee ne" style="left:-7px;bottom:-7px"></i><i class="poignee" style="right:-7px;bottom:-7px"></i><i class="poignee rot" title="Incliner"></i>' : ''}</div>`;
       if (ch) { // mini-barre accrochée à la photo : dessous, ou dans son bas si la place manque
-        const dessous = e.y + e.h + 13 <= PH, cx = borne(e.x - dec + e.w / 2, 16, L - 16);
+        const dessous = e.y + e.h + 13 <= H, cx = borne(e.x - dec + e.w / 2, 16, L - 16);
         h += `<div class="mini-barre" style="left:${px(cx)}%;top:${py(dessous ? e.y + e.h + 2.5 : e.y + e.h - 13)}%">
-          <button data-mb="recadrer" title="Recadrer" aria-label="Recadrer">${ic('recadrer')}</button><button data-mb="devant" title="Passer devant les autres photos" aria-label="Passer devant">${ic('devant')}</button><button data-mb="derriere" title="Passer derrière les autres photos" aria-label="Passer derrière">${ic('derriere')}</button><button data-mb="fond" title="Mettre en fond de page" aria-label="Mettre en fond de page">${ic('fond')}</button><button data-mb="retirer" title="Retirer de la page : elle reste dans le panneau « Photos » (touche Suppr)" aria-label="Retirer de la page">${ic('x')}</button></div>`;
+          <button data-mb="recadrer" title="Recadrer" aria-label="Recadrer">${ic('recadrer')}</button><button data-mb="devant" title="Passer devant les autres photos" aria-label="Passer devant">${ic('devant')}</button><button data-mb="derriere" title="Passer derrière les autres photos" aria-label="Passer derrière">${ic('derriere')}</button><button data-mb="fond" title="${sp.type === 'couv' ? 'Mettre en fond de ce côté de la couverture' : 'Mettre en fond de page'}" aria-label="Mettre en fond">${ic('fond')}</button><button data-mb="retirer" title="Retirer ${sp.type === 'couv' ? 'de la couverture' : 'de la page : elle reste dans le panneau « Photos »'} (touche Suppr)" aria-label="Retirer">${ic('x')}</button></div>`;
       }
+    } else if (e.t === 'aplat') {
+      h += `<div class="el aplat" style="${st}height:${py(e.h)}%;background:${e.couleur};z-index:0">${e.note && !mini ? `<span class="note">${e.note}</span>` : ''}</div>`;
+    } else if (e.t === 'dos') {
+      h += `<div class="el tx dos" data-ti="${cleT}" style="${st}height:${py(e.h)}%;z-index:20"><span style="font-size:calc(${e.taille.toFixed(2)} * var(--u))">${esc(e.txt)}</span></div>`;
+    } else if (e.t === 'titreCouv') {
+      h += `<div class="el tx titre grand titre-couv ${e.centre ? 'centre' : ''}" style="${st}color:${e.couleur};z-index:20" data-txt="couv-titre" ${mini ? '' : 'contenteditable="plaintext-only" spellcheck="false" title="Le titre de la couverture : cliquez pour le changer"'}>${esc(e.txt)}</div>`;
+    } else if (e.t === 'etiquette') {
+      if (!mini) h += `<span class="et-couv" style="left:${px(e.x)}%;top:${py(e.y)}%">${e.txt}</span>`;
     } else if (e.t === 'legende') {
       const s = parId[e.cleTxt.split('-')[0]], txt = s.textes[e.cleTxt] || '';
       h += `<div class="el tx legende ${e.ligne2 ? 'ligne2' : ''}" style="${st}z-index:20" data-txt="${e.cleTxt}" data-vide="Votre texte…" ${mini ? '' : 'contenteditable="plaintext-only" spellcheck="false"'}>${esc(txt)}</div>`;
@@ -1740,24 +1818,36 @@ function htmlDouble(sp, mini, forcee, vue = 2, cote = 'G') {
     } else if (e.t === 'liste') {
       h += `<div class="el tx liste ${!mini && etat.texteChoisi === cleT ? 'choisi' : ''}" data-ti="${cleT}" style="${st}z-index:20">${e.lignes.map(l => `<div>${esc(l)}</div>`).join('')}<div class="legende" data-txt="${e.cleTxt}" data-vide="Ajouter une ligne…" ${mini ? '' : 'contenteditable="plaintext-only" spellcheck="false"'} style="display:inline-block;min-width:40%">${esc(parId[e.cleTxt.split('-')[0]].textes[e.cleTxt] || '')}</div></div>`;
     } else {
-      h += `<div class="el tx ${e.t === 'titre' ? 'titre' : e.t} ${e.grand ? 'grand' : ''} ${e.retour ? 'retour' : ''} ${!mini && etat.texteChoisi === cleT ? 'choisi' : ''}" data-ti="${cleT}" style="${st}z-index:20">${esc(e.txt)}</div>`;
+      h += `<div class="el tx ${e.t === 'titre' ? 'titre' : e.t} ${e.grand ? 'grand' : ''} ${e.retour ? 'retour' : ''} ${e.centre ? 'centre' : ''} ${!mini && etat.texteChoisi === cleT ? 'choisi' : ''}" data-ti="${cleT}" style="${st}z-index:20">${esc(e.txt)}</div>`;
     }
+  }
+  if (g.couv) { // bords du dos, toujours ; repères de la couverture avec « Marges »
+    const c = g.couv, b = etat.bord * MM, garde = 2 * MM;
+    h += `<i class="pli" style="left:${px(c.xDos)}%"></i><i class="pli" style="left:${px(c.xDevant)}%"></i>`;
+    if (!mini) {
+      for (const rp of avertCouv(idee)) h += `<div class="repere gauche" data-genre="${rp.genre}" style="left:${px(rp.x)}%;top:${py(rp.y)}%;width:${px(rp.w)}%;height:${py(rp.h)}%"><span>${rp.txt}</span></div>`;
+      h += `<div class="rembord" style="left:0;top:0;width:100%;height:${py(c.R)}%"><span>Rembord : il tourne autour du carton, à garder couvert par le fond ou la photo</span></div><div class="rembord" style="left:0;bottom:0;width:100%;height:${py(c.R)}%"></div>
+        <div class="rembord" style="left:0;top:${py(c.R)}%;width:${px(c.R)}%;height:${py(PH)}%"></div><div class="rembord" style="right:0;top:${py(c.R)}%;width:${px(c.R)}%;height:${py(PH)}%"></div>
+        <div class="marge" style="left:${px(c.R + b)}%;top:${py(c.R + b)}%;width:${px(PW - 2 * b)}%;height:${py(PH - 2 * b)}%"></div><div class="marge" style="left:${px(c.xDevant + b)}%;top:${py(c.R + b)}%;width:${px(PW - 2 * b)}%;height:${py(PH - 2 * b)}%"></div>
+        <i class="trait-dos" style="left:${px(c.xDos)}%"></i><i class="trait-dos" style="left:${px(c.xDevant)}%"></i>${c.dos > 2 * garde + 0.3 ? `<i class="trait-dos garde" style="left:${px(c.xDos + garde)}%"></i><i class="trait-dos garde" style="left:${px(c.xDevant - garde)}%"></i>` : ''}`;
+    }
+    return h;
   }
   if (!mini) {
     for (const rp of reperesDe(sp, idee)) if (visible(rp)) h += `<div class="repere ${rp.cls || ''}" data-genre="${rp.genre}" style="left:${px(rp.x - dec)}%;top:${py(rp.y)}%;width:${px(rp.w)}%;height:${py(rp.h)}%">${rp.txt ? `<span>${rp.txt}</span>` : ''}</div>`;
     // zone sûre : cadre en pointillés ambre sur trois côtés, bande teintée côté pli
     const b = etat.bord * MM, p = etat.pli * MM, hf = `top:${py(b)}%;height:${py(PH - 2 * b)}%;width:${px(PW - b - p)}%`;
-    if (vue === 2) h += `<div class="marge g" style="left:${px(b)}%;${hf}"></div><div class="marge d" style="left:${px(PW + p)}%;${hf}"></div><div class="bande-pli" style="left:${px(PW - p)}%;width:${px(2 * p)}%"></div>`;
+    if (!une) h += `${sp.type === 'un' ? '' : `<div class="marge g" style="left:${px(b)}%;${hf}"></div>`}<div class="marge d" style="left:${px(PW + p)}%;${hf}"></div><div class="bande-pli" style="left:${px(sp.type === 'un' ? PW : PW - p)}%;width:${px(sp.type === 'un' ? p : 2 * p)}%"></div>`;
     else if (cote === 'G') h += `<div class="marge g" style="left:${px(b)}%;${hf}"></div><div class="bande-pli" style="left:${px(PW - p)}%;width:${px(p)}%"></div>`;
     else h += `<div class="marge d" style="left:${px(p)}%;${hf}"></div><div class="bande-pli" style="left:0;width:${px(p)}%"></div>`;
   }
-  return h + (vue === 2 ? '<i class="pli"></i>' : `<i class="pli ${cote === 'G' ? 'bord-d' : 'bord-g'}"></i>`);
+  return h + (!une ? '<i class="pli"></i>' : `<i class="pli ${cote === 'G' ? 'bord-d' : 'bord-g'}"></i>`);
 }
 let LIVRE = [];
 const doubles = () => LIVRE.filter(x => !x.saut);
 function doubleDe(idSortie) { LIVRE = construireLivre(); const i = doubles().findIndex(sp => sp.sorties.includes(idSortie)); return i < 0 ? 0 : i; }
-function totalPages() { const d = doubles(); return Math.max(compteAnnee().pages, d.length ? d[d.length - 1].pages[1] + 1 : 0); }
-function pagesDesPhotos() { const m = new Map(); doubles().forEach((d, i) => { d.gauche.photos.forEach(p => m.set(p.cle, { i, cote: 'G', page: d.pages[0] })); d.droite.photos.forEach(p => m.set(p.cle, { i, cote: 'D', page: d.pages[1] })); }); return m; }
+function totalPages() { const d = (LIVRE || []).filter(x => !x.saut && x.pages); return Math.max(compteAnnee().pages, d.length ? d[d.length - 1].pages[1] + 1 : 0); }
+function pagesDesPhotos() { const m = new Map(); doubles().forEach((d, i) => { if (!d.pages) return; d.gauche.photos.forEach(p => m.set(p.cle, { i, cote: 'G', page: d.pages[0] })); d.droite.photos.forEach(p => m.set(p.cle, { i, cote: 'D', page: d.pages[1] })); }); return m; }
 function allerDouble(i, cote) {
   const n = doubles().length; if (i < 0 || i >= n) return;
   fermerPlanche(true); if (etat.panneau === 'dispo') etat.panneau = null;
@@ -1765,22 +1855,24 @@ function allerDouble(i, cote) {
 }
 function allerPage(sens) { // flèches de part et d'autre de la page
   if (etat.vue === 2) return allerDouble(etat.double + sens);
-  if (sens > 0) return etat.cote === 'G' ? allerDouble(etat.double, 'D') : allerDouble(etat.double + 1, 'G');
-  return etat.cote === 'D' ? allerDouble(etat.double, 'G') : allerDouble(etat.double - 1, 'D');
+  // page par page : la couverture compte pour une, la page 1 est seule à droite
+  const suite = doubles().flatMap((d, i) => d.type === 'couv' ? [[i, 'G']] : d.type === 'un' ? [[i, 'D']] : [[i, 'G'], [i, 'D']]);
+  const k = suite.findIndex(x => x[0] === etat.double && (x[1] === etat.cote || doubles()[etat.double].type === 'couv' || doubles()[etat.double].type === 'un')), v = suite[k + sens];
+  if (v) allerDouble(v[0], v[1]);
 }
 
 /* ---------- annuler et refaire, pour l'album ---------- */
-const instantane = () => JSON.stringify({ idees: etat.idees, ajouts: etat.ajouts, nouvelles: etat.nouvelles, manuel: etat.manuel, manuelBase: etat.manuelBase, plc: Object.fromEntries(S.map(s => [s.id, s.placement])) });
-function restaurer(j) { const o = JSON.parse(j); etat.idees = o.idees; etat.ajouts = o.ajouts; etat.nouvelles = o.nouvelles; etat.manuel = o.manuel || {}; etat.manuelBase = o.manuelBase || {}; S.forEach(s => { s.placement = o.plc[s.id] || {}; }); }
+const instantane = () => JSON.stringify({ idees: etat.idees, ajouts: etat.ajouts, nouvelles: etat.nouvelles, manuel: etat.manuel, manuelBase: etat.manuelBase, couv: { extras: etat.couv.extras, retirees: etat.couv.retirees }, plc: Object.fromEntries(S.map(s => [s.id, s.placement])) });
+function restaurer(j) { const o = JSON.parse(j); etat.idees = o.idees; etat.ajouts = o.ajouts; etat.nouvelles = o.nouvelles; etat.manuel = o.manuel || {}; etat.manuelBase = o.manuelBase || {}; if (o.couv) Object.assign(etat.couv, o.couv); S.forEach(s => { s.placement = o.plc[s.id] || {}; }); }
 function agirAlbum(nom, fn) { etat.annuler.push({ type: 'album', nom, avant: instantane() }); etat.refaire.length = 0; fn(); }
 
 /* ---------- la place de la page ---------- */
 function mesures() {
   const hApp = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--h-app')) || 52;
-  const haut = innerHeight - hApp - 44 - 108 - 40 - 12, ratio = (etat.vue === 1 ? PW : 2 * PW) / PH;
+  const g0 = repereVue(doubles()[etat.double]), haut = innerHeight - hApp - 44 - 108 - 40 - 12, ratio = g0.L / g0.H;
   const petit = innerWidth < 1400 || innerHeight < 700;
   // « Photos » passe par-dessus la page quand elle la ferait trop rétrécir : deux pages paysage sur un petit écran
-  const dessus = etat.panneau === 'photos' && petit && !portrait() && etat.vue === 2;
+  const dessus = etat.panneau === 'photos' && petit && ratio >= 2;
   // une seule page, ou le portrait : la largeur ne manque pas, la place du panneau est gardée même fermé (la page ne bouge pas)
   const reserve = dessus ? 0 : etat.panneau ? etat.lPanneau : (ratio < 2 ? 300 : 0);
   const large = innerWidth - reserve - 2 * 40 - 12;
@@ -1802,12 +1894,15 @@ function ouvrirPlanche() {
   const sp = doubles()[etat.double]; fermerPlanche(true);
   etat.panneau = 'dispo'; etat.choisie = null;
   etat.planche = { cle: sp.cle, avant: etat.idees[sp.cle], inst: instantane(), vues: [], liste: [] };
+  // elle demande une autre disposition : les photos posées depuis le panneau entrent dans la répartition ; celles déplacées à la main restent en place
+  const m = etat.manuel[sp.cle];
+  if (m && sp.type !== 'couv') { for (const c of Object.keys(m)) if (m[c].pose && !m[c].main) delete m[c]; if (!Object.keys(m).length) { delete etat.manuel[sp.cle]; delete etat.manuelBase[sp.cle]; } }
   etat.planche.liste = serie(sp, [], candidats(sp).map(c => c[0]).find(c => memeDispo(sp, c, dispoDe(sp))));
 }
 function fermerPlanche(garder) {
   const pla = etat.planche; if (!pla) return;
-  if (!garder) { if (pla.avant === undefined) delete etat.idees[pla.cle]; else etat.idees[pla.cle] = pla.avant; }
-  else if (etat.idees[pla.cle] !== pla.avant) { etat.annuler.push({ type: 'album', nom: 'changer la disposition', avant: pla.inst }); etat.refaire.length = 0; }
+  if (!garder) restaurer(pla.inst);
+  else if (instantane() !== pla.inst) { etat.annuler.push({ type: 'album', nom: 'changer la disposition', avant: pla.inst }); etat.refaire.length = 0; }
   etat.planche = null;
 }
 
@@ -1818,7 +1913,8 @@ function rendre3() {
   const sp = ds[etat.double], idee = dispoDe(sp), av = avertissements(), total = totalPages(), pages = pagesDesPhotos();
   if (etat.planche && etat.planche.cle !== sp.cle) fermerPlanche(true);
   if (etat.panneau === 'dispo' && !etat.planche) etat.panneau = null;
-  if (etat.vue === 1 && etat.cote === 'D' && sp.type !== 'pano' && false) etat.cote = 'G';
+  if (sp.type === 'un' && etat.vue === 1) etat.cote = 'D';
+  const couv = sp.type === 'couv';
   // barre principale : ce qui est global
   $('#appAlbum').innerHTML = `<button class="btn carre ${etat.annuler.length ? '' : 'eteint'}" id="annuler3" title="${etat.annuler.length ? 'Annuler : ' + etat.annuler[etat.annuler.length - 1].nom + ' (Ctrl+Z)' : 'Rien à annuler'}" aria-label="Annuler">${ic('annuler')}</button>
     <button class="btn carre ${etat.refaire.length ? '' : 'eteint'}" id="refaire3" title="${etat.refaire.length ? 'Refaire : ' + etat.refaire[etat.refaire.length - 1].nom : 'Rien à refaire'}" aria-label="Refaire">${ic('refaire')}</button>
@@ -1838,23 +1934,23 @@ function rendre3() {
   // page
   const dp = $('#dp');
   dp.className = 'dp' + (etat.marges || etat.texteChoisi ? ' avec-marges' : '');
-  dp.style.cssText = styleDp(etat.vue); dp.innerHTML = htmlDouble(sp, false, null, etat.vue, etat.cote);
+  dp.style.cssText = styleDp(etat.vue, sp); dp.innerHTML = htmlDouble(sp, false, null, etat.vue, etat.cote);
   taillerPage();
   const premier = etat.double === 0 && (etat.vue === 2 || etat.cote === 'G'), dernier = etat.double === ds.length - 1 && (etat.vue === 2 || etat.cote === 'D');
   $('#dPrec').innerHTML = ic('chevG'); $('#dPrec').disabled = premier; $('#dPrec').title = etat.vue === 1 ? 'Page précédente (←)' : 'Double page précédente (←)';
   $('#dSuiv').innerHTML = ic('chevD'); $('#dSuiv').disabled = dernier; $('#dSuiv').title = etat.vue === 1 ? 'Page suivante (→)' : 'Double page suivante (→)';
-  $('#sousPage').innerHTML = `<div></div>
-    <b>${etat.vue === 1 ? `Page <span class="num">${sp.pages[etat.cote === 'G' ? 0 : 1]}</span>` : `Pages <span class="num">${sp.pages[0]}–${sp.pages[1]}</span>`} sur <span class="num">${total}</span></b>
-    <div class="droite"><span class="segm" role="group" aria-label="Affichage"><button data-vue="1" aria-pressed="${etat.vue === 1}" title="Une seule page, aussi grande que possible">1 page</button><button data-vue="2" aria-pressed="${etat.vue === 2}" title="La double page, comme le livre ouvert">2 pages</button></span>
-      <button class="bascule" id="marges" role="switch" aria-checked="${etat.marges}" title="Montre la zone sûre pour le texte : à ${etat.bord} mm des bords et ${etat.pli} mm du pli (bande teintée). Elle apparaît aussi dès qu’un texte est choisi ou tapé."><span class="piste"><i></i></span>Marges</button>
+  $('#sousPage').innerHTML = `<div class="gauche">${couv ? `<label for="texteDos">Texte du dos</label><input id="texteDos" type="text" value="${esc(etat.couv.dos)}" autocomplete="off" spellcheck="false"><span id="infoDos" title="Exemple de calcul : 4 mm + 0,07 mm par page. La vraie valeur vient de l’imprimeur et du papier.">Dos : <b class="num">${String(dosMm()).replace('.', ',')} mm</b> pour <span class="num">${total}</span> pages</span>` : ''}</div>
+    <b>${couv ? 'Couverture' : `<span class="num">${nomPages(sp, etat.vue, etat.cote)}</span> sur <span class="num">${total}</span>`}</b>
+    <div class="droite"><span class="segm" role="group" aria-label="Affichage" ${couv ? 'hidden' : ''}><button data-vue="1" aria-pressed="${etat.vue === 1}" title="Une seule page, aussi grande que possible">1 page</button><button data-vue="2" aria-pressed="${etat.vue === 2}" title="La double page, comme le livre ouvert">2 pages</button></span>
+      <button class="bascule" id="marges" role="switch" aria-checked="${etat.marges}" title="${couv ? 'Montre les repères de la couverture : le rembord qui tourne autour du carton, la zone sûre de chaque côté, les bords du dos et leurs 2 mm de garde.' : `Montre la zone sûre pour le texte : à ${etat.bord} mm des bords et ${etat.pli} mm du pli (bande teintée). Elle apparaît aussi dès qu’un texte est choisi ou tapé.`}"><span class="piste"><i></i></span>Marges</button>
       <button class="lien" id="regler" title="Imprimeur, format du livre et marges de sécurité">Régler…</button></div>`;
   // frise
   let hf = '', n = 0;
   for (const x of LIVRE) {
     if (x.saut) { hf += `<span class="fr-saut">${esc(x.saut)}</span>`; continue; }
-    const s0 = parId[x.sorties[0]], court = x.nouvelle ? 'Nouvelle page' : x.type === 'duo' ? s0.mois : (s0.court || x.nom.split(',')[0]);
-    const ici = n === etat.double, signes = av.filter(v => v.i === n);
-    hf += `<button class="fr" data-d="${n}" ${ici ? 'aria-current="true"' : ''} title="Pages ${x.pages.join('–')} · ${esc(x.nom)}${signes.length ? ' · à vérifier : ' + signes.map(v => v.court.toLowerCase()).join(', ') : ''}"><span class="mini-w">${signes.length ? `<i class="signe">${ic('alerte')}</i>` : ''}<div class="dp mini" style="${styleDp(2)}">${htmlDouble(x, true)}</div>${ici && etat.vue === 1 ? `<i class="demi ${etat.cote}"></i>` : ''}</span><span class="lg"><b class="num">${ici && etat.vue === 1 ? x.pages[etat.cote === 'G' ? 0 : 1] : x.pages.join('–')}</b> ${esc(court)}</span></button>`;
+    const s0 = parId[x.sorties[0]], court = x.type === 'couv' ? '' : x.type === 'un' ? 'Titre' : x.nouvelle ? 'Nouvelle page' : x.type === 'duo' ? s0.mois : (s0.court || x.nom.split(',')[0]);
+    const ici = n === etat.double, signes = av.filter(v => v.i === n), une = ici && etat.vue === 1 && x.type !== 'couv';
+    hf += `<button class="fr" data-d="${n}" ${ici ? 'aria-current="true"' : ''} title="${nomPages(x)} · ${esc(x.nom)}${signes.length ? ' · à vérifier : ' + signes.map(v => v.court.toLowerCase()).join(', ') : ''}"><span class="mini-w">${signes.length ? `<i class="signe">${ic('alerte')}</i>` : ''}<div class="dp mini" style="${styleDp(2, x)}">${htmlDouble(x, true)}</div>${une ? `<i class="demi ${etat.cote}"></i>` : ''}</span><span class="lg"><b class="num">${x.type === 'couv' ? 'Couverture' : x.type === 'un' ? '1' : une ? x.pages[etat.cote === 'G' ? 0 : 1] : x.pages.join('–')}</b> ${esc(court)}</span></button>`;
     n++;
   }
   $('#frise').innerHTML = hf;
@@ -1862,7 +1958,7 @@ function rendre3() {
   if (cur) { const ra = cur.getBoundingClientRect(), rb = fr.getBoundingClientRect(); fr.scrollLeft = Math.max(0, ra.left - rb.left + fr.scrollLeft - (fr.clientWidth - ra.width) / 2); }
 }
 function htmlPanneauPhotos(sp, pages) {
-  const toutesP = etat.portee === 'toutes', sorties = (toutesP ? SORTIES_DESSINEES : sp.sorties).map(id => parId[id]);
+  const toutesP = etat.portee === 'toutes' || !sp.sorties.length, sorties = (toutesP ? SORTIES_DESSINEES : sp.sorties).map(id => parId[id]);
   let tot = 0, sur = 0, h = ''; const ordre = [];
   for (const s of sorties) {
     const ps = albumDe(s), n = ps.filter(p => pages.has(p.cle)).length; tot += ps.length; sur += n;
@@ -1893,7 +1989,7 @@ function htmlPanneauDispo(sp, idee) {
   return `<div class="p-tete"><div class="l1"><h2>Changer la disposition</h2><button class="btn nu carre" data-pan="fermer" title="Garder la disposition affichée et replier" aria-label="Replier le panneau">${ic('chevG')}</button></div>
       <p>Les mêmes photos, disposées autrement${etat.vue === 1 ? ' sur cette page' : ''}. Un clic applique la proposition en grand.</p>
       ${modifiee ? `<p class="garde">${ic('cadenas')}<span>Votre texte et ce que vous avez déplacé sont gardés.</span></p>` : ''}</div>
-    <div class="p-corps planche5">${pla.liste.map(([c, nom]) => { const ici = memeDispo(sp, c, idee); return `<button class="prop ${ici ? 'choisie' : ''}" data-prop="${c}" title="${nom} : un clic l’applique sur la page"><div class="dp mini" style="${styleDp(etat.vue)}">${htmlDouble(sp, true, c, etat.vue, etat.cote)}</div><span>${nom}</span>${ici ? `<i>${ic('check')}sur la page</i>` : ''}</button>`; }).join('')}</div>
+    <div class="p-corps planche5">${pla.liste.map(([c, nom]) => { const ici = memeDispo(sp, c, idee); return `<button class="prop ${ici ? 'choisie' : ''}" data-prop="${c}" title="${nom} : un clic l’applique sur la page"><div class="dp mini" style="${styleDp(etat.vue, sp)}">${htmlDouble(sp, true, c, etat.vue, etat.cote)}</div><span>${nom}</span>${ici ? `<i>${ic('check')}sur la page</i>` : ''}</button>`; }).join('')}</div>
     <div class="p-pied"><button class="btn plein" data-pan="garder" title="Garde la disposition affichée et replie le panneau">Garder</button><button class="btn" data-pan="annulerDispo" title="Revient à la disposition d’avant">Annuler</button><button class="btn" data-pan="encore">Encore d’autres</button></div>
     <div class="poignee-l" id="poigneeL" title="Tirer pour élargir ou rétrécir le panneau"></div>`;
 }
@@ -1905,32 +2001,52 @@ function retirerDesPoses(cles) {
   etat.nouvelles.forEach(n => { n.photos = n.photos.filter(c => !set.has(c)); });
   etat.nouvelles = etat.nouvelles.filter(n => n.photos.length);
 }
-function poser(cles, nouvelle) {
+function tailleDefaut(p) { const long = p.taille === 'G' ? 62 : p.taille === 'P' ? 30 : 44, r = borne(p.r, 0.66, 1.6); return r >= 1 ? { w: long, h: long / r } : { w: long * r, h: long }; }
+function poser(cles, nouvelle, point) {
+  // Une photo posée reste où on la pose : au point du lâcher, ou au centre de la page affichée. Rien d'autre ne bouge.
+  // Seule une nouvelle page, vide, reçoit une première disposition simple.
   if (!cles.length) return;
-  const sp = doubles()[etat.double], pages = pagesDesPhotos();
-  let cleDouble = sp.cle, nb5 = cles.length;
-  agirAlbum(nouvelle ? 'mettre sur une nouvelle page' : `mettre ${pl(cles.length, 'photo', 'photos')} sur la page`, () => {
-    if (nouvelle) {
-      retirerDesPoses(cles); cleDouble = 'nouv' + (++etat.nNouv); etat.nouvelles.push({ apres: sp.cle, cle: cleDouble, photos: [...cles] }); etat.cote = 'G';
-    } else {
-      const cote = etat.vue === 1 ? etat.cote : (sp.gauche.type !== 'ouverture' && sp.gauche.photos.length <= sp.droite.photos.length ? 'G' : 'D');
-      const aj = cles.filter(c => { const p = pages.get(c); return !(p && p.i === etat.double && p.cote === cote); }); nb5 = aj.length;
-      retirerDesPoses(aj); const a = etat.ajouts[sp.cle] = etat.ajouts[sp.cle] || { G: [], D: [] }; a[cote].push(...aj);
-      if (etat.vue === 1) etat.cote = cote;
-    }
-    cles.forEach(c => { const s = parId[c.split('-')[0]]; s.placement[c] = true; s.poseParElle = true; });
+  const sp = doubles()[etat.double], g = repereVue(sp), idx = new Map(); S.forEach(s => albumDe(s).forEach(p => idx.set(p.cle, p)));
+  cles = cles.filter(c => idx.has(c)); if (!cles.length) return;
+  let cleDouble = sp.cle;
+  if (nouvelle) {
+    agirAlbum('mettre sur une nouvelle page', () => { retirerDesPoses(cles); cleDouble = 'nouv' + (++etat.nNouv); etat.nouvelles.push({ apres: sp.type === 'couv' ? 'page1' : sp.cle, cle: cleDouble, photos: [...cles] }); etat.cote = 'G'; cles.forEach(c => { const s = parId[c.split('-')[0]]; s.placement[c] = true; s.poseParElle = true; }); });
+    etat.selPhotos.clear(); etat.choisie = null; LIVRE = construireLivre(); etat.double = Math.max(0, doubles().findIndex(d => d.cle === cleDouble)); rendre3();
+    return toast(`${pl(cles.length, 'photo posée', 'photos posées')} sur une nouvelle page, dans une première disposition simple.`);
+  }
+  const couv = sp.type === 'couv', dessus = mesures().dessus;
+  const cote = couv ? 'G' : sp.type === 'un' ? 'D' : g.une ? etat.cote : point ? (point.x >= PW ? 'D' : 'G')
+    : dessus ? 'D' : (sp.gauche.type !== 'ouverture' && sp.gauche.photos.length <= sp.droite.photos.length ? 'G' : 'D');
+  const centre = point || (couv ? { x: g.couv.xDevant + PW / 2, y: g.H / 2 } : { x: (cote === 'D' ? PW : 0) + PW / 2, y: PH / 2 });
+  const ici = new Set([...sp.gauche.photos, ...sp.droite.photos].map(p => p.cle)), n = cles.length;
+  agirAlbum(`poser ${pl(n, 'photo', 'photos')} sur ${couv ? 'la couverture' : 'la page'}`, () => {
+    cles.forEach((c, k) => {
+      const t = tailleDefaut(idx.get(c)), natif = ici.has(c);
+      // un lot lâché s'ouvre en éventail ; un lot posé par le bouton se décale en cascade
+      const dx = n > 1 ? (point ? (k - (n - 1) / 2) * 13 : (k - (n - 1) / 2) * 7) : 0, dy = n > 1 ? (point ? (k % 2 ? 4 : -4) : (k - (n - 1) / 2) * 5) : 0, rot = n > 1 && point ? [-6, 4, -3, 6, -4, 3][k % 6] : 0;
+      if (!natif) {
+        if (couv) { if (!etat.couv.extras.includes(c)) etat.couv.extras.push(c); etat.couv.retirees = etat.couv.retirees.filter(x => x !== c); }
+        else { retirerDesPoses([c]); const a = etat.ajouts[sp.cle] = etat.ajouts[sp.cle] || { G: [], D: [] }; a[cote].push(c); const s = parId[c.split('-')[0]]; s.placement[c] = true; s.poseParElle = true; }
+      }
+      figer(c, { x: centre.x + dx - t.w / 2, y: centre.y + dy - t.h / 2, w: t.w, h: t.h, rot, z: Math.min(19, ++etat.zHaut), fond: false, pose: !natif, main: natif });
+    });
   });
-  etat.selPhotos.clear(); etat.choisie = null;
-  LIVRE = construireLivre(); etat.double = Math.max(0, doubles().findIndex(d => d.cle === cleDouble));
-  ouvrirPlanche(); rendre3();
-  toast(nb5 ? `${pl(nb5, 'photo posée', 'photos posées')}${nouvelle ? ' sur une nouvelle page' : ''}. D’autres dispositions sont proposées à gauche.` : 'Ces photos étaient déjà sur cette page.');
+  etat.selPhotos.clear(); etat.choisie = n === 1 ? cles[0] : null; etat.texteChoisi = null;
+  if (dessus) etat.panneau = null;   // petit écran : le panneau, qui passait par-dessus la page, se referme
+  LIVRE = construireLivre(); const i = doubles().findIndex(d => d.cle === sp.cle); if (i >= 0) etat.double = i; if (g.une) etat.cote = cote;
+  rendre3();
+  toast(`${pl(n, 'photo posée', 'photos posées')} ${point ? (n > 1 ? 'là où vous les avez lâchées' : 'là où vous l’avez lâchée') : couv ? 'au milieu du devant' : 'au milieu de la page'}. Les autres photos n’ont pas bougé.`);
 }
 function retirerDeLaPage(cle) {
   const sp = doubles()[etat.double];
-  agirAlbum('retirer une photo de la page', () => { retirerDesPoses([cle]); parId[cle.split('-')[0]].placement[cle] = false; if (etat.manuel[sp.cle]) delete etat.manuel[sp.cle][cle]; });
+  agirAlbum(sp.type === 'couv' ? 'retirer une photo de la couverture' : 'retirer une photo de la page', () => {
+    if (sp.type === 'couv') { etat.couv.extras = etat.couv.extras.filter(c => c !== cle); if (!etat.couv.retirees.includes(cle)) etat.couv.retirees.push(cle); }
+    else { retirerDesPoses([cle]); parId[cle.split('-')[0]].placement[cle] = false; }
+    if (etat.manuel[sp.cle]) delete etat.manuel[sp.cle][cle];
+  });
   etat.choisie = null; fermerPlanche(true); if (etat.panneau === 'dispo') etat.panneau = null;
   LIVRE = construireLivre(); const i = doubles().findIndex(d => d.cle === sp.cle); if (i >= 0) etat.double = i;
-  rendre3(); toast('Retirée de la page. Elle reste dans le panneau « Photos », sous « Pas encore sur une page ».');
+  rendre3(); toast(sp.type === 'couv' ? 'Retirée de la couverture. Elle reste sur sa page, dans le livre.' : 'Retirée de la page. Elle reste dans le panneau « Photos », sous « Pas encore sur une page ».');
 }
 
 /* ---------- gestes ---------- */
@@ -1943,7 +2059,7 @@ $('#appAlbum').addEventListener('click', e => {
   if (b.id === 'alertes') {
     if (menuOuvert) return fermerMenu();
     const av = avertissements(), m = document.createElement('div'); m.className = 'menu';
-    m.innerHTML = `<div class="tete">${av.length ? 'À vérifier avant d’imprimer' : 'Rien à vérifier avant d’imprimer.'}</div>` + av.map((v, k) => `<button class="point" data-av="${k}">${ic('alerte')}${v.court}, p. ${v.page}</button>`).join('');
+    m.innerHTML = `<div class="tete">${av.length ? 'À vérifier avant d’imprimer' : 'Rien à vérifier avant d’imprimer.'}</div>` + av.map((v, k) => `<button class="point" data-av="${k}">${ic('alerte')}${v.court}${v.page != null ? ', p. ' + v.page : ', couverture'}</button>`).join('');
     document.body.appendChild(m);
     const r = b.getBoundingClientRect(); m.style.left = Math.max(8, Math.min(innerWidth - 312, r.right - 304)) + 'px'; m.style.top = r.bottom + 4 + 'px'; m.style.position = 'fixed';
     m.addEventListener('click', ev => { const x = ev.target.closest('[data-av]'); if (x) { fermerMenu(); versAvertissement(av[+x.dataset.av]); } });
@@ -1988,8 +2104,8 @@ function gesteMiniBarre(act, cle) {
   if (act === 'recadrer') return fenetreRecadrage(cle);
   if (act === 'retirer') return retirerDeLaPage(cle);
   const b = boiteDe(cle); if (!b) return;
-  if (act === 'fond') { agirAlbum('mettre une photo en fond de page', () => figer(cle, { x: b.x + b.w / 2 >= PW ? PW : 0, y: 0, w: PW, h: PH, rot: 0, fond: true, z: 1 })); rendre3(); return toast('La photo est en fond de page. Ctrl+Z pour revenir.'); }
-  agirAlbum(act === 'devant' ? 'passer une photo devant' : 'passer une photo derrière', () => figer(cle, { x: b.x, y: b.y, w: b.w, h: b.h, rot: b.rot, z: act === 'devant' ? Math.min(19, ++etat.zHaut) : 1.5 }));
+  if (act === 'fond') { agirAlbum('mettre une photo en fond de page', () => { const sp = doubles()[etat.double], gc = sp.type === 'couv' ? geoCouv() : null; figer(cle, gc ? (b.x + b.w / 2 >= gc.xDos ? { x: gc.xDevant, y: 0, w: PW + gc.R, h: gc.H } : { x: 0, y: 0, w: gc.R + PW, h: gc.H }) : { x: b.x + b.w / 2 >= PW ? PW : 0, y: 0, w: PW, h: PH }); figer(cle, { rot: 0, fond: true, z: 1, main: true }); }); rendre3(); return toast('La photo est en fond de page. Ctrl+Z pour revenir.'); }
+  agirAlbum(act === 'devant' ? 'passer une photo devant' : 'passer une photo derrière', () => figer(cle, { x: b.x, y: b.y, w: b.w, h: b.h, rot: b.rot, z: act === 'devant' ? Math.min(19, ++etat.zHaut) : 1.5, main: true }));
   rendre3();
 }
 let geste = null, clicAvale = false;
@@ -1999,12 +2115,12 @@ $('#dp').addEventListener('pointerdown', e => {
   const poi = e.target.closest('.poignee'), [x, y, w, h, rot, z] = ph.dataset.b.split(',').map(Number), r = ph.getBoundingClientRect(), dp = $('#dp').getBoundingClientRect();
   const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
   geste = { type: poi ? (poi.classList.contains('rot') ? 'incliner' : 'taille') : 'deplacer', ph, cle: ph.dataset.cle, x0: e.clientX, y0: e.clientY, b: { x, y, w, h, rot, z }, n: { x, y, w, h, rot }, cx, cy, d0: Math.hypot(e.clientX - cx, e.clientY - cy) || 1,
-    u: dp.width / (etat.vue === 1 ? PW : 2 * PW), actif: false, cible: null };
+    u: dp.width / repereVue(doubles()[etat.double]).L, actif: false, cible: null };
   ph.setPointerCapture(e.pointerId); if (poi) e.preventDefault();
 });
 $('#dp').addEventListener('pointermove', e => {
   const g = geste; if (!g) return;
-  const dx = e.clientX - g.x0, dy = e.clientY - g.y0, L = etat.vue === 1 ? PW : 2 * PW, dec = etat.vue === 1 && etat.cote === 'D' ? PW : 0;
+  const dx = e.clientX - g.x0, dy = e.clientY - g.y0, { L, H, dec } = repereVue(doubles()[etat.double]);
   if (!g.actif) { if (Math.hypot(dx, dy) < 5) return; g.actif = true; g.ph.classList.add('en-geste'); $('#dp').classList.add('en-geste'); }   // petit seuil : un simple clic ne déplace rien
   if (g.type === 'deplacer') {
     g.n.x = g.b.x + dx / g.u; g.n.y = g.b.y + dy / g.u;
@@ -2022,7 +2138,7 @@ $('#dp').addEventListener('pointermove', e => {
     let et = g.ph.querySelector('.angle'); if (!et) { et = document.createElement('span'); et.className = 'angle'; g.ph.appendChild(et); }
     et.textContent = (a > 0 ? '+' : a < 0 ? '−' : '') + Math.abs(a) + '°'; et.style.transform = `translateX(-50%) rotate(${-a}deg)`;
   }
-  const st = g.ph.style; st.left = (g.n.x - dec) / L * 100 + '%'; st.top = g.n.y / PH * 100 + '%'; st.width = g.n.w / L * 100 + '%'; st.height = g.n.h / PH * 100 + '%'; st.transform = g.n.rot ? `rotate(${g.n.rot}deg)` : '';
+  const st = g.ph.style; st.left = (g.n.x - dec) / L * 100 + '%'; st.top = g.n.y / H * 100 + '%'; st.width = g.n.w / L * 100 + '%'; st.height = g.n.h / H * 100 + '%'; st.transform = g.n.rot ? `rotate(${g.n.rot}deg)` : '';
 });
 function finGeste() {
   const g = geste; geste = null; if (!g) return;
@@ -2031,10 +2147,10 @@ function finGeste() {
   $('#dp').classList.remove('en-geste');
   if (g.type === 'deplacer' && g.cible) { // glissée sur une autre photo : elles échangent leurs places
     const a = g.b, autre = g.cible.dataset.cle, bb = boiteDe(autre);
-    agirAlbum('échanger deux photos', () => { figer(g.cle, { x: bb.x, y: bb.y, w: bb.w, h: bb.h, rot: bb.rot, z: bb.z }); figer(autre, { x: a.x, y: a.y, w: a.w, h: a.h, rot: a.rot, z: a.z }); });
+    agirAlbum('échanger deux photos', () => { figer(g.cle, { x: bb.x, y: bb.y, w: bb.w, h: bb.h, rot: bb.rot, z: bb.z, main: true }); figer(autre, { x: a.x, y: a.y, w: a.w, h: a.h, rot: a.rot, z: a.z, main: true }); });
     etat.choisie = g.cle; rendre3(); return toast('Les deux photos ont échangé leurs places.');
   }
-  agirAlbum(g.type === 'deplacer' ? 'déplacer une photo' : g.type === 'taille' ? 'changer la taille d’une photo' : 'incliner une photo', () => figer(g.cle, { x: g.n.x, y: g.n.y, w: g.n.w, h: g.n.h, rot: g.n.rot, z: Math.max(g.b.z, 9) }));
+  agirAlbum(g.type === 'deplacer' ? 'déplacer une photo' : g.type === 'taille' ? 'changer la taille d’une photo' : 'incliner une photo', () => figer(g.cle, { x: g.n.x, y: g.n.y, w: g.n.w, h: g.n.h, rot: g.n.rot, z: Math.max(g.b.z, 9), main: true }));
   etat.choisie = g.cle; etat.texteChoisi = null; rendre3();
 }
 $('#dp').addEventListener('pointerup', finGeste);
@@ -2049,7 +2165,7 @@ $('#panneau').addEventListener('click', e => {
     if (a === 'ici') return poser([...etat.selPhotos], false);
     if (a === 'nouvelle') return poser([...etat.selPhotos], true);
     if (a === 'decocher') { etat.selPhotos.clear(); return rendre3(); }
-    if (a === 'garder') { const change = pla && etat.idees[pla.cle] !== pla.avant; fermerPlanche(true); etat.panneau = null; rendre3(); return toast(change ? 'Disposition gardée.' : 'La disposition n’a pas changé.'); }
+    if (a === 'garder') { const change = pla && instantane() !== pla.inst; fermerPlanche(true); etat.panneau = null; rendre3(); return toast(change ? 'Disposition gardée.' : 'La disposition n’a pas changé.'); }
     if (a === 'annulerDispo') { fermerPlanche(false); etat.panneau = null; return rendre3(); }
     if (a === 'encore') {
       const tous = candidats(sp).map(c => c[0]), neufs = tous.filter(c => !pla.vues.includes(c) && !pla.liste.some(x => x[0] === c));
@@ -2093,7 +2209,12 @@ $('#panneau').addEventListener('dragstart', e => {
   e.dataTransfer.setData('text/plain', JSON.stringify(lot)); e.dataTransfer.effectAllowed = 'move';
 });
 $('#dp').addEventListener('dragover', e => e.preventDefault());
-$('#dp').addEventListener('drop', e => { e.preventDefault(); let lot = []; try { lot = JSON.parse(e.dataTransfer.getData('text/plain')); } catch (x) { return; } if (Array.isArray(lot)) poser(lot, false); });
+$('#dp').addEventListener('drop', e => {
+  e.preventDefault(); let lot = []; try { lot = JSON.parse(e.dataTransfer.getData('text/plain')); } catch (x) { return; }
+  if (!Array.isArray(lot)) return;
+  const r = $('#dp').getBoundingClientRect(), g = repereVue(doubles()[etat.double]);   // le point du lâcher, en unités de la page
+  poser(lot, false, { x: (e.clientX - r.left) / r.width * g.L + g.dec, y: (e.clientY - r.top) / r.height * g.H });
+});
 $('#dp').addEventListener('click', e => {
   if (clicAvale) { clicAvale = false; return; }
   if (e.target.closest('[contenteditable]')) return;
@@ -2104,13 +2225,20 @@ $('#dp').addEventListener('click', e => {
   etat.texteChoisi = tx ? (etat.texteChoisi === tx.dataset.ti ? null : tx.dataset.ti) : null;
   rendre3();
 });
-$('#dp').addEventListener('input', e => { const el = e.target.closest('[data-txt]'); if (!el) return; const cle = el.dataset.txt; parId[cle.split('-')[0]].textes[cle] = el.textContent.replace(/\n/g, ' '); });
+$('#dp').addEventListener('input', e => { const el = e.target.closest('[data-txt]'); if (!el) return; const cle = el.dataset.txt, txt = el.textContent.replace(/\n/g, ' '); if (cle === 'couv-titre') etat.couv.titre = txt; else parId[cle.split('-')[0]].textes[cle] = txt; });
 $('#dp').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.closest('[contenteditable]')) { e.preventDefault(); e.target.blur(); } });
 // un texte qu'on tape : la zone sûre se montre
 $('#dp').addEventListener('focusin', e => { if (e.target.closest('[data-txt]')) $('#dp').classList.add('avec-marges'); });
 $('#dp').addEventListener('focusout', e => { if (e.target.closest('[data-txt]') && !etat.marges && !etat.texteChoisi) $('#dp').classList.remove('avec-marges'); });
 $('#dPrec').addEventListener('click', () => allerPage(-1));
 $('#dSuiv').addEventListener('click', () => allerPage(1));
+// le texte du dos se tape dans son champ : le dos de la couverture suit, lettre après lettre
+$('#sousPage').addEventListener('input', e => {
+  if (e.target.id !== 'texteDos') return;
+  etat.couv.dos = e.target.value; const sp = doubles()[etat.double];
+  $('#dp').innerHTML = htmlDouble(sp, false, null, etat.vue, etat.cote);
+  const av = avertissements(), b = $('#alertes'); if (b) { b.title = pl(av.length, 'point', 'points') + ' à vérifier avant d’imprimer'; const n = b.querySelector('.num'); if (n) n.textContent = av.length; }
+});
 $('#sousPage').addEventListener('click', e => {
   const v = e.target.closest('[data-vue]');
   if (v) { fermerPlanche(true); if (etat.panneau === 'dispo') etat.panneau = null; etat.vue = +v.dataset.vue; etat.choisie = null; return rendre3(); }
@@ -2124,7 +2252,7 @@ $('#frise').addEventListener('click', e => {
 });
 function versAvertissement(v) {
   fermerFenetre(); if (v.genre === 'texte') etat.marges = true;
-  const d = doubles()[v.i], cote = d && v.page === d.pages[1] ? 'D' : 'G';
+  const d = doubles()[v.i], cote = d && d.pages && v.page === d.pages[1] ? 'D' : 'G'; if (d && d.type === 'couv') etat.marges = true;
   if (etat.ecran !== 3) { etat.cote = cote; aller(3, { double: v.i }); } else allerDouble(v.i, cote);
 }
 function fenetreImpression() {
@@ -2134,7 +2262,7 @@ function fenetreImpression() {
   f.innerHTML = `<div class="fenetre" role="dialog" aria-label="Préparer l’impression" style="width:min(640px,100%)">
     <h2>Préparer l’impression</h2>
     ${av.length ? `<p><b>Il reste ${pl(av.length, 'point', 'points')} à vérifier.</b> Un clic mène à la page, l’élément en cause y est entouré.</p>
-      <ul class="points">${av.map((v, k) => `<li><button data-av="${k}">${ic('alerte')}${v.court}, p. ${v.page}</button></li>`).join('')}</ul>` : `<p><b>Rien à vérifier :</b> aucun texte ni visage près d’un bord ou du pli.</p>`}
+      <ul class="points">${av.map((v, k) => `<li><button data-av="${k}">${ic('alerte')}${v.court}${v.page != null ? ', p. ' + v.page : ', couverture'}</button></li>`).join('')}</ul>` : `<p><b>Rien à vérifier :</b> aucun texte ni visage près d’un bord ou du pli.</p>`}
     <dl><dt>Imprimeur</dt><dd>${pr.nom} · ${pr.detail}</dd>
       <dt>Format</dt><dd>A4 ${etat.format}, ${portrait() ? '210 × 297' : '297 × 210'} mm · ${totalPages()} pages</dd>
       <dt>Zones sûres</dt><dd>${etat.bord} mm aux bords · ${etat.pli} mm côté pli · débord du fond 3 mm <button class="lien" id="reglerDepuis">Régler…</button></dd></dl>
@@ -2184,6 +2312,7 @@ function rendre5() {
       <div class="champ-r"><label for="pli5">Zone sûre côté pli</label>${pas('pli5', etat.pli, 'Zone sûre côté pli')}<p class="aide-r">Avec une reliure collée, ce qui est près du pli se lit mal ou disparaît dans la reliure.</p></div>
       <div class="champ-r"><p class="alerte-r" id="alerte5" hidden>${ic('alerte')}<span>Sous 5 mm, un texte risque d’être coupé. La valeur ne descend pas sous 3 mm.</span></p><p class="aide-r" id="effet5"></p></div>
       <div class="champ-r"><b>Débord du fond</b><span class="pas"><span class="fixe">3</span> mm, imposé par l’imprimeur</span><p class="aide-r">Un fond ou une photo pleine page dépasse la coupe de 3 mm, pour qu’aucun liseré blanc n’apparaisse.</p></div>
+      <div class="champ-r"><b>Dos du livre</b><span class="pas"><span class="fixe">${String(dosMm()).replace('.', ',')}</span> mm, calculé d’après le nombre de pages et le papier</span><p class="aide-r">Pour ${totalPages()} pages. Exemple de calcul : 4 mm + 0,07 mm par page ; la vraie valeur vient de l’imprimeur. Sous 8 mm, un texte y est difficile à lire.</p></div>
       <p class="note-r">Après un premier livre imprimé, mesurez où tombe la coupe et ajustez ces valeurs.</p></section></div>
     <aside class="carte-r schema"><h2>Une page, vue de près</h2><div id="schema5"></div>
       <ul><li><i style="background:#c9834a"></i><span><b>Débord</b> : le fond dépasse de 3 mm, il sera coupé.</span></li>
@@ -2230,14 +2359,14 @@ function fenetreFormat() {
     <div class="boutons"><button class="btn gros" id="formatNon">Annuler</button><button class="btn gros plein" id="formatOui">Recommencer en ${autre}</button></div></div>`;
   document.body.appendChild(f);
   $('#formatNon').onclick = fermerFenetre;
-  $('#formatOui').onclick = () => { fermerFenetre(); recommencer(autre); aller(3, { double: 0 }); toast(`Brouillon recomposé à neuf en ${autre}. Vos textes sont à leur place.`); };
+  $('#formatOui').onclick = () => { fermerFenetre(); recommencer(autre); aller(3, { double: doubleDe('zoo') }); toast(`Brouillon recomposé à neuf en ${autre}. Vos textes sont à leur place.`); };
   f.addEventListener('click', e => { if (e.target === f) fermerFenetre(); });
   $('#formatNon').focus();
 }
 /* ---------- avant le brouillon : le format du livre ---------- */
 function miniFormat(format) { // une double page d'exemple, composée dans ce format avec ses vraies photos
-  const garde = etat.format; etat.format = format; const livre = construireLivre(), sp = livre.find(x => !x.saut && x.cle === 'zoo-0') || livre.find(x => !x.saut);
-  const h = `<div class="dp mini" style="${styleDp(2)}">${htmlDouble(sp, true)}</div>`; etat.format = garde; reglerFormat(); return h;
+  const garde = etat.format; etat.format = format; const livre = construireLivre(), sp = livre.find(x => !x.saut && x.cle === 'zoo-0') || livre.find(x => !x.saut && x.pages);
+  const anc = LIVRE; LIVRE = livre; const h = `<div class="dp mini" style="${styleDp(2, sp)}">${htmlDouble(sp, true)}</div>`; LIVRE = anc; etat.format = garde; reglerFormat(); return h;
 }
 function rendreChoix() {
   const pr = PROFILS.find(x => x.id === etat.profil), choix = etat.formatVoulu || etat.format;
