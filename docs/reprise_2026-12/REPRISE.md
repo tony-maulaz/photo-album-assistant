@@ -121,7 +121,18 @@ double-clic dans Chrome ou Edge (photos de démonstration libres, aucun nom
 réel ; 220 photos et 26 sorties inventées, pas la densité d'une vraie année).
 Elle n'est pas encore passée par les agents de revue d'interface du projet.
 
-C'est la troisième version, qui intègre les réactions listées plus bas.
+C'est la quatrième version, qui intègre les réactions listées plus bas. Par
+rapport au paragraphe suivant, elle ajoute, réellement utilisables : « Créer
+les dossiers » avec son aperçu de l'arborescence, le renommage d'une sortie
+(nom sur le disque et noms des fichiers qui suivent), sur « L'album » la
+liste des photos à gauche, l'icône d'avertissements et « Préparer
+l'impression » en haut, la page « Impression » (profil d'imprimeur, zones
+sûres réglables qui redessinent le cadre) et les « Propositions » en six à
+huit vignettes. Les profils d'imprimeur y portent des valeurs d'exemple.
+Défauts connus de cette version : à 1280×580, la barre d'outils d'une photo
+sélectionnée recouvre le haut de la page ; les vignettes des propositions
+sont petites dans une colonne de 200 px ; certaines propositions se
+ressemblent (miroirs) ; le renommage n'est pas annulable.
 
 Ce qui y marche réellement : la navigation entre les trois écrans ; sur
 « Votre année », la carte du voyage qui liste ses sorties et la page des
@@ -201,6 +212,24 @@ Demandes nées de la maquette :
   valable. À prévoir : une table « nom d'origine → nouveau nom » dans le
   rapport, des numéros fixés une fois et gardés, les dossiers de mises de
   côté et d'autres fichiers laissés avec leurs noms d'origine.
+
+- **Écran « L'album », disposition** (09.12, accepté) :
+  - la liste des photos à placer passe **à gauche**, à la place de la
+    colonne d'outils (les outils apparaissent dans une barre quand une photo
+    est sélectionnée), pour que la double page ne rétrécisse pas ;
+  - **plus de barre en bas** : les avertissements deviennent une icône avec
+    un compteur en haut à droite, complétée par une marque sur la page
+    concernée (frise et élément entouré) et un rappel au moment d'imprimer ;
+    « Préparer l'impression » monte en haut à droite ; en bas, seulement la
+    frise des pages ;
+  - **les marges sont un paramètre**, dans une page « Impression » : un
+    profil d'imprimeur qui remplit les valeurs, zones sûres des bords et du
+    pli modifiables (plancher vers 5 mm), débord du fond imposé ; à ajuster
+    après un premier livre imprimé ;
+  - **les propositions de mise en pages en petits visuels** : un bouton
+    ouvre six à huit vignettes composées avec ses vraies photos, affichées
+    dans la colonne de gauche ; un clic applique la proposition en grand sur
+    la page avant de valider. Remplace « Autres idées ».
 
 Reste à lui demander : les pages de mois avec leur liste d'événements
 doivent-elles être proposées par l'application, ou toujours créées par elle ?
