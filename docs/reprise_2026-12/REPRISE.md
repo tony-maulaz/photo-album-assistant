@@ -8,6 +8,25 @@ Rien n'a été codé. Cette branche ne contient que de la documentation : ce
 fichier, les rapports d'analyse (`rapports/`), quelques scripts d'essai
 (`scripts/`) et les demandes du jour dans `docs/ux/DEMANDES.md`.
 
+## 0. Mode de travail pendant la reprise
+
+Décision de l'auteur du 09.12.2026 : **« on est toujours en mode reprise de
+zéro, sans contrôle des chartes et autres règlements que l'on avait posés »**.
+
+Tant qu'il n'a pas dit que la reprise est finie, les idées, les maquettes et
+les propositions ne sont pas vérifiées contre `docs/ux/CHARTE.md`, le
+glossaire, l'inventaire des fonctions, `docs/DECISIONS.md`,
+`docs/SPEC_APP.md` ni la méthode à agents de `CLAUDE.md`. Quand la forme du
+nouvel outil sera choisie, ce sont ces documents qui seront récrits d'après
+lui, et non l'inverse.
+
+Deux protections restent, parce qu'elles protègent les photos : le dossier
+d'origine n'est jamais modifié, et rien n'est supprimé.
+
+La section 7 et les « points de vigilance » écrits dans les lignes de
+`docs/ux/DEMANDES.md` sont donc gardés pour mémoire, pas comme des
+conditions.
+
 ## 1. Le point de départ
 
 L'utilisatrice visée a vu l'application en treize étapes et n'est pas
@@ -166,6 +185,23 @@ Demandes nées de la maquette :
   la photo soit en tooltip » : infobulle au survol, nom dans « Voir en
   grand », et un interrupteur « Noms » pour l'écrire sous les photos.
 
+- **Créer les dossiers** (09.12) : « c'est quand que l'on renomme et crée
+  les dossiers ? » La maquette ne le montrait pas. Proposé : un bouton
+  « Créer les dossiers » sur « Votre année » dès la fin du tri automatique,
+  avec un aperçu, puis une mise à jour à chaque « Sortie suivante ».
+  L'écriture actuelle (copies, relançable, ne touche que ce qui a changé)
+  suffit : il s'agit de l'avancer au début du parcours.
+- **Nom des dossiers** (09.12, décidé) : « on garde le nom en premier »,
+  donc le format actuel `Lieu_JJ.MM.AA`.
+- **Renommer aussi les fichiers photos** (09.12) : fonction nouvelle. Proposé
+  dans la maquette, à confirmer : nom du dossier et numéro dans l'ordre de
+  prise de vue (`Lieu_JJ.MM.AA_007.jpg`) ; l'autre possibilité est l'heure à
+  la place du numéro. Vérifié dans le code : le bilan suit chaque photo par
+  son chemin d'origine, sa taille et sa date, pas par son nom, donc il reste
+  valable. À prévoir : une table « nom d'origine → nouveau nom » dans le
+  rapport, des numéros fixés une fois et gardés, les dossiers de mises de
+  côté et d'autres fichiers laissés avec leurs noms d'origine.
+
 Reste à lui demander : les pages de mois avec leur liste d'événements
 doivent-elles être proposées par l'application, ou toujours créées par elle ?
 
@@ -248,9 +284,11 @@ Détail : `rapports/rapport_album_technique.md` § 2 et 3.
   dans `rapport_album_avocat.md` ont été lues via un outil qui résume : à
   relire sur la page avant de les lui citer.
 
-## 7. Points de vigilance avant toute proposition
+## 7. Ce que le nouvel outil change par rapport aux règles actuelles
 
-Relevés par `gardien-demandes` le 08.12.2026.
+Pour mémoire seulement (voir la section 0) : ces points ne conditionnent pas
+la reprise ; ils serviront à récrire la spécification et les règles une fois
+la forme choisie. Relevés par `gardien-demandes` le 08.12.2026.
 
 - **Règle d'or 3 (« l'humain décide »)** : la présélection et le ménage
   d'office ne tiennent que comme propositions visibles, refusables et
