@@ -65,7 +65,7 @@ const SANS_CAL = { ...TOUS, calendrier: false };
 // --- S1 : la famille complète, maison et deux lieux connus enregistrés ------------------------------------
 const jeu = annee();
 const r1 = scenario('S1. Famille complète (deux téléphones, un appareil photo, 150 images de messagerie, 3 % de dérive) ; maison et 2 lieux connus', jeu, jeu.lieux, [
-  ['actuel (application)', () => tri.decouper(jeu.photos, jeu.lieux, o)],
+  ['actuel (application)', () => tri.decouper(jeu.photos, jeu.lieux, o, [], tri.AUCUNE_REGLE)],
   ['contrôle (prototype, tout éteint)', durci(jeu, jeu.lieux, AUCUN)],
   ['+ messagerie à part (mois)', durci(jeu, jeu.lieux, seul('messagerie', 'mois'))],
   ['+ messagerie (sortie du jour)', durci(jeu, jeu.lieux, seul('messagerie', 'sortie'))],
@@ -99,7 +99,7 @@ for (const nom of ['actuel (application)', 'TROIS (taille, messagerie, 2 app.)',
 
 // --- S2 : la même année sans aucune configuration (pas de maison) -----------------------------------------
 scenario('S2. La même année, sans maison indiquée', jeu, [], [
-  ['actuel (application)', () => tri.decouper(jeu.photos, [], o)],
+  ['actuel (application)', () => tri.decouper(jeu.photos, [], o, [], tri.AUCUNE_REGLE)],
   ['+ maison trouvée seule', durci(jeu, [], seul('domicileAuto'))],
   ['TOUS avec calendrier', durci(jeu, [], TOUS, jeu.evts)],
 ]);
@@ -107,7 +107,7 @@ scenario('S2. La même année, sans maison indiquée', jeu, [], [
 // --- S3 : cas idéal (un téléphone, pas d'appareil photo, ni dérive ni messagerie) -------------------------
 const ideal = annee({ derive: 0, whatsapp: 0, appareilPhoto: false, deuxTelephones: false });
 scenario('S3. Cas idéal : un seul téléphone, ni appareil photo, ni dérive, ni messagerie', ideal, ideal.lieux, [
-  ['actuel (application)', () => tri.decouper(ideal.photos, ideal.lieux, o)],
+  ['actuel (application)', () => tri.decouper(ideal.photos, ideal.lieux, o, [], tri.AUCUNE_REGLE)],
   ['TROIS (taille, messagerie, 2 app.)', durci(ideal, ideal.lieux, TROIS)],
   ['CINQ (+ lieux récurrents, près)', durci(ideal, ideal.lieux, CINQ)],
   ['TOUS avec calendrier', durci(ideal, ideal.lieux, TOUS, ideal.evts)],
@@ -117,7 +117,7 @@ scenario('S3. Cas idéal : un seul téléphone, ni appareil photo, ni dérive, n
 for (const [titre, opt] of [['S4a. Autre tirage (graine 777)', { graine: 777 }], ['S4b. Autre tirage (graine 2024), 8 % de dérive', { graine: 2024, derive: 0.08 }]]) {
   const j = annee(opt);
   scenario(titre, j, j.lieux, [
-    ['actuel (application)', () => tri.decouper(j.photos, j.lieux, o)],
+    ['actuel (application)', () => tri.decouper(j.photos, j.lieux, o, [], tri.AUCUNE_REGLE)],
     ['TROIS (taille, messagerie, 2 app.)', durci(j, j.lieux, TROIS)],
     ['CINQ (+ lieux récurrents, près)', durci(j, j.lieux, CINQ)],
     ['TOUS sans calendrier', durci(j, j.lieux, SANS_CAL)],

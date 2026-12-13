@@ -27,6 +27,8 @@ export interface NomsSortie {
   /** Préfixe des lieux sans nom (`Lieu_03`). */
   lieu: string;
   lieuInconnu: string;
+  /** Endroit où l'on revient souvent, trouvé par le tri et pas encore nommé (suivi d'un numéro). */
+  lieuHabituel: string;
   rapport: string;
   textesAlbum: string;
   couverture: string;
@@ -47,6 +49,7 @@ export const NOMS_SORTIE: Record<Langue, NomsSortie> = {
     voyage: 'Voyage',
     lieu: 'Lieu',
     lieuInconnu: 'Lieu_inconnu',
+    lieuHabituel: 'Lieu_habituel',
     rapport: 'Rapport.html',
     textesAlbum: 'textes_album.md',
     couverture: '0000_Couverture',
@@ -63,6 +66,7 @@ export const NOMS_SORTIE: Record<Langue, NomsSortie> = {
     voyage: 'Trip',
     lieu: 'Place',
     lieuInconnu: 'Unknown_place',
+    lieuHabituel: 'Usual_place',
     rapport: 'Report.html',
     textesAlbum: 'album_texts.md',
     couverture: '0000_Cover',

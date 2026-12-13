@@ -199,16 +199,16 @@ export function useApercuTri(e: EtatTri, o: OptionsTri): ApercuTri {
   const s = session.value!;
   const evts = evenements.value;
   const elements = useMemo(() => elementsATrier(e.aTrier), [versionPlan.value]);
-  const decoupage = useMemo(() => decouper(elements.photos, e.lieux, o), [elements, e.lieux, o.distanceVoyageKm, o.maison, o.lieuxConnus]);
+  const decoupage = useMemo(() => decouper(elements.photos, e.lieux, o, evts), [elements, e.lieux, o.distanceVoyageKm, o.maison, o.lieuxConnus, evts]);
   const apercu = useMemo(() => arborescenceComplete(elements, decoupage, (lat, lon) => s.geocodage.procheConnu(lat, lon), o, evts), [decoupage, o.etapes, o.nomsFichiers, evts]);
   const voyagesParCran = useMemo(
-    () => new Map(CRANS_VOYAGE.map((km) => [km, decouper(elements.photos, e.lieux, { ...o, distanceVoyageKm: km }).morceaux.filter((m) => m.sorte === 'voyage').length])),
-    [elements, e.lieux],
+    () => new Map(CRANS_VOYAGE.map((km) => [km, decouper(elements.photos, e.lieux, { ...o, distanceVoyageKm: km }, evts).morceaux.filter((m) => m.sorte === 'voyage').length])),
+    [elements, e.lieux, evts],
   );
   const maisonPar = useMemo(() => {
-    const n = (maison: OptionsTri['maison']) => decouper(elements.photos, e.lieux, { ...o, maison }).morceaux.filter((m) => m.sorte === 'maison').length;
+    const n = (maison: OptionsTri['maison']) => decouper(elements.photos, e.lieux, { ...o, maison }, evts).morceaux.filter((m) => m.sorte === 'maison').length;
     return { mois: n('mois'), semaine: n('semaine') };
-  }, [elements, e.lieux, o.distanceVoyageKm]);
+  }, [elements, e.lieux, o.distanceVoyageKm, evts]);
   const lieuxVisites = decoupage.morceaux.reduce((n, m) => n + (m.sorte === 'voyage' && (m.etapes?.length ?? 0) > 1 ? m.etapes!.length : 0), 0);
   return { apercu, voyagesParCran, maisonPar, lieuxVisites };
 }
@@ -243,7 +243,7 @@ export function TriAuto({ e, o, setO, ap, apercu, actuel }: { e: EtatTri; o: Opt
       return;
     const liste = nouvelles ? e.aRanger : e.aTrier;
     const el = elementsATrier(liste);
-    const d = decouper(el.photos, e.lieux, o);
+    const d = decouper(el.photos, e.lieux, o, evenements.value);
     const points = pointsANommer(d, o);
     arreter.current = false;
     try {

@@ -5,6 +5,7 @@ import { Historique, planVide, RACINE, versJson, type FichierPlan, type Plan } f
 import {
   appliquerTri,
   arborescence,
+  AUCUNE_REGLE,
   dateDeNom,
   decouper,
   distanceM,
@@ -17,6 +18,7 @@ import {
   OPTIONS_TRI_DEFAUT,
   optionsDuProjet,
   pointsANommer,
+  REGLES_TRI,
   sansDate,
   type OptionsTri,
   type PhotoTri,
@@ -156,8 +158,10 @@ const VILLES: [string, { lat: number; lon: number }][] = [
 const nomDe = (lat: number, lon: number) => VILLES.find(([, v]) => distanceM(lat, lon, v.lat, v.lon) < 15_000)?.[0] ?? null;
 const a = (date: string, p?: { lat: number; lon: number }, nom?: string) => photo(date, p?.lat, p?.lon, nom);
 const chez = (date: string, nom?: string) => photo(date, MAISON.lat, MAISON.lon, nom);
-const sortes = (ps: PhotoTri[], lieux: LieuConnu[] = [MAISON], o: OptionsTri = O()) => decouper(ps, lieux, o).morceaux.map((m) => `${m.sorte}:${m.photos.length}`);
-const arbre = (ps: PhotoTri[], lieux: LieuConnu[] = [MAISON], o: OptionsTri = O(), evts: EvenementCalendrier[] = []) => arborescence(decouper(ps, lieux, o), nomDe, o, evts);
+/** La mécanique de base (D103), règles de décembre 2026 éteintes : elles ont leurs propres tests plus bas. */
+const base = (ps: PhotoTri[], lieux: LieuConnu[], o: OptionsTri = O()) => decouper(ps, lieux, o, [], AUCUNE_REGLE);
+const sortes = (ps: PhotoTri[], lieux: LieuConnu[] = [MAISON], o: OptionsTri = O()) => base(ps, lieux, o).morceaux.map((m) => `${m.sorte}:${m.photos.length}`);
+const arbre = (ps: PhotoTri[], lieux: LieuConnu[] = [MAISON], o: OptionsTri = O(), evts: EvenementCalendrier[] = []) => arborescence(base(ps, lieux, o), nomDe, o, evts);
 
 describe('découpage chronologique (D103)', () => {
   it('un moment s’arrête après 3 h sans photo : deux endroits à 3 h 30 d’écart font deux sorties', () => {
@@ -181,7 +185,7 @@ describe('découpage chronologique (D103)', () => {
       a('2026-03-15T11:00:00', ROME),
       chez('2026-03-16T09:00:00'),
     ];
-    const d = decouper(ps, [MAISON]);
+    const d = base(ps, [MAISON]);
     expect(d.morceaux.map((m) => `${m.sorte}:${m.photos.length}`)).toEqual(['maison:2', 'voyage:6']);
     expect(d.morceaux[1]).toMatchObject({ du: '2026-03-14', au: '2026-03-15' });
     // Plus loin que la distance réglée seulement : à 1000 km, ce ne sont que des sorties.
@@ -201,7 +205,7 @@ describe('découpage chronologique (D103)', () => {
       a('2026-03-15T09:00:00', ORVIETO),
       ...[14, 15, 16].map((h) => a(`2026-03-15T${h}:00:00`, FLORENCE)),
     ];
-    const [voyage] = decouper(ps, [MAISON]).morceaux;
+    const [voyage] = base(ps, [MAISON]).morceaux;
     expect(voyage.sorte).toBe('voyage');
     expect(voyage.etapes!.map((e) => e.photos.length)).toEqual([3, 4]);
     // Nommé d'après sa plus grande étape ; un sous-dossier par étape.
@@ -265,7 +269,7 @@ describe('découpage chronologique (D103)', () => {
     expect(arbre(ps, [MAISON], O({ etapes: false }))[1].km).toBe(Math.max(kmDe(ROME), kmDe(FLORENCE)));
     expect(arbre(ps).some((x) => x.nomProvisoire)).toBe(false);
     // Hors ligne : « Lieu_01 »… est signalé provisoire.
-    const sans = arborescence(decouper(ps, [MAISON]), () => null);
+    const sans = arborescence(base(ps, [MAISON]), () => null);
     expect(sans.map((x) => !!x.nomProvisoire)).toEqual([true, true, true]);
   });
 
@@ -288,7 +292,7 @@ describe('découpage chronologique (D103)', () => {
     const ps = [a('2026-03-14T10:00:00', LAC), a('2026-04-18T10:00:00', LAC)];
     expect(Object.keys(chemins(arbre(ps, [MAISON, club])))).toEqual(['Club_14.03.26', 'Club_18.04.26']);
     // Un lieu connu n'est pas demandé à OpenStreetMap.
-    expect(pointsANommer(decouper(ps, [MAISON, club]))).toEqual([]);
+    expect(pointsANommer(base(ps, [MAISON, club]))).toEqual([]);
     const d = arbre(ps, [MAISON, { ...club, un_seul_dossier: true }]);
     expect(chemins(d)).toEqual({ Club: 2 });
     expect(d[0]).toMatchObject({ du: '2026-03-14', au: '2026-04-18', info: { origine: 'lieu_connu', lieu: 'Club' } });
@@ -301,10 +305,10 @@ describe('découpage chronologique (D103)', () => {
     const parc = [a('2026-03-14T10:00:00', PARC, 'Parc du chateau.jpg')];
     expect(Object.keys(chemins(arbre(parc)))).toEqual(['Parc_du_chateau_14.03.26']);
     // Le même nom le même jour (deux endroits que le géocodage nomme pareil) : _b.
-    const memes = arborescence(decouper([a('2026-03-14T08:00:00', PARC), a('2026-03-14T18:00:00', LAC)], [MAISON]), () => 'Lyon');
+    const memes = arborescence(base([a('2026-03-14T08:00:00', PARC), a('2026-03-14T18:00:00', LAC)], [MAISON]), () => 'Lyon');
     expect(memes.map((x) => x.chemin.join('/'))).toEqual(['Lyon_14.03.26', 'Lyon_14.03.26_b']);
     // Pas de nom (hors ligne) : Lieu_01, Lieu_02, un par endroit.
-    const sans = arborescence(decouper([a('2026-03-14T08:00:00', PARC), a('2026-03-14T18:00:00', LAC), a('2026-03-20T08:00:00', PARC)], [MAISON]), () => null);
+    const sans = arborescence(base([a('2026-03-14T08:00:00', PARC), a('2026-03-14T18:00:00', LAC), a('2026-03-20T08:00:00', PARC)], [MAISON]), () => null);
     expect(sans.map((x) => x.chemin.join('/'))).toEqual(['Lieu_01_14.03.26', 'Lieu_02_14.03.26', 'Lieu_01_20.03.26']);
   });
 
@@ -324,7 +328,7 @@ describe('découpage chronologique (D103)', () => {
       ...[14, 15, 16].map((h) => a(`2026-03-14T${h}:00:00`, ROME)),
       ...[14, 15, 16, 17].map((h) => a(`2026-03-15T${h}:00:00`, FLORENCE)),
     ];
-    const d = decouper(ps, [MAISON]);
+    const d = base(ps, [MAISON]);
     const noms = (o: OptionsTri) => pointsANommer(d, o).map((p) => nomDe(p.lat, p.lon));
     expect(noms(O())).toEqual(['Parc', 'Rome', 'Florence']);
     expect(noms(O({ etapes: false }))).toEqual(['Parc', 'Florence']);
@@ -340,10 +344,101 @@ describe('découpage chronologique (D103)', () => {
       for (let k = 0; k < 10; k++) ps.push(a(`${jour}T${String(8 + k).padStart(2, '0')}:00:00`, { lat: ou.lat + hasard() * 0.001, lon: ou.lon }));
     }
     const debut = performance.now();
-    const d = decouper(ps, [MAISON]);
+    const d = base(ps, [MAISON]);
     arborescence(d, nomDe);
     expect(performance.now() - debut).toBeLessThan(500);
     expect(d.morceaux.reduce((s, m) => s + m.photos.length, 0)).toBe(ps.length);
+  });
+});
+
+describe('règles mesurées sur de vraies années (décembre 2026)', () => {
+  const PRES = { lat: 45 + km(1), lon: 5 };
+  const VOISIN = { lat: 45 + km(12), lon: 5 };
+  const LOIN = { lat: 45 + km(80), lon: 5 };
+  const avec = (p: PhotoTri, appareil: string): PhotoTri => ({ ...p, appareil });
+  const evt = (titre: string, debut: string, fin: string, journee = false): EvenementCalendrier => ({ titre, debut, fin, journee, recurrent: false });
+  const regles = (ps: PhotoTri[], evts: EvenementCalendrier[] = []) => decouper(ps, [MAISON], O(), evts).morceaux.map((m) => `${m.sorte}:${m.photos.length}`);
+  const sans = (ps: PhotoTri[]) => base(ps, [MAISON]).morceaux.map((m) => `${m.sorte}:${m.photos.length}`);
+  const trois = (jour: string, heure: number, ou: { lat: number; lon: number }) => [0, 1, 2].map((i) => a(`${jour}T${heure}:${i}0:00`, ou));
+
+  it('par défaut, toutes les règles sont allumées', () => {
+    const ps = [chez('2026-03-14T08:00:00'), a('2026-03-14T14:00:00', PARC), chez('2026-03-14T20:00:00')];
+    expect(decouper(ps, [MAISON])).toEqual(decouper(ps, [MAISON], O(), [], REGLES_TRI));
+    expect(Object.values(REGLES_TRI).every(Boolean)).toBe(true);
+    expect(Object.values(AUCUNE_REGLE).some(Boolean)).toBe(false);
+  });
+
+  it('une sortie de moins de 3 photos va au quotidien ; à 3 photos, elle reste une sortie', () => {
+    const deux = [chez('2026-03-14T08:00:00'), a('2026-03-14T14:00:00', PARC), a('2026-03-14T14:10:00', PARC), chez('2026-03-14T20:00:00')];
+    expect(sans(deux)).toEqual(['maison:2', 'sortie:2']);
+    expect(regles(deux)).toEqual(['maison:4']);
+    expect(regles([chez('2026-03-14T08:00:00'), ...trois('2026-03-14', 14, PARC), chez('2026-03-14T20:00:00')])).toEqual(['maison:2', 'sortie:3']);
+  });
+
+  it('une sortie de moins de 5 photos à moins de 2 km de la maison va au quotidien', () => {
+    const quatre = [chez('2026-03-14T08:00:00'), ...[0, 1, 2, 3].map((i) => a(`2026-03-14T14:0${i}:00`, PRES))];
+    expect(sans(quatre)).toEqual(['maison:1', 'sortie:4']);
+    expect(regles(quatre)).toEqual(['maison:5']);
+    expect(regles([chez('2026-03-14T08:00:00'), ...[0, 1, 2, 3, 4].map((i) => a(`2026-03-14T14:0${i}:00`, PRES))])).toEqual(['maison:1', 'sortie:5']);
+  });
+
+  it('une photo sans GPS suit la photo située la plus proche dans le temps, pas seulement la précédente', () => {
+    const ps = [chez('2026-03-14T13:00:00'), a('2026-03-14T13:50:00'), ...trois('2026-03-14', 14, PARC)];
+    expect(sans(ps)).toEqual(['maison:2', 'sortie:3']);
+    expect(regles(ps)).toEqual(['maison:1', 'sortie:4']);
+  });
+
+  it('deux appareils : une photo prise à la maison par un autre téléphone ne coupe pas la sortie', () => {
+    const ps = [avec(a('2026-03-14T10:00:00', PARC), 'A'), avec(a('2026-03-14T10:10:00', PARC), 'A'), avec(chez('2026-03-14T10:40:00'), 'B'), avec(a('2026-03-14T11:00:00', PARC), 'A'), avec(a('2026-03-14T11:10:00', PARC), 'A')];
+    expect(sans(ps)).toEqual(['sortie:2', 'maison:1', 'sortie:2']);
+    expect(regles(ps)).toEqual(['sortie:4', 'maison:1']);
+    // Le même endroit retrouvé en moins de 3 h reste la même sortie, quel que soit l'appareil.
+    expect(regles(ps.map((p) => avec(p, 'A')))).toEqual(['sortie:4', 'maison:1']);
+    // L'après-midi : avec l'autre téléphone resté à la maison, toujours une sortie ; avec le même, on est rentré (deux séries de 2 photos, au quotidien).
+    const tard = [...ps.slice(0, 3), avec(a('2026-03-14T14:30:00', PARC), 'A'), avec(a('2026-03-14T14:40:00', PARC), 'A')];
+    expect(regles(tard)).toEqual(['sortie:4', 'maison:1']);
+    expect(regles(tard.map((p) => avec(p, 'A')))).toEqual(['maison:5']);
+  });
+
+  it('départ de voyage : le concert du soir près de la maison n’est pas la première étape du voyage', () => {
+    const ps = [...trois('2026-03-13', 20, PARC), a('2026-03-13T22:30:00', LOIN), ...[0, 1, 2].map((i) => a(`2026-03-14T1${i}:00:00`, ROME)), ...[0, 1, 2].map((i) => a(`2026-03-15T1${i}:00:00`, ROME)), chez('2026-03-16T09:00:00')];
+    expect(sans(ps)).toEqual(['voyage:10', 'maison:1']);
+    expect(regles(ps)).toEqual(['sortie:3', 'voyage:7', 'maison:1']);
+  });
+
+  it('un voyage continue malgré des jours sans photo, si l’on retrouve le même endroit', () => {
+    const ps = [...[0, 1, 2].map((i) => a(`2026-03-14T1${i}:00:00`, ROME)), ...[0, 1, 2].map((i) => a(`2026-03-17T1${i}:00:00`, ROME)), chez('2026-03-19T09:00:00')];
+    expect(sans(ps)).toEqual(['sortie:3', 'sortie:3', 'maison:1']);
+    expect(regles(ps)).toEqual(['voyage:6', 'maison:1']);
+  });
+
+  it('un endroit où l’on revient souvent par petites séries fait un seul dossier, à nommer une fois', () => {
+    const ps = [1, 8, 15, 22, 29].flatMap((j) => [a(`2026-03-${String(j).padStart(2, '0')}T17:00:00`, PARC), a(`2026-03-${String(j).padStart(2, '0')}T17:05:00`, PARC)]);
+    expect(Object.keys(chemins(arborescence(base(ps, [MAISON]), nomDe)))).toHaveLength(5);
+    expect(chemins(arborescence(decouper(ps, [MAISON]), nomDe))).toEqual({ Lieu_habituel_1: 10 });
+    // Quatre jours seulement : pas un lieu habituel, et des séries de 2 photos vont au quotidien.
+    expect(regles(ps.slice(0, 8))).toEqual(['maison:8']);
+  });
+
+  it('calendrier : deux occasions le même jour, à l’heure près, font deux sorties', () => {
+    const ps = [...[0, 1, 2].map((i) => a(`2026-03-14T16:3${i}:00`, PARC)), ...[0, 1, 2].map((i) => a(`2026-03-14T19:0${i}:00`, VOISIN))];
+    const cours = evt('Cours', '2026-03-14T16:00:00', '2026-03-14T18:00:00');
+    const souper = evt('Souper', '2026-03-14T18:30:00', '2026-03-14T21:30:00');
+    expect(regles(ps)).toEqual(['sortie:6']);
+    expect(regles(ps, [cours, souper])).toEqual(['sortie:3', 'sortie:3']);
+    // Une journée entière d'un seul jour couvre les deux ; un événement de trois jours (l'agenda de quelqu'un d'autre) non.
+    expect(regles(ps, [cours, souper, evt('Fête du village', '2026-03-14', '2026-03-14', true)])).toEqual(['sortie:6']);
+    expect(regles(ps, [cours, souper, evt('X travaille', '2026-03-13', '2026-03-15', true)])).toEqual(['sortie:3', 'sortie:3']);
+    // Un seul événement à l'heure : rien ne dit que ce sont deux occasions.
+    expect(regles(ps, [cours])).toEqual(['sortie:6']);
+  });
+
+  it('calendrier : une fête d’un jour à la maison a son dossier dès 4 photos', () => {
+    const ps = [chez('2026-03-02T08:00:00'), chez('2026-03-20T08:00:00'), ...[0, 1, 2, 3].map((i) => chez(`2026-03-14T15:0${i}:00`))];
+    expect(regles(ps)).toEqual(['maison:6']);
+    const d = decouper(ps, [MAISON], O(), [evt('Anniversaire de Lea', '2026-03-14', '2026-03-14', true)]);
+    expect(d.morceaux.map((m) => `${m.sorte}:${m.photos.length}${m.journee ? ':journée' : ''}`)).toEqual(['maison:2', 'maison:4:journée']);
+    expect(d.journal).toEqual({ 'fêtes à la maison isolées par le calendrier': 1 });
   });
 });
 
@@ -392,7 +487,7 @@ describe('application au plan', () => {
     { id: 'Juillet/c.jpg', nom: 'c.jpg', date: '2026-07-13T10:00:00', gps: { lat: 14.02, lon: 99.53 } },
     { id: 'Juillet/flou.jpg', nom: 'IMG_0004.jpg', date: '2026-07-13T11:00:00' },
   ];
-  const tri = (bangkok = 'Bangkok') => arborescence(decouper(ps, []), (lat) => (lat < 13.9 ? bangkok : 'Kanchanaburi'));
+  const tri = (bangkok = 'Bangkok') => arborescence(base(ps, []), (lat) => (lat < 13.9 ? bangkok : 'Kanchanaburi'));
   const aTrier = new Set(['a.jpg', 'Juillet/b.jpg', 'Juillet/c.jpg', 'Juillet/flou.jpg']);
   const ou = (plan: Plan, id: string) => {
     const f = plan.fichiers.get(id)!;
@@ -498,7 +593,7 @@ describe('vidéos rangées avec les photos du même moment (§ 12)', () => {
       { id: 'x/v1.mp4', categorie: 'video', date: '2026-03-14T11:00:00', origineDate: 'exif' },
       { id: 'x/p2.jpg', categorie: 'photo', date: '2026-02-01T10:00:00', origineDate: 'fichier' },
     ]);
-    expect(chemins(arborescenceComplete(e, decouper(e.photos, [MAISON]), nomDe, O()))).toEqual({ 'Parc_14.03.26': 2, _sans_date: 1 });
+    expect(chemins(arborescenceComplete(e, base(e.photos, [MAISON]), nomDe, O()))).toEqual({ 'Parc_14.03.26': 2, _sans_date: 1 });
   });
 });
 

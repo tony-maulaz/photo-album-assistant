@@ -49,11 +49,13 @@
 //                                ceux qui commencent par « _ » ou « . », et ceux dont le
 //                                nom commence par BESTOF ou Best-Of
 //                                (des copies : elles compteraient deux fois)
-//   --variante actuel|trois|cinq|durci|toutes
-//                                « actuel » : l'application telle quelle. Les
-//                                autres demandent `tri_durci.ts` à côté du script
-//                                (prototype : ses 3 règles les plus payantes, les 5,
-//                                ou toutes) ; par défaut : toutes si présent
+//   --variante ancien|actuel|trois|cinq|durci|toutes
+//                                « actuel » : l'application telle quelle (avec les
+//                                règles portées en décembre 2026) ; « ancien » :
+//                                l'application, ces règles éteintes. Les autres
+//                                demandent `tri_durci.ts` à côté du script (le
+//                                prototype d'où viennent ces règles : ses 3 plus
+//                                payantes, les 5, ou toutes) ; par défaut : toutes
 //   --anonyme                    remplace les noms de dossiers par des numéros
 //                                dans les résultats (pour les partager)
 //   --sans-cache                 relit l'EXIF même si `lecture.json` existe
@@ -440,9 +442,9 @@ async function principal() {
   const { lireExif } = await import('app:navigateur/exif');
   const { decalageAppareil, appliquerDecalage, minutesDecalage } = await import('app:lib/appareils');
   const prototype = existsSync(join(ici, 'tri_durci.ts')) ? await import(pathToFileURL(join(ici, 'tri_durci.ts')).href) : null;
-  const variantes = (o.variante ?? (prototype ? 'toutes' : 'actuel')) === 'toutes' ? ['actuel', 'trois', 'cinq', 'durci'] : [o.variante ?? 'actuel'];
-  if (variantes.some((v) => !['actuel', 'trois', 'cinq', 'durci'].includes(v))) throw new Error('--variante : actuel, trois, cinq, durci ou toutes.');
-  if (variantes.some((v) => v !== 'actuel') && !prototype) throw new Error('Les variantes « trois », « cinq » et « durci » demandent le fichier tri_durci.ts à côté de ce script.');
+  const variantes = (o.variante ?? 'toutes') === 'toutes' ? ['ancien', 'actuel', ...(prototype ? ['trois', 'cinq', 'durci'] : [])] : [o.variante];
+  if (variantes.some((v) => !['ancien', 'actuel', 'trois', 'cinq', 'durci'].includes(v))) throw new Error('--variante : ancien, actuel, trois, cinq, durci ou toutes.');
+  if (variantes.some((v) => v !== 'actuel' && v !== 'ancien') && !prototype) throw new Error('Les variantes « trois », « cinq » et « durci » demandent le fichier tri_durci.ts à côté de ce script.');
 
   // --- Configuration : maison, lieux connus, calendriers --------------------------------------------------
   const lieux = [];
@@ -552,7 +554,7 @@ async function principal() {
 
   // --- Modes « vrac » et « essai de rattachement » : pas de comparaison au rangement réel -------------------
   if (o.vrac || o.essaiRattachement) {
-    const decouper = (ps) => (prototype ? prototype.decouperDurci(ps, lieux, options, { ...prototype.TOUS, calendrier: evts.length > 0 }, evts) : tri.decouper(ps, lieux, options));
+    const decouper = (ps) => tri.decouper(ps, lieux, options, evts);
     const hautDe = (id) => id.split('/')[0];
     const L = [];
     const dire = (x = '') => L.push(x);
@@ -575,7 +577,7 @@ async function principal() {
       const groupes = groupesHaut(arbre, parId);
       const rejoint = rattacher(groupes, existants);
       const tailles = [...groupes.values()].map((g) => g.photos.length);
-      dire(`Tri du vrac — ${new Date().toISOString().slice(0, 16).replace('T', ' ')} — ${prototype ? 'prototype durci' : 'tri actuel'}`);
+      dire(`Tri du vrac — ${new Date().toISOString().slice(0, 16).replace('T', ' ')} — tri de l’application`);
       dire(`Dossier lu (jamais modifié) : ${o.anonyme ? '(masqué)' : source}`);
       dire(`${vrac.length} photos en vrac à la racine ; ${existants.length} dossiers déjà faits (${photos.length - vrac.length} photos), laissés tels quels.`);
       dire(`${groupes.size} dossiers proposés : ${tailles.filter((n) => n < 5).length} de moins de 5 photos, ${tailles.filter((n) => n >= 5 && n < 20).length} de 5 à 19, ${tailles.filter((n) => n >= 20 && n < 100).length} de 20 à 99, ${tailles.filter((n) => n >= 100).length} de 100 et plus.`);
@@ -631,7 +633,7 @@ async function principal() {
       }
     }
     const pc = (x) => `${((100 * x) / vrac.length).toFixed(0)} %`;
-    dire(`Essai de rattachement — ${new Date().toISOString().slice(0, 16).replace('T', ' ')} — ${prototype ? 'prototype durci' : 'tri actuel'}`);
+    dire(`Essai de rattachement — ${new Date().toISOString().slice(0, 16).replace('T', ' ')} — tri de l’application`);
     dire(`${existants.length} dossiers d'au moins 6 photos horodatées ; une photo sur deux remise en vrac : ${vrac.length} photos à replacer.`);
     dire(`Le tri en fait ${groupes.size} dossiers, dont ${rejoint.size} rejoignent un dossier déjà fait.`);
     dire(`Photos qui retrouvent leur dossier : ${bon} (${pc(bon)}) ; envoyées dans un autre dossier : ${faux} (${pc(faux)}) ; laissées dans un nouveau dossier : ${non} (${pc(non)}).`);
@@ -653,7 +655,7 @@ async function principal() {
   const etiquettesDe = {};
   for (const v of variantes) {
     const t0 = performance.now();
-    const d = v === 'actuel' ? tri.decouper(photos, lieux, options) : prototype.decouperDurci(photos, lieux, options, v === 'trois' ? prototype.TROIS : v === 'cinq' ? prototype.CINQ : { ...prototype.TOUS, calendrier: evts.length > 0 }, evts);
+    const d = v === 'actuel' ? tri.decouper(photos, lieux, options, evts) : v === 'ancien' ? tri.decouper(photos, lieux, options, evts, tri.AUCUNE_REGLE) : prototype.decouperDurci(photos, lieux, options, v === 'trois' ? prototype.TROIS : v === 'cinq' ? prototype.CINQ : { ...prototype.TOUS, calendrier: evts.length > 0 }, evts);
     const arbre = tri.arborescence(d, () => null, options, evts);
     const e = etiquettes(arbre);
     etiquettesDe[v] = e;

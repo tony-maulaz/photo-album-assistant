@@ -23,7 +23,7 @@ const recue = (j) => ({ id: `p${String(++no).padStart(4, '0')}`, nom: `IMG-2025$
 const noms = (d, evts = []) => tri.arborescence(d, () => 'Commune', o, evts).map((x) => `${x.chemin.join('/')} (${x.photos.length})`).join(' | ');
 function cas(titre, photos, lieux = LIEUX, evts = []) {
   console.log(`\n${titre}`);
-  console.log(`  application : ${noms(tri.decouper(photos, lieux, o), evts)}`);
+  console.log(`  application : ${noms(tri.decouper(photos, lieux, o, [], tri.AUCUNE_REGLE), evts)}`);
   const d = decouperDurci(photos, lieux, o, { ...TOUS, calendrier: evts.length > 0 }, evts);
   console.log(`  prototype   : ${noms(d, evts)}`);
 }

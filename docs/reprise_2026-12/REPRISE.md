@@ -4,9 +4,11 @@
 personne ou par une nouvelle session de Claude Code (qui n'aura ni la mémoire
 ni le dossier temporaire de la session du 8 décembre 2026).
 
-Presque rien n'a été codé dans l'application (une correction de bogue, section 8). Cette branche ne contient que de la documentation : ce
-fichier, les rapports d'analyse (`rapports/`), quelques scripts d'essai
-(`scripts/`) et les demandes du jour dans `docs/ux/DEMANDES.md`.
+Dans l'application, seul le tri automatique a changé (section 4 ter) ; les
+trois écrans de la section 4 ne sont pas codés. Le reste de cette branche est
+de la documentation : ce fichier, les rapports d'analyse (`rapports/`), des
+scripts d'essai (`scripts/`) et les demandes du jour dans
+`docs/ux/DEMANDES.md`.
 
 ## 0. Mode de travail pendant la reprise
 
@@ -593,13 +595,42 @@ Limites : les seuils (500 m, une heure, 30 km, la moitié des photos) ne sont
 réglés que sur ces trois années d'une seule famille ; la règle des deux
 occasions dépend d'un calendrier tenu à l'heure.
 
+### Portage dans l'application (13 décembre)
+
+Les règles du prototype sont dans `decouper()` de `app/src/lib/tri.ts`
+(`ReglesTri`, toutes allumées par défaut ; `AUCUNE_REGLE` rend le découpage
+d'avant, pour mesurer et pour les tests de la mécanique de base). Ne sont pas
+portées : « images sans heure à part » (sans effet utile, voir plus haut) et
+la maison trouvée toute seule (l'application la demande).
+
+- `decouper(photos, lieux, options, evts, regles)` reçoit le calendrier ; une
+  photo du tri porte le modèle de son appareil ; le résultat a un `journal`
+  (combien de fois chaque règle a joué), utile pour dire un jour « ici je ne
+  suis pas sûr ».
+- Un lieu habituel trouvé par le tri s'appelle `Lieu_habituel_1` (ou
+  `Usual_place_1`) en attendant d'être nommé.
+- Vérifié photo par photo sur 2024 et 2025 : l'application range exactement
+  comme le prototype (mêmes chiffres que le tableau ci-dessus). Dans
+  `mesurer_tri.mjs`, « actuel » est désormais l'application avec ses règles et
+  « ancien » l'application règles éteintes.
+- Tests : dix tests des règles ajoutés (`app/tests/tri.test.ts`) ; les tests
+  d'avant portent sur la mécanique de base, règles éteintes. 623 tests
+  passent, types et build aussi.
+- Essais dans Chromium, avec les photos de référence copiées dans
+  `tests/photos_reelles/` : `essai_vrac.mjs` (323 vérifications) et
+  `essai_application.mjs` (134) passent.
+
 ### Suite
 
-Porter dans `app/src/lib/tri.ts`, avec leurs tests : la taille minimale, les
-deux appareils, les lieux habituels, le départ de voyage, les deux occasions
-et le rattachement aux dossiers existants (qui touche aussi le plan et
-l'écran « Votre année »). Puis essayer le choix de l'entrée du calendrier par
-un appel réel à l'IA, coût mesuré, avec l'accord de l'utilisatrice.
+- **Rattachement aux dossiers déjà faits** dans l'application : la règle est
+  dans `mesurer_tri.mjs` (`rattacher()`), pas encore dans le plan ni à
+  l'écran. L'application sait déjà « ranger seulement les nouvelles photos »
+  sans toucher aux dossiers faits : c'est là qu'il se branche.
+- Les étapes d'un voyage (niveau fin), point faible inchangé.
+- Le choix de l'entrée du calendrier par un appel réel à l'IA, coût mesuré,
+  avec l'accord de l'utilisatrice.
+- `docs/SPEC_APP.md` et `docs/DECISIONS.md` ne décrivent pas ces règles : à
+  récrire à la fin de la reprise (section 0).
 
 ## 5. Impression
 
@@ -693,7 +724,8 @@ la forme choisie. Relevés par `gardien-demandes` le 08.12.2026.
 - **Corrigé le 11.12** : un fichier de messagerie (`VID-20251220-WA0011.jpg`,
   `FB_IMG_…`, `…-WA0003`) passait pour un fichier nommé à la main et donnait
   son nom à un dossier (`GENERIQUES` dans `app/src/lib/tri.ts`, test ajouté).
-  C'est la seule modification de l'application sur cette branche.
+  Avec le portage des règles du tri (section 4 ter), ce sont les seules
+  modifications de l'application sur cette branche.
 
 ## 9. La suite, sur l'ordinateur qui a les photos
 

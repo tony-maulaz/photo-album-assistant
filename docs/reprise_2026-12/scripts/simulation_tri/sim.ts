@@ -1,5 +1,5 @@
 // Simulation d'une année synthétique : lecture seule des fonctions de app/src/lib/tri.ts.
-import { decouper, arborescence, OPTIONS_TRI_DEFAUT, type PhotoTri } from '/home/tony/photo-album-assistant/app/src/lib/tri.ts';
+import { AUCUNE_REGLE, decouper, arborescence, OPTIONS_TRI_DEFAUT, type PhotoTri } from '/home/tony/photo-album-assistant/app/src/lib/tri.ts';
 
 let graine = 12345;
 const alea = () => ((graine = (graine * 1664525 + 1013904223) >>> 0) / 2 ** 32);
@@ -78,7 +78,7 @@ const lieux = (rayon: number, avecGP: boolean) => [
 ];
 
 function bilan(titre: string, l: ReturnType<typeof lieux>, o = OPTIONS_TRI_DEFAUT) {
-  const d = decouper(photos, l as never, o);
+  const d = decouper(photos, l as never, o, [], AUCUNE_REGLE);
   const a = arborescence(d, () => 'Commune', o);
   const tailles = a.map((x) => x.photos.length);
   const sortes = { voyage: 0, sortie: 0, maison: 0, sans_lieu: 0 } as Record<string, number>;
