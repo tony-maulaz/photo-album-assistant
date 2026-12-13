@@ -53,6 +53,11 @@ describe('briques du script 01', () => {
     expect(nomDescriptif('PXL_20250704_123456.jpg')).toBeNull();
     expect(nomDescriptif('Screenshot_20250704-123456.png')).toBeNull();
     expect(nomDescriptif('abc.jpg')).toBeNull();
+    // Fichiers de messagerie : « VID-…-WA0011 » donnait son nom à un dossier (essai sur de vraies photos, 11.12.2026).
+    expect(nomDescriptif('VID-20251220-WA0011.jpg')).toBeNull();
+    expect(nomDescriptif('VID-20251220-WA0011(1)(1).jpg')).toBeNull();
+    expect(nomDescriptif('FB_IMG_1736012345678.jpg')).toBeNull();
+    expect(nomDescriptif('Souvenir-WA0003.jpg')).toBeNull();
   });
 
   it('nom dominant : le plus fréquent, puis le plus long', () => {

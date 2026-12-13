@@ -81,6 +81,9 @@ export function sanitize(nom: string): string {
 /** Noms générés par les appareils et applications : ils ne décrivent rien (script 01). */
 const GENERIQUES = [
   /^img[-_ ]?\d+/,
+  /^vid[-_ ]?\d+/,
+  /^fb_img/,
+  /[-_]wa\d{3,}$/,
   /^dsc[nf]?[-_ ]?\d+/,
   /^dscf?\d+/,
   /^pxl[-_ ]?\d+/,

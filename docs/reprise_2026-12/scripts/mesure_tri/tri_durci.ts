@@ -38,10 +38,14 @@ export interface Durcissements {
   lieuxRecurrents: boolean;
   /** Calendrier : un événement de 4 jours au plus réunit les sorties prises pendant lui au même endroit ; une fête à la maison (événement d'un jour au plus, 4 photos) a son dossier. */
   calendrier: boolean;
+  /** Avec [sautLieu] : un saut qui franchit la distance de voyage coupe même s'il n'y a qu'une photo d'un côté (concert le soir près de la maison, puis une photo sur la route du départ). */
+  departVoyage: boolean;
+  /** Calendrier : deux moments d'une même sortie, à plus de 500 m l'un de l'autre, pris pendant deux événements à l'heure différents (manège l'après-midi, souper le soir), font deux sorties, sauf si un événement « journée entière » d'un seul jour les couvre tous les deux. La même règle coupe à l'intérieur d'un moment, à une pause d'une heure. */
+  occasions: boolean;
 }
 
-export const AUCUN: Durcissements = { domicileAuto: false, messagerie: false, voisinage: false, deuxAppareils: false, presMaison: false, suiteSansGps: false, sautLieu: false, jourSansPhoto: false, tailleMin: false, lieuxRecurrents: false, calendrier: false };
-export const TOUS: Durcissements = { domicileAuto: true, messagerie: 'mois', voisinage: true, deuxAppareils: true, presMaison: true, suiteSansGps: true, sautLieu: true, jourSansPhoto: true, tailleMin: true, lieuxRecurrents: true, calendrier: true };
+export const AUCUN: Durcissements = { domicileAuto: false, messagerie: false, voisinage: false, deuxAppareils: false, presMaison: false, suiteSansGps: false, sautLieu: false, jourSansPhoto: false, tailleMin: false, lieuxRecurrents: false, calendrier: false, departVoyage: false, occasions: false };
+export const TOUS: Durcissements = { domicileAuto: true, messagerie: 'mois', voisinage: true, deuxAppareils: true, presMaison: true, suiteSansGps: true, sautLieu: true, jourSansPhoto: true, tailleMin: true, lieuxRecurrents: true, calendrier: true, departVoyage: true, occasions: true };
 /** Les trois plus payants d'après la sélection gloutonne de `glouton.mjs` (trois tirages) : taille minimale, images de messagerie à part, deux appareils. */
 export const TROIS: Durcissements = { ...AUCUN, tailleMin: true, messagerie: 'mois', deuxAppareils: true };
 /** Les cinq premiers de la même sélection : + lieux récurrents, + petites sorties près de la maison. */
@@ -65,6 +69,9 @@ export const SEUILS = {
   grosSansGps: 5,
   sautKm: 15,
   sautMin: 30,
+  occasionsKm: 0.5,
+  occasionsMaxH: 12,
+  occasionsPauseMin: 60,
 };
 
 // --- constantes et outils internes de tri.ts, recopiés tels quels (non exportés là-bas) -------------------
@@ -227,6 +234,27 @@ export function decouperDurci(photos: PhotoD[], lieux: LieuConnu[], o: OptionsTr
     });
   }
 
+  // [occasions] Événements à l'heure et journées entières du calendrier, pour un groupe de photos.
+  const utilesOcc = d.occasions ? evenementsUtiles(evts) : [];
+  const aLHeure = utilesOcc.filter((e) => !e.journee && dureeEvenement(e) <= SEUILS.occasionsMaxH * 3600);
+  // Une journée entière d'UN jour (« Journée à Lausanne ») couvre les deux ; sur plusieurs jours, c'est souvent l'agenda de quelqu'un d'autre (« X travaille », 3 jours), qui ne dit rien de la sortie.
+  const journees = utilesOcc.filter((e) => e.journee && dureeEvenement(e) <= 86_400);
+  const pendantPhotos = (ps: PhotoD[], e: EvenementCalendrier) => ps.filter((p) => prisePendant(e, p.date!)).length * 2 >= ps.length;
+  const cacheOcc = new Map<PhotoD[], EvenementCalendrier[]>();
+  const occasionsDe = (ps: PhotoD[]) => {
+    let x = cacheOcc.get(ps);
+    if (!x) cacheOcc.set(ps, (x = aLHeure.filter((e) => pendantPhotos(ps, e))));
+    return x;
+  };
+  /** Deux groupes de photos situées, à plus de 500 m, pris pendant des événements à l'heure différents, sans journée entière qui les couvre tous les deux. */
+  const deuxOccasions = (a: PhotoD[], b: PhotoD[]) => {
+    const [ca, cb] = [centre(a), centre(b)];
+    if (!ca || !cb || kmEntre(ca, cb) <= SEUILS.occasionsKm) return false;
+    const [ea, eb] = [occasionsDe(a), occasionsDe(b)];
+    if (!ea.length || !eb.length || ea.some((e) => eb.includes(e))) return false;
+    return !journees.some((e) => pendantPhotos(a, e) && pendantPhotos(b, e));
+  };
+
   // 1. Moments.
   const suites: PhotoD[][] = [];
   let etat: boolean | null = null;
@@ -256,7 +284,11 @@ export function decouperDurci(photos: PhotoD[], lieux: LieuConnu[], o: OptionsTr
             // Les photos sans position entre les deux vont du côté le plus proche dans le temps.
             let coupe = i;
             while (coupe - 1 > avant && instant(p.date)! - instant(suite[coupe - 1].date)! < instant(suite[coupe - 1].date)! - instant(a.date)!) coupe--;
-            if (coupe - debut >= 3 && suite.length - coupe >= 3) {
+            // [departVoyage] Le saut franchit la distance de voyage : une seule photo d'un côté suffit.
+            const franchit = d.departVoyage && !!domicile && kmEntre(a.gps!, domicile) > o.distanceVoyageKm !== kmEntre(p.gps, domicile) > o.distanceVoyageKm;
+            const assez = coupe - debut >= 3 && suite.length - coupe >= 3;
+            if (!assez && franchit && coupe > debut && coupe < suite.length) noter('départ ou retour de voyage séparé de la sortie du même soir');
+            if (assez || (franchit && coupe > debut && coupe < suite.length)) {
               decoupees.push(suite.slice(debut, coupe));
               debut = coupe;
               noter('moments coupés par un changement de lieu');
@@ -266,6 +298,29 @@ export function decouperDurci(photos: PhotoD[], lieux: LieuConnu[], o: OptionsTr
         avant = i;
       }
       decoupees.push(suite.slice(debut));
+    }
+    suites.length = 0;
+    suites.push(...decoupees);
+  }
+  // [occasions] Dans une suite dehors, une pause d'une heure avec changement d'endroit et d'événement du calendrier sépare deux moments.
+  if (d.occasions && aLHeure.length) {
+    const decoupees: PhotoD[][] = [];
+    for (const suite of suites) {
+      const segments: PhotoD[][] = [[suite[0]]];
+      for (let i = 1; i < suite.length; i++) {
+        if (instant(suite[i].date)! - instant(suite[i - 1].date)! >= SEUILS.occasionsPauseMin * 60_000) segments.push([suite[i]]);
+        else segments.at(-1)!.push(suite[i]);
+      }
+      let courant: PhotoD[][] = [segments[0]];
+      for (const seg of segments.slice(1)) {
+        const ref = [...courant].reverse().find((x) => occasionsDe(x).length);
+        if (ref && deuxOccasions(ref, seg)) {
+          decoupees.push(courant.flat());
+          courant = [seg];
+          noter('sorties du même jour séparées par le calendrier');
+        } else courant.push(seg);
+      }
+      decoupees.push(courant.flat());
     }
     suites.length = 0;
     suites.push(...decoupees);
@@ -385,7 +440,10 @@ export function decouperDurci(photos: PhotoD[], lieux: LieuConnu[], o: OptionsTr
     const memeLieu = !!(s && der && m.situe && der.situe && kmEntre(m, der) <= MEME_LIEU_KM);
     const suite = memeLieu && m.t1 - der!.t2 <= JOUR_MS && !rentre();
     const autreAppareil = d.deuxAppareils && memeLieu && m.t1 - der!.t2 <= TROU_MOMENT_H * H_MS;
-    if (suite || autreAppareil) {
+    const refOcc = d.occasions && s ? [...s.moments].reverse().find((x) => occasionsDe(x.photos).length) : undefined;
+    const occasion = (suite || autreAppareil) && !!refOcc && deuxOccasions(refOcc.photos, m.photos);
+    if (occasion) noter('sorties du même jour séparées par le calendrier');
+    if ((suite || autreAppareil) && !occasion) {
       if (!suite) noter('sortie continuée malgré des photos à la maison');
       s!.moments.push(m);
       s!.dernier = k;
@@ -413,7 +471,8 @@ export function decouperDurci(photos: PhotoD[], lieux: LieuConnu[], o: OptionsTr
       const groupes: (typeof sorties)[] = [];
       for (const s of dedans) {
         const c = centre(photosDe(s));
-        const ou = groupes.find((g) => g.every((x) => { const cx = centre(photosDe(x)); return !c || !cx || kmEntre(c, cx) <= SEUILS.kmEvenement; }));
+        // [occasions] Deux sorties que le calendrier distingue à l'heure près ne sont pas réunies par un événement plus long.
+        const ou = groupes.find((g) => g.every((x) => { const cx = centre(photosDe(x)); return (!c || !cx || kmEntre(c, cx) <= SEUILS.kmEvenement) && !(d.occasions && deuxOccasions(photosDe(x), photosDe(s))); }));
         if (ou) ou.push(s);
         else groupes.push([s]);
       }

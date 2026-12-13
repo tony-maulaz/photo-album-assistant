@@ -46,7 +46,8 @@
 // Autres options
 //   --distance-voyage KM         distance d'un voyage (50, comme l'application)
 //   --ignorer NOM[,NOM…]         sous-dossiers à ne pas lire. Sont toujours ignorés :
-//                                ceux qui commencent par « _ » ou « . », et BESTOF
+//                                ceux qui commencent par « _ » ou « . », et ceux dont le
+//                                nom commence par BESTOF ou Best-Of
 //                                (des copies : elles compteraient deux fois)
 //   --variante actuel|trois|cinq|durci|toutes
 //                                « actuel » : l'application telle quelle. Les
@@ -56,6 +57,21 @@
 //   --anonyme                    remplace les noms de dossiers par des numéros
 //                                dans les résultats (pour les partager)
 //   --sans-cache                 relit l'EXIF même si `lecture.json` existe
+//   --horodatees                 ne compare que les photos qui ont une heure. Les
+//                                images sans EXIF (reçues, déjà rangées à la main)
+//                                tirent leur jour du nom donné en les rangeant :
+//                                les compter fausse la note (essai sur 2024)
+//
+// Deux autres modes (sans comparaison au rangement réel)
+//   --vrac                       trie seulement les photos de la RACINE du dossier
+//                                (le vrai cas : une année à moitié rangée) et dit
+//                                quels dossiers proposés rejoindraient un dossier
+//                                déjà fait (mêmes jours, même région). Écrit
+//                                rapport.txt et photos.csv
+//   --essai-rattachement         mesure cette règle sur une année rangée : une
+//                                photo sur deux de chaque dossier est remise « en
+//                                vrac », triée, puis rattachée ; on compte celles
+//                                qui retrouvent leur dossier
 //   --app CHEMIN                 le dossier app/ du dépôt
 //
 // Ce qu'il écrit dans DOSSIER_RESULTATS
@@ -259,11 +275,77 @@ export function ligne(nom, c) {
 export const ENTETE = `${'variante'.padEnd(34)} dossiers  < 5 photos  1 photo coupes fusions précision rappel    F1`;
 
 // ---------------------------------------------------------------------------
+// Rattachement à des dossiers déjà faits
+// ---------------------------------------------------------------------------
+
+export const RATTACHEMENT = { part: 0.5, km: 30, joursPleins: 10, joursMaison: 3 };
+
+const kmEntrePoints = (a, b) => {
+  const f = Math.PI / 180;
+  return 6371 * Math.hypot((b.lon - a.lon) * f * Math.cos(((a.lat + b.lat) / 2) * f), (b.lat - a.lat) * f);
+};
+const mediane = (v) => [...v].sort((a, b) => a - b)[Math.floor(v.length / 2)];
+const centreDe = (photos) => {
+  const g = photos.filter((p) => p.gps);
+  return g.length ? { lat: mediane(g.map((p) => p.gps.lat)), lon: mediane(g.map((p) => p.gps.lon)) } : null;
+};
+
+/** Un dossier déjà fait, vu par ses photos : les jours où il en a (tous les jours de sa période si elle fait 10 jours au plus) et son centre. */
+export function dossierExistant(nom, photos) {
+  const jours = new Set(photos.map((p) => p.date.slice(0, 10)));
+  const tries = [...jours].sort();
+  const [du, au] = [tries[0], tries.at(-1)];
+  if ((Date.parse(au) - Date.parse(du)) / 86_400_000 <= RATTACHEMENT.joursPleins) for (let t = Date.parse(du); t <= Date.parse(au); t += 86_400_000) jours.add(new Date(t).toISOString().slice(0, 10));
+  return { nom, jours, du, au, centre: centreDe(photos), photos: photos.length };
+}
+
+/**
+ * Pour chaque dossier proposé (premier niveau) : le dossier déjà fait qu'il
+ * rejoindrait, ou rien. Il le rejoint si la moitié au moins de ses photos sont
+ * prises un jour de ce dossier et si leurs centres sont à 30 km au plus (quand
+ * les deux ont une position). Le quotidien du mois ne rejoint rien.
+ */
+export function rattacher(groupes, existants) {
+  const out = new Map();
+  for (const [cle, g] of groupes) {
+    const jours = g.photos.map((p) => p.date.slice(0, 10));
+    const duree = (Date.parse([...jours].sort().at(-1)) - Date.parse([...jours].sort()[0])) / 86_400_000;
+    if (g.sorte === 'maison' && duree > RATTACHEMENT.joursMaison) continue;
+    const c = centreDe(g.photos);
+    let meilleur = null;
+    for (const e of existants) {
+      const part = jours.filter((j) => e.jours.has(j)).length / jours.length;
+      if (part < RATTACHEMENT.part) continue;
+      // Un dossier de mois (« juillet ») ne reçoit que du quotidien, jamais une sortie.
+      if (e.mois && g.sorte !== 'maison') continue;
+      const d = c && e.centre ? kmEntrePoints(c, e.centre) : null;
+      if (d !== null && d > RATTACHEMENT.km) continue;
+      if (!meilleur || part > meilleur.part || (part === meilleur.part && (d ?? 1e9) < (meilleur.d ?? 1e9))) meilleur = { e, part, d };
+    }
+    if (meilleur) out.set(cle, meilleur);
+  }
+  return out;
+}
+
+/** Les dossiers proposés du premier niveau d'un arbre, avec leurs photos. */
+function groupesHaut(arbre, parId) {
+  const groupes = new Map();
+  for (const x of arbre) {
+    const cle = x.sorte === 'maison' ? x.chemin.join('/') : x.chemin[0];
+    const g = groupes.get(cle) ?? { sorte: x.sorte, photos: [], etapes: 0 };
+    g.photos.push(...x.photos.map((id) => parId.get(id)));
+    g.etapes++;
+    groupes.set(cle, g);
+  }
+  return groupes;
+}
+
+// ---------------------------------------------------------------------------
 // Programme
 // ---------------------------------------------------------------------------
 
 function lireArguments(argv) {
-  const o = { positionnels: [], lieux: [], calendriers: [], ignorer: [], maison: null, config: null, distance: 50, variante: null, anonyme: false, cache: true, app: null, recurrents: false };
+  const o = { positionnels: [], lieux: [], calendriers: [], ignorer: [], maison: null, config: null, distance: 50, variante: null, anonyme: false, cache: true, app: null, recurrents: false, horodatees: false, vrac: false, essaiRattachement: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     const suivant = () => {
@@ -280,6 +362,9 @@ function lireArguments(argv) {
     else if (a === '--variante') o.variante = suivant();
     else if (a === '--anonyme') o.anonyme = true;
     else if (a === '--sans-cache') o.cache = false;
+    else if (a === '--horodatees') o.horodatees = true;
+    else if (a === '--vrac') o.vrac = true;
+    else if (a === '--essai-rattachement') o.essaiRattachement = true;
     else if (a === '--app') o.app = suivant();
     else if (a === '--aide' || a === '-h' || a === '--help') o.aide = true;
     else if (a.startsWith('--')) throw new Error(`Option inconnue : ${a} (voir --aide).`);
@@ -302,7 +387,7 @@ async function lister(racine, ignorer) {
     for (const e of (await readdir(dossier, { withFileTypes: true })).sort((a, b) => a.name.localeCompare(b.name))) {
       const r = rel ? `${rel}/${e.name}` : e.name;
       if (e.isDirectory()) {
-        if (e.name.startsWith('_') || e.name.startsWith('.') || ignorer.has(e.name.toLowerCase())) ignores.push(r);
+        if (e.name.startsWith('_') || e.name.startsWith('.') || /^best[-_ ]?of/i.test(e.name) || ignorer.has(e.name.toLowerCase())) ignores.push(r);
         else await visiter(join(dossier, e.name), r);
       } else if (e.isFile()) fichiers.push(r);
     }
@@ -439,15 +524,17 @@ async function principal() {
     a.n++;
     if (gps) a.gps++;
     parAppareil.set(appareil ?? '(inconnu)', a);
-    if (!e.chemin.includes('/')) {
-      aLaRacine.push(e.chemin);
-      continue;
-    }
+    const racine = !e.chemin.includes('/');
+    if (racine) aLaRacine.push(e.chemin);
+    if (racine && !o.vrac) continue;
     if (origine === 'fichier') {
       sansDate.push(e.chemin);
       continue;
     }
-    if (date.length <= 10) auJour++;
+    if (date.length <= 10) {
+      auJour++;
+      if (o.horodatees) continue;
+    }
     photos.push({ id: e.chemin, nom: e.chemin.split('/').pop(), date, ...(gps ? { gps } : {}), ...(appareil ? { appareil } : {}) });
   }
   if (!photos.length) throw new Error('Aucune photo datée dans des sous-dossiers : rien à comparer.');
@@ -462,6 +549,99 @@ async function principal() {
   }
   const domicile = lieux.find((l) => l.domicile) ?? null;
   const options = { ...tri.OPTIONS_TRI_DEFAUT, distanceVoyageKm: o.distance };
+
+  // --- Modes « vrac » et « essai de rattachement » : pas de comparaison au rangement réel -------------------
+  if (o.vrac || o.essaiRattachement) {
+    const decouper = (ps) => (prototype ? prototype.decouperDurci(ps, lieux, options, { ...prototype.TOUS, calendrier: evts.length > 0 }, evts) : tri.decouper(ps, lieux, options));
+    const hautDe = (id) => id.split('/')[0];
+    const L = [];
+    const dire = (x = '') => L.push(x);
+    const ecrire = async (csvLignes) => {
+      console.log(L.join('\n'));
+      await writeFile(join(resultatsReel, 'rapport.txt'), `${L.join('\n')}\n`);
+      if (csvLignes) await writeFile(join(resultatsReel, 'photos.csv'), `${csvLignes.join('\n')}\n`);
+      console.log(`Résultats écrits dans ${resultatsReel}`);
+    };
+    const csv = (x) => `"${String(x ?? '').replaceAll('"', '""')}"`;
+    if (o.vrac) {
+      const vrac = photos.filter((p) => !p.id.includes('/'));
+      const ranges = new Map();
+      for (const p of photos) if (p.id.includes('/')) ranges.set(hautDe(p.id), [...(ranges.get(hautDe(p.id)) ?? []), p]);
+      const existants = [...ranges].map(([nom, ps]) => ({ ...dossierExistant(nom, ps), mois: tri.estDossierMois(nom) }));
+      if (!vrac.length) throw new Error('Aucune photo datée à la racine : rien à trier.');
+      const parId = new Map(vrac.map((p) => [p.id, p]));
+      const d = decouper(vrac);
+      const arbre = tri.arborescence(d, () => null, options, evts);
+      const groupes = groupesHaut(arbre, parId);
+      const rejoint = rattacher(groupes, existants);
+      const tailles = [...groupes.values()].map((g) => g.photos.length);
+      dire(`Tri du vrac — ${new Date().toISOString().slice(0, 16).replace('T', ' ')} — ${prototype ? 'prototype durci' : 'tri actuel'}`);
+      dire(`Dossier lu (jamais modifié) : ${o.anonyme ? '(masqué)' : source}`);
+      dire(`${vrac.length} photos en vrac à la racine ; ${existants.length} dossiers déjà faits (${photos.length - vrac.length} photos), laissés tels quels.`);
+      dire(`${groupes.size} dossiers proposés : ${tailles.filter((n) => n < 5).length} de moins de 5 photos, ${tailles.filter((n) => n >= 5 && n < 20).length} de 5 à 19, ${tailles.filter((n) => n >= 20 && n < 100).length} de 20 à 99, ${tailles.filter((n) => n >= 100).length} de 100 et plus.`);
+      dire(`${rejoint.size} rejoindraient un dossier déjà fait (${[...rejoint.keys()].reduce((n, k) => n + groupes.get(k).photos.length, 0)} photos).`);
+      if (d.journal) dire(`Règles ajoutées : ${Object.entries(d.journal).map(([k, n]) => `${k} (${n})`).join(' ; ')}`);
+      dire('');
+      const tries = [...groupes].sort((a, b) => a[1].photos.map((p) => p.date).sort()[0].localeCompare(b[1].photos.map((p) => p.date).sort()[0]));
+      let n = 0;
+      const numero = new Map();
+      for (const [cle, g] of tries) {
+        numero.set(cle, ++n);
+        const j = g.photos.map((p) => p.date.slice(0, 10)).sort();
+        const r = rejoint.get(cle);
+        dire(`${String(g.photos.length).padStart(5)}  ${j[0]}${j.at(-1) !== j[0] ? ` → ${j.at(-1).slice(5)}` : '        '}  ${(o.anonyme ? `proposé n° ${n}` : cle).padEnd(40)}${g.etapes > 1 ? ` [${g.etapes} étapes]` : ''}${r ? `  ⇢ rejoint ${o.anonyme ? 'un dossier existant' : `« ${r.e.nom} »`} (${Math.round(100 * r.part)} % des photos sur ses jours${r.d !== null ? `, à ${r.d.toFixed(0)} km` : ''})` : ''}`);
+      }
+      const fin = etiquettes(arbre).fin;
+      const haut = etiquettes(arbre).haut;
+      const lignes = [['photo', 'date', 'position', 'appareil', 'dossier_propose', 'rejoint'].join(';')];
+      vrac.forEach((p, i) => lignes.push([o.anonyme ? `photo_${i + 1}` : p.id, p.date, p.gps ? 'oui' : 'non', p.appareil ?? '', o.anonyme ? `proposé n° ${numero.get(haut.get(p.id))}` : (fin.get(p.id) ?? ''), o.anonyme ? (rejoint.has(haut.get(p.id)) ? 'oui' : '') : (rejoint.get(haut.get(p.id))?.e.nom ?? '')].map(csv).join(';')));
+      await ecrire(lignes);
+      return;
+    }
+    // Essai : une photo horodatée sur deux de chaque dossier du premier niveau est remise « en vrac ».
+    const parDossier = new Map();
+    for (const p of photos) if (p.date.length > 10) parDossier.set(hautDe(p.id), [...(parDossier.get(hautDe(p.id)) ?? []), p]);
+    const vrac = [];
+    const existants = [];
+    for (const [nom, ps] of parDossier) {
+      ps.sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
+      if (ps.length < 6) continue;
+      vrac.push(...ps.filter((_, i) => i % 2 === 1));
+      existants.push({ ...dossierExistant(nom, ps.filter((_, i) => i % 2 === 0)), mois: tri.estDossierMois(nom) });
+    }
+    const parId = new Map(vrac.map((p) => [p.id, p]));
+    const d = decouper(vrac);
+    const arbre = tri.arborescence(d, () => null, options, evts);
+    const groupes = groupesHaut(arbre, parId);
+    const rejoint = rattacher(groupes, existants);
+    let bon = 0;
+    let faux = 0;
+    let non = 0;
+    const erreurs = new Map();
+    for (const [cle, g] of groupes) {
+      const r = rejoint.get(cle);
+      for (const p of g.photos) {
+        if (!r) non++;
+        else if (r.e.nom === hautDe(p.id)) bon++;
+        else {
+          faux++;
+          const k = `${hautDe(p.id)} → ${r.e.nom}`;
+          erreurs.set(k, (erreurs.get(k) ?? 0) + 1);
+        }
+      }
+    }
+    const pc = (x) => `${((100 * x) / vrac.length).toFixed(0)} %`;
+    dire(`Essai de rattachement — ${new Date().toISOString().slice(0, 16).replace('T', ' ')} — ${prototype ? 'prototype durci' : 'tri actuel'}`);
+    dire(`${existants.length} dossiers d'au moins 6 photos horodatées ; une photo sur deux remise en vrac : ${vrac.length} photos à replacer.`);
+    dire(`Le tri en fait ${groupes.size} dossiers, dont ${rejoint.size} rejoignent un dossier déjà fait.`);
+    dire(`Photos qui retrouvent leur dossier : ${bon} (${pc(bon)}) ; envoyées dans un autre dossier : ${faux} (${pc(faux)}) ; laissées dans un nouveau dossier : ${non} (${pc(non)}).`);
+    if (faux && !o.anonyme) {
+      dire('Erreurs les plus fréquentes (vrai dossier → dossier rejoint) :');
+      for (const [k, n] of [...erreurs].sort((a, b) => b[1] - a[1]).slice(0, 12)) dire(`  ${String(n).padStart(4)}  ${k}`);
+    }
+    await ecrire(null);
+    return;
+  }
 
   // --- Le rangement réel ------------------------------------------------------------------------------------
   const vraiFin = new Map(photos.map((p) => [p.id, p.id.slice(0, p.id.lastIndexOf('/'))]));

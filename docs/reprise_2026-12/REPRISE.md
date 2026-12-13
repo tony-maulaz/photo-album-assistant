@@ -4,7 +4,7 @@
 personne ou par une nouvelle session de Claude Code (qui n'aura ni la mémoire
 ni le dossier temporaire de la session du 8 décembre 2026).
 
-Rien n'a été codé. Cette branche ne contient que de la documentation : ce
+Presque rien n'a été codé dans l'application (une correction de bogue, section 8). Cette branche ne contient que de la documentation : ce
 fichier, les rapports d'analyse (`rapports/`), quelques scripts d'essai
 (`scripts/`) et les demandes du jour dans `docs/ux/DEMANDES.md`.
 
@@ -408,8 +408,198 @@ node ../docs/reprise_2026-12/scripts/mesure_tri/mesurer_tri.mjs \
 ```
 
 Non essayé : HEIC, gros volumes, Windows. L'auteur prévoit de fournir les
-années 2024 et 2025 rangées par l'utilisatrice : c'est la prochaine mesure à
-faire, avant de porter quoi que ce soit dans `tri.ts`.
+années 2024 et 2025 rangées par l'utilisatrice : mesure faite les 10 et 11
+décembre, voir la section 4 ter.
+
+## 4 ter. Mesures et essais sur de vraies années (10 et 11 décembre)
+
+Faits sur l'ordinateur qui a les photos. Les dossiers de photos, le
+calendrier et les résultats sont hors du dépôt ; aucun nom de personne ni de
+lieu privé n'est repris ici. Les seuls dossiers utilisés, à la demande de
+l'auteur : l'année 2024 rangée, sa copie pour l'album, 2025 et 2026.
+
+### Ce que sont les dossiers
+
+- **2024** est entièrement rangée à la main : 105 dossiers de premier niveau,
+  3 654 photos comparables. **2025 et 2026 sont à moitié rangées** : des
+  dossiers déjà faits et nommés, et le reste en vrac à la racine (1 258 photos
+  en 2025, 2 378 en 2026). C'est la vraie situation de départ de l'outil.
+- **La copie « album » de 2024 n'est pas la sélection de l'album** : 88 % des
+  photos y sont (431 retirées sur 3 561), presque toutes les vidéos sont
+  enlevées, 93 dossiers sur 108 sont repris tels quels. Les retraits se
+  concentrent sur une quinzaine de dossiers trop fournis. La sélection photo
+  par photo se fait donc pendant la mise en pages, chez l'imprimeur : **il
+  n'existe pas de dossier témoin pour mesurer une présélection**.
+- Le dossier des préférées est rangé **par personne** (un sous-dossier par
+  membre de la famille) et ne contient que des copies.
+- Une copie depuis Windows laisse des fichiers parasites (un
+  `:Zone.Identifier` par photo, des `.db`) : l'outil doit les ignorer, sinon
+  ils doublent les comptes et entrent dans le bilan.
+- Aucun HEIC dans ces trois années ; 97 % des photos de 2026 ont une position.
+
+### Le tri mesuré contre le rangement réel
+
+`mesurer_tri.mjs`, niveau haut (un voyage compte pour un dossier) :
+
+| Année | Dossiers réels | Variante | Dossiers proposés | Moins de 5 photos | Accord (F1) |
+|---|---|---|---|---|---|
+| 2024 | 105 | actuel | 157 | 59 | 0,90 |
+| | | trois règles | 116 | 22 | 0,76 |
+| | | toutes | 115 | 19 | 0,75 |
+| 2025 (partie rangée) | 61 | actuel | 96 | 37 | 0,91 |
+| | | trois règles | 79 | 17 | 0,90 |
+| | | toutes | 78 | 14 | 0,90 |
+| 2026 (partie rangée) | 12 | actuel | 21 | 10 | 1,00 |
+| | | toutes | 15 | 5 | 1,00 |
+
+- **Le tri actuel coupe trop, sur du réel aussi** : une fois et demie le
+  nombre de dossiers réels, et la plupart de ses petits dossiers sont des
+  morceaux d'une sortie plus grosse (48 sur 59 en 2024, 35 sur 37 en 2025).
+  L'utilisatrice, elle, fait peu de petits dossiers (5 à 14 %).
+- **La chute du prototype en 2024 est un effet de la mesure.** 963 photos
+  (26 %) n'ont aucun EXIF : reçues d'autres personnes, elle les avait déjà
+  rangées dans la sortie du jour. La règle « images sans heure à part » les
+  renvoie dans un dossier du mois. Sur les seules photos horodatées, le
+  prototype fait jeu égal (0,88 contre 0,88) avec trois fois moins de petits
+  dossiers (20 au lieu de 61). **Pour noter le tri, mesurer sur les photos
+  horodatées.**
+- Les étapes d'un voyage restent le point faible (niveau fin : 0,61 sur 2026,
+  0,69 avec le prototype complet).
+- Le calendrier couvre bien les sorties : en 2024, 63 dossiers réels d'au
+  moins 5 photos sur 78 ont un événement qui couvre la moitié de leurs photos.
+
+### Décisions de l'auteur
+
+- **Un dossier qui existe déjà est une sortie faite** : l'outil ne le
+  redécoupe pas ; il y reste le ménage et la sélection. **Le tri automatique
+  ne s'applique qu'aux photos en vrac.**
+- **Une photo en vrac peut rejoindre un dossier existant** (mêmes dates, même
+  région) au lieu de créer un dossier à côté.
+- **Photos reçues encore en vrac** : placées automatiquement si le jour est
+  connu (nom du fichier), proposées avec une marque si seule la date du
+  fichier existe, sinon mises dans un tas « à placer » qu'elle dépose par lot
+  sur une sortie. Cas rare en pratique : 34 photos sur 1 258 en 2025, aucune
+  en 2026.
+- **Un lieu où l'on revient souvent se nomme une fois** et donne un dossier
+  (répétitions, cours d'un enfant, lieu de travail).
+- **Une petite série sans sujet clair est laissée à trier à la main** ; on ne
+  devine pas.
+- Un week-end sur plusieurs lieux proches reste un seul dossier.
+
+### Essai en conditions réelles : le vrac de 2026
+
+Tri lancé sur les 2 378 photos en vrac (janvier à octobre), dossiers existants
+laissés de côté : 145 dossiers avec le tri actuel dont 64 de moins de 5
+photos ; **95 avec le prototype, dont 18 petits** (10 voyages, 66 sorties, 16
+dossiers « maison », 3 lieux habituels). Environ 130 photos tombaient dans les
+dates de dossiers déjà faits, et 90 fichiers en vrac étaient des copies
+exactes de fichiers déjà rangés : le rattachement et la recherche de doublons
+doivent regarder aussi les dossiers existants.
+
+### Essai de nommage : calendrier, lieu, photos, Internet
+
+Demande de l'auteur : nommer les dossiers d'après le calendrier et une
+recherche sur Internet. Fait à la main sur les 95 dossiers, en donnant à
+chaque nom ses sources, puis relu par l'auteur dossier par dossier.
+
+- **Résultat** : 88 lignes pour 2 378 photos. Tous les noms proposés ont été
+  acceptés, un seul à préciser. Restent à la main 10 petites séries (74
+  photos), presque toutes utilitaires.
+- **Le calendrier nomme environ deux dossiers sur trois**, à condition de
+  choisir la bonne entrée : un jour porte souvent quatre à neuf rendez-vous
+  sans rapport. Ce qui tranche : l'heure des photos, le lieu, et ce qu'on voit
+  dessus. Une heure de passage notée dans le calendrier tombait au milieu des
+  photos.
+- **Quand le calendrier est muet, le lieu suffit souvent** : le plus gros
+  dossier de l'année (246 photos, trois jours) n'y figure pas.
+- **Internet confirme les événements publics** (six sur sept cherchés :
+  festival, salon, concerts) et précise ce qu'il y avait à voir ; il ne sait
+  rien des événements privés. À garder comme confirmation facultative.
+- **Relire la position plus finement** donne le nom d'une station ou d'un
+  hameau quand la commune est trop large.
+- **Ses dossiers des années passées servent de modèle** : mêmes événements,
+  mêmes lieux, même forme de nom (`Evenement_Lieu_JJ.MM.AA`).
+- **Quatre lieux habituels nommés une fois rangent 140 photos** sur l'année.
+- **Erreurs de découpage relevées (2)**, de la même famille : deux occasions
+  différentes le même jour. Un cours l'après-midi et un souper le soir à
+  moins de deux kilomètres, réunis en une sortie ; un concert près de la
+  maison collé au voyage parti le soir même. L'heure et le calendrier les
+  séparent.
+- **Environ 70 photos sont utilitaires** (documents, constats, salles vides,
+  pièce d'identité). Proposé, non décidé : un tas « documents et constats »
+  mis à part d'office.
+- Un dossier nommé d'après un fichier de messagerie (`VID-…-WA0011`) : ce
+  n'était pas le prototype mais l'application (voir la section 8, corrigé).
+
+**Réserve** : dans cet essai, le choix de l'entrée du calendrier a été fait
+par l'assistant en regardant les vignettes, sur une seule année. Cela montre
+que ces quatre sources suffisent, pas qu'un appel automatique à l'IA fera
+aussi bien, ni ce qu'il coûtera. Il suppose aussi l'envoi de vignettes en
+ligne (accord de l'utilisatrice, question 4 de la section 10).
+
+### Prototype corrigé et remesuré (11 décembre)
+
+Trois ajouts dans `tri_durci.ts`, allumés dans la variante « durci » :
+
+- **Départ de voyage** : un saut qui franchit la distance de voyage coupe le
+  moment même s'il n'y a qu'une photo d'un côté (le concert du soir n'est
+  plus la première étape du voyage).
+- **Deux occasions le même jour** : deux groupes de photos à plus de 500 m,
+  séparés d'une heure, pris pendant deux événements à l'heure différents du
+  calendrier, font deux sorties. Un événement « journée entière » d'un seul
+  jour qui les couvre tous les deux l'empêche ; un événement de plusieurs
+  jours non (c'est souvent l'agenda d'un autre membre de la famille). Il a
+  fallu aussi empêcher la règle « un événement court réunit les sorties » de
+  recoller ce que celle-ci sépare.
+- Les dossiers dont le nom commence par BESTOF ou Best-Of sont ignorés par
+  l'outil de mesure (ce sont des copies ; seul le nom exact l'était).
+
+Et dans `mesurer_tri.mjs`, trois options : `--horodatees` (ne compare que les
+photos qui ont une heure), `--vrac` (trie seulement la racine et dit quels
+dossiers proposés rejoindraient un dossier déjà fait) et
+`--essai-rattachement` (remet une photo sur deux de chaque dossier en vrac et
+compte celles qui retrouvent leur dossier).
+
+Mesures, photos horodatées seulement, niveau haut :
+
+| Année | Dossiers réels | Variante | Dossiers proposés | Moins de 5 photos | Accord (F1) |
+|---|---|---|---|---|---|
+| 2024 | 99 | actuel | 144 | 61 | 0,91 |
+| | | durci | 103 | 17 | 0,90 |
+| 2025 (partie rangée) | 59 | actuel | 93 | 34 | 0,94 |
+| | | durci | 73 | 11 | 0,94 |
+
+Le prototype garde donc l'accord du tri actuel avec trois à quatre fois moins
+de petits dossiers. Au niveau fin (étapes des voyages), rien ne bouge : 0,58
+contre 0,59 en 2024, 0,85 des deux côtés en 2025.
+
+**Rattachement aux dossiers déjà faits** (règle : la moitié au moins des
+photos du dossier proposé sont prises un jour du dossier existant, centres à
+30 km au plus ; un dossier de mois ne reçoit que du quotidien) :
+
+| Année | Photos remises en vrac | Retrouvent leur dossier | Vont dans un autre | Restent dans un nouveau dossier |
+|---|---|---|---|---|
+| 2024 | 1 253 | 85 % | 4 % | 12 % |
+| 2025 | 887 | 85 % | 3 % | 12 % |
+
+Les erreurs viennent surtout du tri et non du rattachement : un festival le
+lendemain d'un voyage reste collé au voyage, et rejoint donc son dossier.
+
+Sur le vrac de 2026 : 100 dossiers proposés dont 19 petits ; 4 rejoignent un
+dossier existant (103 photos) ; les deux erreurs de découpage relevées par
+l'auteur sont corrigées.
+
+Limites : les seuils (500 m, une heure, 30 km, la moitié des photos) ne sont
+réglés que sur ces trois années d'une seule famille ; la règle des deux
+occasions dépend d'un calendrier tenu à l'heure.
+
+### Suite
+
+Porter dans `app/src/lib/tri.ts`, avec leurs tests : la taille minimale, les
+deux appareils, les lieux habituels, le départ de voyage, les deux occasions
+et le rattachement aux dossiers existants (qui touche aussi le plan et
+l'écran « Votre année »). Puis essayer le choix de l'entrée du calendrier par
+un appel réel à l'IA, coût mesuré, avec l'accord de l'utilisatrice.
 
 ## 5. Impression
 
@@ -500,6 +690,10 @@ la forme choisie. Relevés par `gardien-demandes` le 08.12.2026.
   l'étape 1 ; nom proposé « Ski à Chamonix Chamonix-Mont-Blanc ».
 - Le seuil de flou est appliqué à une mesure différente de celle que les tests
   valident (`rapport_technique.md` § 3).
+- **Corrigé le 11.12** : un fichier de messagerie (`VID-20251220-WA0011.jpg`,
+  `FB_IMG_…`, `…-WA0003`) passait pour un fichier nommé à la main et donnait
+  son nom à un dossier (`GENERIQUES` dans `app/src/lib/tri.ts`, test ajouté).
+  C'est la seule modification de l'application sur cette branche.
 
 ## 9. La suite, sur l'ordinateur qui a les photos
 
@@ -519,6 +713,9 @@ la forme choisie. Relevés par `gardien-demandes` le 08.12.2026.
    ordinateur. Tout ce qui compte est dans ce dossier `docs/reprise_2026-12/`.
 
 ### Premier test : mesurer le tri sur 2024 et 2025
+
+Fait les 10 et 11 décembre (section 4 ter). Le mode d'emploi reste valable
+pour une autre année.
 
 Les années rangées par l'utilisatrice servent de vérité. Depuis `app/`, pour
 chaque année (chemins entre guillemets ; le dossier de résultats doit être
