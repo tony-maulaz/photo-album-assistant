@@ -68,6 +68,8 @@ export interface InfoTri {
   lon?: number;
   /** Nom donné par le tri : tant que le dossier le porte, son nom est automatique (étape « Nommage »). */
   nom?: string;
+  /** Voyage : son premier et son dernier jour (« AAAA-MM-JJ|AAAA-MM-JJ »), pour retrouver le découpage choisi pour lui. */
+  periode?: string;
 }
 
 export interface FichierPlan {

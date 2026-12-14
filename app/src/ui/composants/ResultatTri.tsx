@@ -14,7 +14,8 @@ import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'pr
 import { evenementsPendantPhotos, evenementsUtiles, type EvenementCalendrier } from '../../lib/ics';
 import { t } from '../../lib/langue';
 import type { FichierPlan } from '../../lib/plan';
-import { compteSortes, repereLigne, reparties, type EtapeLigne, type LigneTri, type ResultatTri as Resultat, type SorteLigne } from '../../lib/resultatTri';
+import { compteSortes, etapeLongue, repereLigne, reparties, type EtapeLigne, type LigneTri, type ResultatTri as Resultat, type SorteLigne } from '../../lib/resultatTri';
+import type { DecoupeVoyage } from '../../lib/tri';
 import { evenements, reglages, session } from '../etat';
 import { dateHeure, nombre, nomJour, nomMois, pluriel } from '../format';
 import { visionneuse } from '../organiser';
@@ -164,14 +165,51 @@ function Depliant({ l, id, apercu, voir }: { l: LigneTri; id: string; apercu: bo
   );
 }
 
-function Ligne({ l, evts, nouveau, apercu, ouverte, basculer, voir, refuse, basculerRefus }: { l: LigneTri; evts: EvenementCalendrier[]; nouveau: boolean; apercu: boolean; ouverte: boolean; basculer: () => void; voir: (photos: FichierPlan[], i: number) => void; refuse: boolean; basculerRefus?: (repere: string) => void }) {
+/** Les trois façons de ranger un voyage, choisies sur sa ligne. */
+const DECOUPES: [DecoupeVoyage, () => string][] = [
+  ['un', () => t`Un seul dossier`],
+  ['lieu', () => t`Par lieu`],
+  ['jour', () => t`Par jour`],
+];
+
+/** `range` : le découpage du dernier rangement, s'il y en a eu un. */
+type Decoupe = { choisi: DecoupeVoyage; range?: DecoupeVoyage };
+
+function Ligne({
+  l,
+  evts,
+  nouveau,
+  apercu,
+  ouverte,
+  basculer,
+  voir,
+  refuse,
+  basculerRefus,
+  decoupe,
+  choisirDecoupe,
+}: {
+  l: LigneTri;
+  evts: EvenementCalendrier[];
+  nouveau: boolean;
+  apercu: boolean;
+  ouverte: boolean;
+  basculer: () => void;
+  voir: (photos: FichierPlan[], i: number) => void;
+  refuse: boolean;
+  basculerRefus?: (repere: string) => void;
+  decoupe?: Decoupe;
+  choisirDecoupe?: (periode: string, d: DecoupeVoyage) => void;
+}) {
+  // Rester longtemps au même endroit fait un dossier trop gros : « Par jour » est suggéré, jamais imposé.
+  const longue = decoupe?.choisi === 'lieu' ? etapeLongue(l) : null;
   // Les événements se calculent sur les dates du dossier, avant comme après le rangement.
   const { liste, retenu } = useMemo(() => evenementsPendant(l, evts), [l, evts]);
   const id = `depliant-${useId()}`;
   const nomLigne = titre(l);
   const details = [
     dates(l),
-    ...(l.etapes.length > 1 ? [pluriel(l.etapes.length, 'lieu visité', 'lieux visités')] : []),
+    // Les sous-dossiers d'un voyage sont ses lieux, ou ses journées quand il est rangé par jour.
+    ...(l.etapes.length > 1 ? [(apercu ? decoupe?.choisi : (decoupe?.range ?? decoupe?.choisi)) === 'jour' ? pluriel(l.etapes.length, 'journée', 'journées') : pluriel(l.etapes.length, 'lieu visité', 'lieux visités')] : []),
     ...(l.km !== undefined && l.sorte !== 'maison' ? [t`à ${nombre(l.km)} km de la maison`] : []),
     ...(l.videos > 0 ? [pluriel(l.videos, 'vidéo')] : []),
   ];
@@ -188,6 +226,20 @@ function Ligne({ l, evts, nouveau, apercu, ouverte, basculer, voir, refuse, basc
           {liste.length > 0 && <BulleCalendrier liste={liste} {...(retenu ? { retenu } : {})} enTete={enTeteCalendrier(l)} />}
         </div>
         <span class="details-ligne">{details.join(' · ')}</span>
+        {/* Elle ne range pas tous ses voyages de la même façon : le découpage se choisit voyage par voyage. */}
+        {l.periode && decoupe && choisirDecoupe && (
+          <div class="decoupe-voyage">
+            <div class="choix-decoupe" role="group" aria-label={t`Dossiers de ce voyage`}>
+              {DECOUPES.map(([d, nom]) => (
+                <button key={d} type="button" class="petit" aria-pressed={d === decoupe.choisi} onClick={() => choisirDecoupe(l.periode!, d)}>
+                  {nom()}
+                </button>
+              ))}
+            </div>
+            {longue && <span class="note-decoupe">{t`${pluriel(longue.photos, 'photo')} en ${longue.jours} jours au même endroit : « Par jour » ferait un dossier par journée.`}</span>}
+            {decoupe.range && decoupe.range !== decoupe.choisi && <span class="note-decoupe">{t`Rangez à nouveau pour l’appliquer.`}</span>}
+          </div>
+        )}
         {/* Rien n'est décidé sans elle : le rattachement se voit avant de ranger et se refuse d'un clic. */}
         {apercu && l.rejoint && (
           <span class={`rejoint-ligne${refuse ? ' refuse' : ''}`}>
@@ -239,7 +291,21 @@ function MisAPart({ r }: { r: Resultat }) {
 const ecart = (n: number, avant?: number) => (avant === undefined || avant === n ? '' : ` (${n > avant ? '+' : '−'}${nombre(Math.abs(n - avant))})`);
 
 /** `apercu` : rien n'est encore rangé, les lignes suivent les réglages en direct. */
-export function ResultatTri({ r, apercu, refuses, basculerRefus }: { r: Resultat; apercu: boolean; refuses?: Set<string>; basculerRefus?: (repere: string) => void }) {
+export function ResultatTri({
+  r,
+  apercu,
+  refuses,
+  basculerRefus,
+  decoupe,
+  choisirDecoupe,
+}: {
+  r: Resultat;
+  apercu: boolean;
+  refuses?: Set<string>;
+  basculerRefus?: (repere: string) => void;
+  decoupe?: (periode: string) => Decoupe;
+  choisirDecoupe?: (periode: string, d: DecoupeVoyage) => void;
+}) {
   const evts = useMemo(() => evenementsUtiles(evenements.value), [evenements.value]);
   const n = compteSortes(r);
   // Ce qui change d'un réglage à l'autre : lignes apparues, et les comptes d'avant.
@@ -317,6 +383,7 @@ export function ResultatTri({ r, apercu, refuses, basculerRefus }: { r: Resultat
                   voir={voir}
                   refuse={!!l.rejoint && !!refuses?.has(l.rejoint.repere)}
                   {...(basculerRefus ? { basculerRefus } : {})}
+                  {...(l.periode && decoupe && choisirDecoupe ? { decoupe: decoupe(l.periode), choisirDecoupe } : {})}
                 />
               </div>
             );

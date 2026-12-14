@@ -204,7 +204,7 @@ export function useApercuTri(e: EtatTri, o: OptionsTri): ApercuTri {
   const evts = evenements.value;
   const elements = useMemo(() => elementsATrier(e.aTrier), [versionPlan.value]);
   const decoupage = useMemo(() => decouper(elements.photos, e.lieux, o, evts), [elements, e.lieux, o.distanceVoyageKm, o.maison, o.lieuxConnus, evts]);
-  const apercu = useMemo(() => arborescenceComplete(elements, decoupage, (lat, lon) => s.geocodage.procheConnu(lat, lon), o, evts), [decoupage, o.etapes, o.nomsFichiers, evts]);
+  const apercu = useMemo(() => arborescenceComplete(elements, decoupage, (lat, lon) => s.geocodage.procheConnu(lat, lon), o, evts), [decoupage, o.etapes, o.nomsFichiers, o.voyages, evts]);
   const voyagesParCran = useMemo(
     () => new Map(CRANS_VOYAGE.map((km) => [km, decouper(elements.photos, e.lieux, { ...o, distanceVoyageKm: km }, evts).morceaux.filter((m) => m.sorte === 'voyage').length])),
     [elements, e.lieux, evts],
@@ -222,13 +222,14 @@ export function useApercuTri(e: EtatTri, o: OptionsTri): ApercuTri {
     const el = elementsATrier(e.aRanger);
     const dossiers = arborescenceComplete(el, decouper(el.photos, e.lieux, o, evts), (lat, lon) => s.geocodage.procheConnu(lat, lon), o, evts);
     return [...rattacher(dossiers, dossiersFaits(s.plan, { avecTri: true, domicile: e.domicile ?? null }), fichier).values()];
-  }, [versionPlan.value, e.range, e.lieux, o.distanceVoyageKm, o.maison, o.etapes, evts]);
+  }, [versionPlan.value, e.range, e.lieux, o.distanceVoyageKm, o.maison, o.etapes, o.voyages, evts]);
   const lieuxVisites = decoupage.morceaux.reduce((n, m) => n + (m.sorte === 'voyage' && (m.etapes?.length ?? 0) > 1 ? m.etapes!.length : 0), 0);
   return { apercu, voyagesParCran, maisonPar, lieuxVisites, rejoints, rejointsNouvelles };
 }
 
 /** Réglages du tri choisis à l'écran, différents de ceux du dernier rangement ? */
-export const memesReglages = (a: OptionsTri, b: OptionsTri) => a.etapes === b.etapes && a.distanceVoyageKm === b.distanceVoyageKm && a.maison === b.maison;
+const voyagesTries = (o: OptionsTri) => JSON.stringify(Object.entries(o.voyages ?? {}).sort((x, y) => x[0].localeCompare(y[0])));
+export const memesReglages = (a: OptionsTri, b: OptionsTri) => a.etapes === b.etapes && a.distanceVoyageKm === b.distanceVoyageKm && a.maison === b.maison && voyagesTries(a) === voyagesTries(b);
 
 export function TriAuto({ e, o, setO, ap, apercu, actuel, refuses, basculerRefus }: { e: EtatTri; o: OptionsTri; setO: Dispatch<StateUpdater<OptionsTri>>; ap: ApercuTri; apercu: Resultat; actuel: Resultat | null; refuses: Set<string>; basculerRefus: (repere: string) => void }) {
   const s = session.value!;

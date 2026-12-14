@@ -48,6 +48,8 @@ export interface LigneTri {
   etapes: EtapeLigne[];
   /** Distance de la maison (km) : la plus lointaine étape d'un voyage. */
   km?: number;
+  /** Voyage : sa période (« AAAA-MM-JJ|AAAA-MM-JJ », `cleVoyage`), pour choisir son découpage. */
+  periode?: string;
   /** Aperçu : le dossier déjà fait que ces photos rejoindraient au lieu de former un dossier à part (`repere` : pour le refuser). */
   rejoint?: { nom: string; repere: string };
 }
@@ -116,7 +118,7 @@ export function resultatPropose(dossiers: DossierPropose[], fichier: (id: string
     const rejoint = r ? { rejoint: { nom: r.fait.nom, repere: r.repere } } : {};
     if (sorte === 'voyage' && d.chemin.length > 1) {
       const cle = d.chemin[0];
-      const v = lignes.get(cle) ?? { cle, sorte, nom: cle, chemin: cle, ...(d.infoParent?.lieu ? { lieu: d.infoParent.lieu } : {}), provisoire: false, photos: 0, videos: 0, dates: [], ids: [], etapes: [], ...rejoint };
+      const v = lignes.get(cle) ?? { cle, sorte, nom: cle, chemin: cle, ...(d.infoParent?.lieu ? { lieu: d.infoParent.lieu } : {}), provisoire: false, photos: 0, videos: 0, dates: [], ids: [], etapes: [], ...rejoint, ...(d.infoParent?.periode ? { periode: d.infoParent.periode } : {}) };
       v.photos += c.photos;
       v.videos += c.videos;
       v.dates.push(...c.dates);
@@ -138,6 +140,7 @@ export function resultatPropose(dossiers: DossierPropose[], fichier: (id: string
         etapes: [],
         ...(d.km !== undefined ? { km: d.km } : {}),
         ...rejoint,
+        ...(sorte === 'voyage' && d.info.periode ? { periode: d.info.periode } : {}),
       });
     }
   }
@@ -188,7 +191,7 @@ export function resultatDuPlan(plan: Plan, domicile?: LieuConnu): ResultatTri {
     const parent = d.parent ? plan.dossiers.get(d.parent) : undefined;
     const chemin = parent && parent.parent !== null ? `${parent.nom}/${d.nom}` : d.nom;
     const lieu = d.tri?.origine !== 'lieu_connu' ? d.tri?.lieu : undefined;
-    lignes.push({ cle: d.id, sorte, nom: d.nom, chemin, ...(lieu ? { lieu } : {}), provisoire: false, ...c, ...bornes(c.dates), etapes, ...(k !== undefined && domicile ? { km: k } : {}) });
+    lignes.push({ cle: d.id, sorte, nom: d.nom, chemin, ...(lieu ? { lieu } : {}), provisoire: false, ...c, ...bornes(c.dates), etapes, ...(k !== undefined && domicile ? { km: k } : {}), ...(sorte === 'voyage' && d.tri?.periode ? { periode: d.tri.periode } : {}) });
   };
   for (const d of plan.dossiers.values()) {
     if (!duTri(d) || (d.parent && plan.dossiers.get(d.parent) && duTri(plan.dossiers.get(d.parent)!))) continue;
@@ -224,4 +227,20 @@ export function compteSortes(r: ResultatTri): Record<SorteLigne, number> {
 }
 
 /** Identité d'une ligne d'un réglage à l'autre : sa sorte et ses dates (les noms changent). */
+/** Une étape de 4 jours ou plus et de 80 photos ou plus : rester longtemps au même endroit (douze jours à Paris) fait un dossier trop gros. */
+export const ETAPE_LONGUE = { jours: 4, photos: 80 };
+
+/** La plus longue étape d'un voyage, si elle est « trop grosse » : l'écran suggère alors un dossier par jour, sans l'imposer. */
+export function etapeLongue(l: Pick<LigneTri, 'sorte' | 'etapes' | 'nom' | 'du' | 'au' | 'photos'>): { nom: string; jours: number; photos: number } | null {
+  if (l.sorte !== 'voyage') return null;
+  let pire: { nom: string; jours: number; photos: number } | null = null;
+  // Un voyage resté au même endroit n'a pas d'étapes : il est sa seule étape.
+  for (const e of l.etapes.length ? l.etapes : [l]) {
+    if (!e.du || !e.au) continue;
+    const jours = Math.round((Date.parse(e.au) - Date.parse(e.du)) / 86_400_000) + 1;
+    if (jours >= ETAPE_LONGUE.jours && e.photos >= ETAPE_LONGUE.photos && (!pire || e.photos > pire.photos)) pire = { nom: e.nom, jours, photos: e.photos };
+  }
+  return pire;
+}
+
 export const repereLigne = (l: Pick<LigneTri, 'sorte' | 'du' | 'au'>) => `${l.sorte}|${l.du ?? ''}|${l.au ?? ''}`;

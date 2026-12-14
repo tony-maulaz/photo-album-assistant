@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import type { LieuConnu } from '../src/lib/config';
 import type { EvenementCalendrier } from '../src/lib/ics';
+import { etapeLongue, resultatPropose } from '../src/lib/resultatTri';
 import { Historique, planVide, RACINE, versJson, type FichierPlan, type Plan } from '../src/lib/plan';
 import {
   appliquerTri,
   arborescence,
   AUCUNE_REGLE,
+  cleVoyage,
   dateDeNom,
+  decoupeVoyage,
   decouper,
   distanceM,
   dossierFait,
@@ -218,7 +221,8 @@ describe('découpage chronologique (D103)', () => {
     // Sans étapes : tout dans un seul dossier.
     const seul = arbre(ps, [MAISON], O({ etapes: false }));
     expect(chemins(seul)).toEqual({ 'Voyage_Florence_14-15.03.26': 7 });
-    expect(seul[0].info).toEqual({ origine: 'voyage', lieu: 'Florence' });
+    // La période du voyage est notée sur son dossier : c'est par elle qu'on retrouve le découpage choisi pour lui.
+    expect(seul[0].info).toEqual({ origine: 'voyage', lieu: 'Florence', periode: '2026-03-14|2026-03-15' });
   });
 
   it('une seule étape : pas de sous-dossier', () => {
@@ -442,6 +446,67 @@ describe('règles mesurées sur de vraies années (décembre 2026)', () => {
     const d = decouper(ps, [MAISON], O(), [evt('Anniversaire de Lea', '2026-03-14', '2026-03-14', true)]);
     expect(d.morceaux.map((m) => `${m.sorte}:${m.photos.length}${m.journee ? ':journée' : ''}`)).toEqual(['maison:2', 'maison:4:journée']);
     expect(d.journal).toEqual({ 'fêtes à la maison isolées par le calendrier': 1 });
+  });
+});
+
+describe('découpage choisi voyage par voyage', () => {
+  // Rome trois jours (dont un passage à Orvieto le deuxième), puis Florence deux jours.
+  const voyage = [
+    ...[14, 15, 16].flatMap((j) => [10, 11, 12].map((h) => a(`2026-03-${j}T${h}:00:00`, ROME))),
+    ...[14, 15, 16].map((h) => a(`2026-03-15T${h + 3}:00:00`, ORVIETO)),
+    ...[17, 18].flatMap((j) => [10, 11, 12].map((h) => a(`2026-03-${j}T${h}:00:00`, FLORENCE))),
+    chez('2026-03-20T09:00:00'),
+  ];
+  const periode = cleVoyage('2026-03-14', '2026-03-18');
+  const dossiers = (o: OptionsTri) => chemins(arborescence(decouper(voyage, [MAISON], o), nomDe, o));
+
+  it('le réglage commun vaut pour tous les voyages, sauf celui qui a son propre choix', () => {
+    expect(decoupeVoyage(O(), periode)).toBe('lieu');
+    expect(decoupeVoyage(O({ etapes: false }), periode)).toBe('un');
+    expect(decoupeVoyage(O({ etapes: false, voyages: { [periode]: 'jour' } }), periode)).toBe('jour');
+    expect(decoupeVoyage(O({ voyages: { [periode]: 'jour' } }), cleVoyage('2026-07-01', '2026-07-09'))).toBe('lieu');
+  });
+
+  it('par lieu, dans un seul dossier, ou par jour : le même voyage, la même période notée sur son dossier', () => {
+    expect(dossiers(O())).toEqual({ 'Voyage_Rome_14-18.03.26/Rome_14-16.03.26': 9, 'Voyage_Rome_14-18.03.26/Orvieto_15.03.26': 3, 'Voyage_Rome_14-18.03.26/Florence_17-18.03.26': 6, 'Maison/03.26': 1 });
+    expect(dossiers(O({ voyages: { [periode]: 'un' } }))).toEqual({ 'Voyage_Rome_14-18.03.26': 18, 'Maison/03.26': 1 });
+    // Par jour : le nom du lieu où l'on a pris le plus de photos ce jour-là (le 15 : Rome 3, Orvieto 3, le premier dans le temps).
+    const parJour = O({ voyages: { [periode]: 'jour' } });
+    expect(dossiers(parJour)).toEqual({
+      'Voyage_Rome_14-18.03.26/Rome_14.03.26': 3,
+      'Voyage_Rome_14-18.03.26/Rome_15.03.26': 6,
+      'Voyage_Rome_14-18.03.26/Rome_16.03.26': 3,
+      'Voyage_Rome_14-18.03.26/Florence_17.03.26': 3,
+      'Voyage_Rome_14-18.03.26/Florence_18.03.26': 3,
+      'Maison/03.26': 1,
+    });
+    for (const o of [O(), O({ voyages: { [periode]: 'un' } }), parJour]) {
+      const v = arborescence(decouper(voyage, [MAISON], o), nomDe, o).filter((d) => d.sorte === 'voyage');
+      expect(v.every((d) => (d.infoParent ?? d.info).periode === periode)).toBe(true);
+    }
+    // Aucun nom de plus à demander à OpenStreetMap pour « par jour » ; un seul pour « un dossier ».
+    const d = decouper(voyage, [MAISON]);
+    expect(pointsANommer(d, parJour)).toEqual(pointsANommer(d, O()));
+    expect(pointsANommer(d, O({ voyages: { [periode]: 'un' } }))).toHaveLength(1);
+  });
+
+  it('les choix enregistrés du projet sont relus, les valeurs inconnues ignorées', () => {
+    expect(optionsDuProjet({ voyages: { [periode]: 'jour', n_importe: 'jour', '2026-01-01|2026-01-03': 'semaine' } }).voyages).toEqual({ [periode]: 'jour' });
+    expect(optionsDuProjet({ voyages: 'jour' }).voyages).toBeUndefined();
+    expect(optionsDuProjet({}).voyages).toBeUndefined();
+  });
+
+  it('étape trop grosse : 4 jours et 80 photos au même endroit, l’écran suggère « par jour »', () => {
+    const long = [...[1, 2, 3, 4, 5].flatMap((j) => Array.from({ length: 20 }, (_, i) => a(`2026-07-0${j}T10:${String(i).padStart(2, '0')}:00`, ROME))), chez('2026-07-08T09:00:00')];
+    const fichier = new Map(long.map((p) => [p.id, { categorie: 'photo' as const, date: p.date }]));
+    const lignes = (ps: PhotoTri[], o: OptionsTri = O()) => resultatPropose(arborescence(decouper(ps, [MAISON], o), nomDe, o), (id) => fichier.get(id) ?? { categorie: 'photo', date: ps.find((p) => p.id === id)?.date }).lignes;
+    const [paris] = lignes(long).filter((l) => l.sorte === 'voyage');
+    // Un voyage resté au même endroit n'a pas d'étapes : il est sa seule étape, et elle est trop grosse.
+    expect(paris).toMatchObject({ etapes: [], photos: 100, periode: cleVoyage('2026-07-01', '2026-07-05') });
+    expect(etapeLongue(paris)).toMatchObject({ jours: 5, photos: 100 });
+    // Le voyage de Rome et Florence : trois jours et neuf photos au plus par étape, rien à suggérer.
+    expect(etapeLongue(lignes(voyage).find((l) => l.sorte === 'voyage')!)).toBeNull();
+    expect(etapeLongue(lignes(long).find((l) => l.sorte === 'maison')!)).toBeNull();
   });
 });
 

@@ -435,6 +435,32 @@ button.petit {
   line-height: var(--lh-petit);
 }
 
+/* Le découpage d'un voyage, choisi sur sa ligne : trois petits boutons, celui en vigueur en vert doux. */
+.decoupe-voyage {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e1) var(--e3);
+  align-items: center;
+  margin-top: var(--e2);
+}
+
+.choix-decoupe {
+  display: inline-flex;
+  gap: var(--e1);
+}
+
+.choix-decoupe button.petit[aria-pressed='true'] {
+  background: var(--accent-doux);
+  color: var(--accent-doux-texte);
+  font-weight: 600;
+}
+
+.note-decoupe {
+  color: var(--texte-2);
+  font-size: var(--t-petit);
+  line-height: var(--lh-petit);
+}
+
 /* Aperçu : ces photos rejoindront un dossier déjà fait (refusable d'un clic). */
 .rejoint-ligne {
   display: flex;

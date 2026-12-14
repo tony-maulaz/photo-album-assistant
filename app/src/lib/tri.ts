@@ -33,6 +33,20 @@ export interface OptionsTri {
   nomsFichiers: boolean;
   /** Utilise les lieux connus de la configuration. */
   lieuxConnus: boolean;
+  /**
+   * Découpage choisi pour un voyage en particulier (clé : `cleVoyage`), quand
+   * il diffère de `etapes` : elle ne range pas tous ses voyages de la même
+   * façon (douze jours à Paris : par jour ; un tour de Belgique : par lieu).
+   */
+  voyages?: Record<string, DecoupeVoyage>;
+}
+
+/** Un voyage dans un seul dossier, un sous-dossier par lieu visité, ou un par jour. */
+export type DecoupeVoyage = 'un' | 'lieu' | 'jour';
+export const cleVoyage = (du: string, au: string) => `${du}|${au}`;
+/** Le découpage d'un voyage : celui choisi pour lui, sinon le réglage commun. */
+export function decoupeVoyage(o: Pick<OptionsTri, 'etapes' | 'voyages'>, periode: string): DecoupeVoyage {
+  return o.voyages?.[periode] ?? (o.etapes ? 'lieu' : 'un');
 }
 
 export const OPTIONS_TRI_DEFAUT: OptionsTri = { etapes: true, distanceVoyageKm: 50, maison: 'mois', nomsFichiers: true, lieuxConnus: true };
@@ -46,6 +60,12 @@ const ANCIENNE_DISTANCE_VOYAGE = 30;
  * nouvelle. Les réglages du tri d'avant D103 (rayon, durée d'une sortie, par
  * jour ou par mois, calendrier) n'ont plus d'effet et sont ignorés.
  */
+function voyagesEnregistres(v: unknown): Pick<OptionsTri, 'voyages'> | null {
+  if (typeof v !== 'object' || v === null) return null;
+  const voyages = Object.fromEntries(Object.entries(v).filter((x): x is [string, DecoupeVoyage] => /^\d{4}-\d{2}-\d{2}\|\d{4}-\d{2}-\d{2}$/.test(x[0]) && (x[1] === 'un' || x[1] === 'lieu' || x[1] === 'jour')));
+  return Object.keys(voyages).length ? { voyages } : null;
+}
+
 export function optionsDuProjet(enregistrees: unknown): OptionsTri {
   const x = (typeof enregistrees === 'object' && enregistrees !== null ? enregistrees : {}) as Partial<Record<keyof OptionsTri, unknown>>;
   const d = OPTIONS_TRI_DEFAUT;
@@ -55,6 +75,7 @@ export function optionsDuProjet(enregistrees: unknown): OptionsTri {
     etapes: typeof x.etapes === 'boolean' ? x.etapes : d.etapes,
     distanceVoyageKm: distance === ANCIENNE_DISTANCE_VOYAGE ? d.distanceVoyageKm : distance,
     maison: x.maison === 'semaine' ? 'semaine' : 'mois',
+    ...(voyagesEnregistres(x.voyages) ?? {}),
   };
 }
 
@@ -981,7 +1002,7 @@ export function pointsANommer(d: Decoupage, o: OptionsTri = OPTIONS_TRI_DEFAUT):
   };
   for (const m of d.morceaux) {
     if (m.sorte === 'sortie') ajouter(m);
-    else if (m.sorte === 'voyage') (o.etapes ? (m.etapes ?? []) : [etapePrincipale(m)]).forEach(ajouter);
+    else if (m.sorte === 'voyage') (decoupeVoyage(o, cleVoyage(m.du, m.au)) === 'un' ? [etapePrincipale(m)] : (m.etapes ?? [])).forEach(ajouter);
   }
   return [...points.values()];
 }
@@ -1081,8 +1102,24 @@ export function arborescence(d: Decoupage, nom: (lat: number, lon: number) => st
       const etapes = m.etapes?.length ? m.etapes : [m];
       const principal = lieuNom(etapePrincipale(m));
       const parent = nomUnique(`${s.voyage}_${principal}_${dateDeNom(m.du, m.au)}`, haut);
-      const infoParent: InfoTri = { origine: 'voyage', lieu: principal };
-      if (o.etapes && etapes.length > 1) {
+      const periode = cleVoyage(m.du, m.au);
+      const infoParent: InfoTri = { origine: 'voyage', lieu: principal, periode };
+      const decoupe = decoupeVoyage(o, periode);
+      if (decoupe === 'jour') {
+        // Un sous-dossier par jour, nommé d'après le lieu où l'on a pris le plus de photos ce jour-là (aucun nom de plus à demander).
+        const etapeDe = new Map(etapes.flatMap((e) => e.photos.map((p) => [p, e] as const)));
+        const parJour = new Map<string, PhotoTri[]>();
+        for (const p of m.photos) parJour.set(jourDe(p.date)!, [...(parJour.get(jourDe(p.date)!) ?? []), p]);
+        for (const [jour, photos] of [...parJour].sort((a, b) => a[0].localeCompare(b[0]))) {
+          const compte = new Map<Morceau, number>();
+          for (const p of photos) compte.set(etapeDe.get(p) ?? m, (compte.get(etapeDe.get(p) ?? m) ?? 0) + 1);
+          const etape = [...compte].reduce((a, b) => (b[1] > a[1] ? b : a))[0];
+          const lieu = lieuNom(etape);
+          const c = centre(photos);
+          const duJour: Morceau = { sorte: 'sortie', photos, du: jour, au: jour, ...(c ?? {}) };
+          ajouter(duJour, { chemin: [parent, unique(parent, nomDe(duJour, lieu))], info: { origine: 'etape', lieu, ...(c ?? {}) }, infoParent, sorte: 'voyage', ...enPlus(duJour, principal, lieu) });
+        }
+      } else if (decoupe === 'lieu' && etapes.length > 1) {
         for (const e of etapes) {
           const lieu = lieuNom(e);
           ajouter(e, { chemin: [parent, unique(parent, nomDe(e, lieu))], info: { origine: 'etape', lieu, lat: e.lat, lon: e.lon }, infoParent, sorte: 'voyage', ...enPlus(e, principal, lieu) });

@@ -393,6 +393,45 @@ async function essaiRattachement(page) {
 }
 
 /**
+ * Découpage choisi voyage par voyage (reprise de décembre 2026). Une maison posée en mémoire, loin des photos : celles
+ * de juillet deviennent un voyage. Sa ligne porte trois boutons (un seul dossier, par lieu, par jour) ; l'aperçu suit
+ * chaque choix. La maison est retirée à la fin.
+ */
+async function essaiDecoupeVoyage(page) {
+  const maison = (poser) =>
+    page.evaluate(
+      async ([poser, moduleEtat]) => {
+        const { configuration } = await eval(`(${moduleEtat})`)();
+        // À ce moment de l'essai, aucune configuration n'est encore choisie : elle est posée, puis retirée.
+        if (!poser) return void (configuration.value = window.__configAvant ?? null);
+        const c = configuration.value;
+        window.__configAvant = c;
+        const lieux = [...(c?.lecture?.config?.lieux_connus ?? []), { id: 'essai-maison', nom: 'Maison_essai', lat: 47, lon: 7, rayon_m: 150, domicile: true, un_seul_dossier: false, notes: '' }];
+        configuration.value = { ...(c ?? {}), lecture: { ...(c?.lecture ?? {}), config: { ...(c?.lecture?.config ?? {}), lieux_connus: lieux } } };
+      },
+      [poser, MODULE_ETAT],
+    );
+  await maison(true);
+  const voyage = page.locator('.resultat-tri .ligne-tri.voyage').filter({ has: page.locator('.choix-decoupe') });
+  await voyage.first().waitFor();
+  const ligne = voyage.filter({ hasText: 'juil' }).first();
+  const choisi = () => ligne.locator('.choix-decoupe button[aria-pressed=true]').innerText();
+  const details = () => ligne.locator('.details-ligne').innerText();
+  const boutons = await ligne.locator('.choix-decoupe button').allInnerTexts();
+  verifier(boutons.join('|') === 'Un seul dossier|Par lieu|Par jour' && (await choisi()) === 'Par lieu' && /2 lieux visités/.test(await details()), `voyage de juillet : trois boutons, « Par lieu » en vigueur (${await details()})`);
+  await capturer(page, 'v3a_decoupe_voyage');
+  await ligne.getByRole('button', { name: 'Par jour' }).click();
+  verifier((await choisi()) === 'Par jour' && /4 journées/.test(await details()), `« Par jour » : un dossier par journée (${await details()})`);
+  await ligne.getByRole('button', { name: 'Un seul dossier' }).click();
+  verifier((await choisi()) === 'Un seul dossier' && !/lieux visités|journées/.test(await details()), `« Un seul dossier » : plus de sous-dossiers (${await details()})`);
+  await ligne.getByRole('button', { name: 'Par lieu' }).click();
+  verifier((await choisi()) === 'Par lieu' && /2 lieux visités/.test(await details()), '« Par lieu » : comme au départ');
+  await maison(false);
+  await page.locator('.ligne-afaire.afaire', { hasText: 'Votre maison n’est pas encore indiquée' }).waitFor();
+  verifier((await page.locator('.resultat-tri .ligne-tri.voyage').count()) === 0, 'maison retirée : plus de voyage dans l’aperçu');
+}
+
+/**
  * « Vos lieux », onglet « À nommer » (validation du 31.10 : le chemin principal de la fenêtre). Jeu d'essai posé en
  * mémoire, dans la session de l'application (le serveur de développement sert le même module) : cinq photos de cinq
  * jours différents mises au même endroit, fictif (45,5 / 5,5) ; tout est défait à la fin, avant que le plan ne soit
@@ -1391,6 +1430,7 @@ try {
   const prevus = Number(chiffres.match(/(\d+) dossiers? en tout/)[1]);
   verifier(prevus > 0 && (await page.locator('.ligne-ranger .encart-info').count()) === 1, `avant de ranger, sans maison : pas de questions sur les voyages ; ${chiffres}`);
   await essaiRattachement(page);
+  await essaiDecoupeVoyage(page);
   await capturer(page, 'v3a_reglages_tri');
   await page.locator('.ligne-ranger').getByRole('button', { name: 'Ranger les photos', exact: true }).click();
   await page.locator('.ligne-ranger.fait').waitFor({ timeout: 60_000 });

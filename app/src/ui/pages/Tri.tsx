@@ -11,7 +11,7 @@ import { useMemo, useState } from 'preact/hooks';
 import { t } from '../../lib/langue';
 import { resumes } from '../../lib/plan';
 import { resultatDuPlan, resultatPropose } from '../../lib/resultatTri';
-import { optionsDuProjet, type OptionsTri } from '../../lib/tri';
+import { decoupeVoyage, optionsDuProjet, type DecoupeVoyage, type OptionsTri } from '../../lib/tri';
 import { BarreValidation } from '../composants/Cadre';
 import { AideEtape, LigneEtape } from '../composants/CadreCommun';
 import { ResultatTri } from '../composants/ResultatTri';
@@ -48,6 +48,14 @@ function PageTriVrac() {
     if (!n.delete(repere)) n.add(repere);
     setRefuses(n);
   };
+  // Le découpage d'un voyage se choisit sur sa ligne (un dossier, par lieu, par jour) ; le réglage commun vaut pour les autres.
+  const choisirDecoupe = (periode: string, d: DecoupeVoyage) => {
+    const voyages = { ...o.voyages };
+    if (d === decoupeVoyage({ etapes: o.etapes }, periode)) delete voyages[periode];
+    else voyages[periode] = d;
+    const { voyages: _avant, ...reste } = o;
+    setO(Object.keys(voyages).length ? { ...reste, voyages } : reste);
+  };
   const apercu = useMemo(() => resultatPropose(ap.apercu, (id) => s.plan.fichiers.get(id), e.capturesRangees, ap.rejoints), [ap.apercu, e.capturesRangees, ap.rejoints]);
   const actuel = useMemo(() => (e.range ? resultatDuPlan(s.plan, e.domicile) : null), [versionPlan.value, e.range, e.domicile]);
   const r = resumes(s.plan);
@@ -66,7 +74,7 @@ function PageTriVrac() {
       <BandeauCopies e={e} />
       <div class="colonnes-tri">
         <TriAuto e={e} o={o} setO={setO} ap={ap} apercu={apercu} actuel={actuel} refuses={refuses} basculerRefus={basculerRefus} />
-        <ResultatTri r={actuel ?? apercu} apercu={!actuel} refuses={refuses} basculerRefus={basculerRefus} />
+        <ResultatTri r={actuel ?? apercu} apercu={!actuel} refuses={refuses} basculerRefus={basculerRefus} decoupe={(periode) => ({ choisi: decoupeVoyage(o, periode), ...(e.range ? { range: decoupeVoyage(optionsDuProjet(s.projet.tri), periode) } : {}) })} choisirDecoupe={choisirDecoupe} />
       </div>
       <BarreValidation
         resume={e.range ? t`${pluriel(photos, 'photo rangée', 'photos rangées')} dans ${pluriel(proposes.length, 'dossier')}` : t`Photos pas encore rangées`}

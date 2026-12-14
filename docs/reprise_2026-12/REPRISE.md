@@ -655,9 +655,53 @@ opération annulable.
 - **Pas fait** : le quotidien d'un mois entier ne rejoint pas un dossier de
   mois déjà fait (« janvier ») ; il reste dans `Maison/01.26`.
 
+### Les voyages : un découpage choisi voyage par voyage (14 décembre)
+
+Mesuré sur les voyages réels (accord avec ses sous-dossiers, photos
+horodatées) :
+
+| Façon de découper | 2024 | 2025 | 2026 (partie rangée) |
+|---|---|---|---|
+| Un seul dossier par voyage | 0,29 | 0,42 | 0,35 |
+| Par lieu (l'application) | 0,49 | 0,84 | 0,68 |
+| Un dossier par jour | 0,79 | 0,60 | 0,53 |
+| Par lieu, puis par jour si l'on reste 3 jours ou plus | 0,86 | 0,73 | 0,51 |
+| Idem, plus un dossier « hébergement » | 0,79 | 0,73 | 0,62 |
+
+Aucune règle ne gagne partout : elle ne range pas tous ses voyages de la même
+façon (douze jours dans une ville : par journée ; un séjour itinérant : par
+lieu ; un grand voyage : ville, puis visite, sur trois niveaux, avec un
+dossier pour l'hôtel). Chercher la règle automatique est une impasse ; c'est
+son choix, voyage par voyage. Accord de l'auteur sur cette forme.
+
+- **Sur la ligne de chaque voyage**, trois boutons : « Un seul dossier »,
+  « Par lieu », « Par jour ». L'aperçu suit chaque choix ; après un
+  rangement, la ligne dit « Rangez à nouveau pour l'appliquer ». Le réglage
+  commun (« Les voyages de plusieurs jours ») vaut pour les voyages sans
+  choix propre.
+- **Par jour** : un sous-dossier par journée, nommé d'après le lieu où l'on a
+  pris le plus de photos ce jour-là (aucun nom de plus à demander à
+  OpenStreetMap).
+- **Signal, jamais imposé** : une étape de 4 jours et 80 photos ou plus au
+  même endroit suggère « Par jour » (`etapeLongue()`).
+- Dans le code : `OptionsTri.voyages` (clé : premier et dernier jour du
+  voyage, notée aussi sur son dossier dans le plan, `InfoTri.periode`),
+  `decoupeVoyage()`, `arborescence()` ; enregistré avec les réglages du
+  projet.
+- **Vérifié** : 669 tests (quatre nouveaux), types, build, `essai_vrac.mjs`
+  (334 vérifications, dont cinq nouvelles sur les trois boutons) et
+  `essai_application.mjs` (134).
+- **Non vérifié dans le navigateur** : la phrase de suggestion d'une étape
+  longue et « Rangez à nouveau pour l'appliquer » (le jeu d'essai n'a pas de
+  long séjour ; la règle a son test unitaire).
+- **Laissés de côté** : un troisième niveau de dossiers et le dossier
+  « hébergement » (gain mesuré faible et incertain).
+
 ### Suite
 
-- Les étapes d'un voyage (niveau fin), point faible inchangé.
+- Nommer les étapes et les journées d'un voyage d'après le calendrier (une
+  entrée par visite pour Londres et la Thaïlande) : même chantier que le
+  nommage par l'IA.
 - Le choix de l'entrée du calendrier par un appel réel à l'IA, coût mesuré,
   avec l'accord de l'utilisatrice.
 - `docs/SPEC_APP.md`, `docs/DECISIONS.md` et l'inventaire des fonctions ne
