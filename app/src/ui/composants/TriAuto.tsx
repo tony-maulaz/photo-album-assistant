@@ -21,7 +21,7 @@ import { t } from '../../lib/langue';
 import { gardeSaPlace, RACINE, resumes, traitementDe, type DossierPlan, type FichierPlan, type Plan } from '../../lib/plan';
 import { nomsSortie } from '../../lib/sortie';
 import { compteSortes, type ResultatTri as Resultat } from '../../lib/resultatTri';
-import { appliquerTri, arborescenceComplete, decouper, elementsATrier, optionsDuProjet, pointsANommer, type DossierPropose, type OptionsTri } from '../../lib/tri';
+import { appliquerTri, arborescenceComplete, decouper, dossiersFaits, elementsATrier, optionsDuProjet, pointsANommer, rattacher, type DossierPropose, type OptionsTri, type Rattachement } from '../../lib/tri';
 import { ETAPE } from '../../navigateur/projet';
 import { copiesAAccepter, useCopiesExactes, type CopiesAAccepter } from '../copiesExactes';
 import { allerEtape, annuler, appliquer, changerEtape, configuration, evenements, journal, notifier, page, planifierEnregistrement, reglages, session, texteErreur, versionPlan, versionProjet } from '../etat';
@@ -188,6 +188,10 @@ export interface ApercuTri {
   maisonPar: { mois: number; semaine: number };
   /** Lieux visités des voyages (leurs sous-dossiers avec « un sous-dossier par lieu »). */
   lieuxVisites: number;
+  /** Dossiers proposés qui rejoindraient un dossier déjà fait (clé : `cleRattachement`), avant le premier rangement. */
+  rejoints: Map<string, Rattachement>;
+  /** Après un premier rangement : les nouvelles photos qui rejoindraient un dossier déjà fait. */
+  rejointsNouvelles: Rattachement[];
 }
 
 /**
@@ -209,14 +213,24 @@ export function useApercuTri(e: EtatTri, o: OptionsTri): ApercuTri {
     const n = (maison: OptionsTri['maison']) => decouper(elements.photos, e.lieux, { ...o, maison }, evts).morceaux.filter((m) => m.sorte === 'maison').length;
     return { mois: n('mois'), semaine: n('semaine') };
   }, [elements, e.lieux, o.distanceVoyageKm, evts]);
+  // Ce qui rejoindrait un dossier déjà fait : au premier rangement, ceux qui gardent leur place ; ensuite, pour les
+  // nouvelles photos seulement, ceux du tri aussi. Calculé sans réseau : le rattachement ne dépend pas des noms.
+  const fichier = (id: string) => s.plan.fichiers.get(id);
+  const rejoints = useMemo(() => (e.range ? new Map<string, Rattachement>() : rattacher(apercu, dossiersFaits(s.plan, { avecTri: false, domicile: e.domicile ?? null }), fichier)), [apercu, versionPlan.value, e.range]);
+  const rejointsNouvelles = useMemo(() => {
+    if (!e.range || !e.aRanger.length) return [];
+    const el = elementsATrier(e.aRanger);
+    const dossiers = arborescenceComplete(el, decouper(el.photos, e.lieux, o, evts), (lat, lon) => s.geocodage.procheConnu(lat, lon), o, evts);
+    return [...rattacher(dossiers, dossiersFaits(s.plan, { avecTri: true, domicile: e.domicile ?? null }), fichier).values()];
+  }, [versionPlan.value, e.range, e.lieux, o.distanceVoyageKm, o.maison, o.etapes, evts]);
   const lieuxVisites = decoupage.morceaux.reduce((n, m) => n + (m.sorte === 'voyage' && (m.etapes?.length ?? 0) > 1 ? m.etapes!.length : 0), 0);
-  return { apercu, voyagesParCran, maisonPar, lieuxVisites };
+  return { apercu, voyagesParCran, maisonPar, lieuxVisites, rejoints, rejointsNouvelles };
 }
 
 /** Réglages du tri choisis à l'écran, différents de ceux du dernier rangement ? */
 export const memesReglages = (a: OptionsTri, b: OptionsTri) => a.etapes === b.etapes && a.distanceVoyageKm === b.distanceVoyageKm && a.maison === b.maison;
 
-export function TriAuto({ e, o, setO, ap, apercu, actuel }: { e: EtatTri; o: OptionsTri; setO: Dispatch<StateUpdater<OptionsTri>>; ap: ApercuTri; apercu: Resultat; actuel: Resultat | null }) {
+export function TriAuto({ e, o, setO, ap, apercu, actuel, refuses, basculerRefus }: { e: EtatTri; o: OptionsTri; setO: Dispatch<StateUpdater<OptionsTri>>; ap: ApercuTri; apercu: Resultat; actuel: Resultat | null; refuses: Set<string>; basculerRefus: (repere: string) => void }) {
   const s = session.value!;
   versionPlan.value;
   const [fenetre, setFenetre] = useState<OngletLieux | 'captures' | 'gps' | null>(null);
@@ -261,7 +275,14 @@ export function TriAuto({ e, o, setO, ap, apercu, actuel }: { e: EtatTri; o: Opt
       const proposes = arborescenceComplete(el, d, (lat, lon) => s.geocodage.connu(lat, lon)?.nom ?? null, o, evenements.value);
       // Le géocodage a pu durer : seules les photos encore à trier maintenant sont rangées.
       if (session.value?.plan !== s.plan) return;
-      appliquer(appliquerTri(s.plan, proposes, new Set((nouvelles ? fichiersARanger(s.plan) : fichiersATrier(s.plan)).map((f) => f.id)), { garderAnciens: nouvelles }));
+      // Les dossiers proposés qui tombent sur les jours et dans la région d'un dossier déjà fait le rejoignent, sauf refus.
+      const rejoints = [...rattacher(proposes, dossiersFaits(s.plan, { avecTri: nouvelles, domicile: e.domicile ?? null }), (id) => s.plan.fichiers.get(id)).values()].filter((r) => !refuses.has(r.repere));
+      appliquer(
+        appliquerTri(s.plan, proposes, new Set((nouvelles ? fichiersARanger(s.plan) : fichiersATrier(s.plan)).map((f) => f.id)), {
+          garderAnciens: nouvelles,
+          rejoindre: new Map(rejoints.map((r) => [r.cle, r.fait.id])),
+        }),
+      );
       s.projet.tri = { ...o };
       planifierEnregistrement();
       versionProjet.value++;
@@ -280,6 +301,7 @@ export function TriAuto({ e, o, setO, ap, apercu, actuel }: { e: EtatTri; o: Opt
       const photos = nouvelles ? liste.filter((f) => f.categorie === 'photo').length : dossiersProposes(s.plan).reduce((a, x) => a + resume.get(x.id)!.photos, 0);
       // ↶ de la ligne défait le rangement : le message le rappelle (« ↶ ou Ctrl+Z pour l'annuler »).
       notifier('ok', t`${pluriel(photos, 'photo rangée', 'photos rangées')} dans ${pluriel(nb, 'dossier')} : voyez-les à droite.`, { libelle: t`Annuler`, faire: annuler });
+      if (rejoints.length) notifier('info', t`${pluriel(rejoints.reduce((a, r) => a + r.photos, 0), 'photo ajoutée', 'photos ajoutées')} à ${pluriel(rejoints.length, 'dossier déjà fait', 'dossiers déjà faits')} : ${rejoints.map((r) => r.fait.nom).join(', ')}.`);
       if (sansNoms)
         notifier(
           'info',
@@ -466,6 +488,22 @@ export function TriAuto({ e, o, setO, ap, apercu, actuel }: { e: EtatTri; o: Opt
             classe="ligne-ranger"
             titre={pluriel(e.aRanger.length, 'nouvelle photo à ranger', 'nouvelles photos à ranger')}
             detail={t`Arrivées depuis le dernier rangement : les dossiers déjà faits ne bougent pas.`}
+            {...(ap.rejointsNouvelles.length
+              ? {
+                  dessous: (
+                    <ul class="rejoints-nouvelles">
+                      {ap.rejointsNouvelles.map((r) => (
+                        <li key={r.repere}>
+                          <label>
+                            <input type="checkbox" checked={!refuses.has(r.repere)} onChange={() => basculerRefus(r.repere)} />
+                            {t`${pluriel(r.photos, 'photo')} dans « ${r.fait.nom} », déjà fait`}
+                          </label>
+                        </li>
+                      ))}
+                    </ul>
+                  ),
+                }
+              : {})}
             boutons={
               barreProgres || (
                 <>

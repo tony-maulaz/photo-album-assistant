@@ -435,6 +435,38 @@ button.petit {
   line-height: var(--lh-petit);
 }
 
+/* Aperçu : ces photos rejoindront un dossier déjà fait (refusable d'un clic). */
+.rejoint-ligne {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: center;
+  margin-top: 4px;
+  color: var(--accent-doux-texte);
+  font-size: var(--t-petit);
+  line-height: var(--lh-petit);
+}
+
+.rejoint-ligne.refuse {
+  color: var(--texte-2);
+}
+
+.rejoints-nouvelles {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--t-petit);
+  line-height: var(--lh-petit);
+}
+
+.rejoints-nouvelles label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
 /* Le bouton des photos : tonal (fond neutre doux, sans bord), à la même place sur chaque ligne ; ouvert, vert doux. */
 .ligne-tri button.bouton-photos {
   display: inline-flex;

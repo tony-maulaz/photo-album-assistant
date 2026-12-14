@@ -9,6 +9,8 @@ import {
   dateDeNom,
   decouper,
   distanceM,
+  dossierFait,
+  dossiersFaits,
   estDossierMois,
   grouper,
   moisDeNom,
@@ -18,6 +20,7 @@ import {
   OPTIONS_TRI_DEFAUT,
   optionsDuProjet,
   pointsANommer,
+  rattacher,
   REGLES_TRI,
   sansDate,
   type OptionsTri,
@@ -556,6 +559,123 @@ describe('application au plan', () => {
     expect(etat(plan)).toBe(avant);
     h.retablir(plan);
     expect(ou(plan, 'a.jpg')).toBe('Bangkok_11-12.07.26');
+  });
+});
+
+describe('rattachement aux dossiers déjà faits', () => {
+  const NAPLES = { lat: 40.85, lon: 14.27 };
+  const f = (id: string, dossier: string, date: string, gps?: { lat: number; lon: number }, extra: Partial<FichierPlan> = {}): FichierPlan => ({ id, nom: id.split('/').pop()!, taille: 1, modifie: 0, categorie: 'photo', date, origineDate: 'exif', dossier, statut: 'archive', ...(gps ? { gps } : {}), ...extra });
+  /** Une année à moitié rangée : « Rome_2026 » fait à la main (14 et 16 mars), « mars », un BESTOF de copies, et du vrac à la racine. */
+  function planMoitie(): Plan {
+    const plan = planVide();
+    for (const [id, nom, traitement] of [['s:Rome', 'Rome_2026', 'nettoyer'], ['s:mars', 'mars', 'nettoyer'], ['s:best', 'BESTOF_2026', 'garder'], ['s:vrac', 'A_trier', 'trier']] as const) plan.dossiers.set(id, { id, nom, parent: RACINE, origine: 'source', traitement });
+    plan.dossiers.set('s:Rome/Forum', { id: 's:Rome/Forum', nom: 'Forum', parent: 's:Rome', origine: 'source' });
+    for (const x of [
+      f('Rome/1.jpg', 's:Rome', '2026-03-14T10:00:00', ROME),
+      f('Rome/Forum/2.jpg', 's:Rome/Forum', '2026-03-16T10:00:00', ROME),
+      f('Rome/flou.jpg', 's:Rome', '2026-03-20T10:00:00', ROME, { statut: 'mis_de_cote', raison: 'floues' }),
+      f('mars/1.jpg', 's:mars', '2026-03-15T08:00:00', MAISON),
+      f('best/1.jpg', 's:best', '2026-03-15T10:00:00', ROME),
+      f('A_trier/x.jpg', 's:vrac', '2026-03-15T10:00:00', ROME),
+      ...[0, 1, 2].map((i) => f(`rome${i}.jpg`, RACINE, `2026-03-15T1${i}:00:00`, ROME)),
+      ...[0, 1, 2].map((i) => f(`naples${i}.jpg`, RACINE, `2026-03-15T2${i}:00:00`, NAPLES)),
+      ...[0, 1, 2].map((i) => f(`parc${i}.jpg`, RACINE, `2026-04-0${i + 1}T10:00:00`, PARC)),
+    ])
+      plan.fichiers.set(x.id, x);
+    return plan;
+  }
+  const propose = (chemin: string[], photos: string[], sorte: 'voyage' | 'sortie' | 'maison' = 'sortie') => ({ chemin, photos, info: { origine: 'gps' as const }, sorte, du: '2026-03-15', au: '2026-03-15' });
+
+  it('un dossier déjà fait : ses jours (période pleine jusqu’à 10 jours) et son centre', () => {
+    const d = dossierFait('x', 'Rome_2026', [{ date: '2026-03-14T10:00:00', gps: ROME }, { date: '2026-03-16T10:00:00', gps: ROME }, { date: undefined }])!;
+    expect([...d.jours].sort()).toEqual(['2026-03-14', '2026-03-15', '2026-03-16']);
+    expect(d).toMatchObject({ centre: ROME, photos: 2, mois: false });
+    // Au-delà de 10 jours, seulement les jours où il a des photos : un dossier tenu toute l'année n'avale pas tout.
+    expect([...dossierFait('y', 'Theatre', [{ date: '2026-01-10' }, { date: '2026-05-02' }])!.jours].sort()).toEqual(['2026-01-10', '2026-05-02']);
+    expect(dossierFait('z', 'Vide', [{}])).toBeNull();
+    expect(dossierFait('m', 'juillet', [{ date: '2026-07-01' }])!.mois).toBe(true);
+  });
+
+  it('les dossiers déjà faits du plan : ceux qui gardent leur place, sans le BESTOF, sans les dossiers à trier', () => {
+    const plan = planMoitie();
+    const faits = dossiersFaits(plan, { avecTri: false });
+    expect(faits.map((d) => `${d.nom}:${d.photos}`)).toEqual(['mars:1', 'Rome_2026:2']);
+    // Un dossier d'un tri précédent ne compte que si l'on range seulement les nouvelles photos ; jamais celui du domicile.
+    plan.dossiers.set('n1', { id: 'n1', nom: 'Parc_01.04.26', parent: RACINE, origine: 'tri', tri: { origine: 'gps', lieu: 'Parc' } });
+    plan.dossiers.set('n2', { id: 'n2', nom: 'Maison', parent: RACINE, origine: 'tri', tri: { origine: 'lieu_connu', lieu: 'Maison' } });
+    plan.fichiers.set('p.jpg', f('p.jpg', 'n1', '2026-04-01T09:00:00', PARC));
+    plan.fichiers.set('m.jpg', f('m.jpg', 'n2', '2026-04-01T09:00:00', MAISON));
+    // Les captures d'écran mises à part ne font pas un dossier de sortie.
+    // Un dossier créé à la main n'est stable, comme ceux du tri, que si l'on range les nouvelles photos seulement.
+    plan.dossiers.set('n4', { id: 'n4', nom: 'Fait_main', parent: RACINE, origine: 'cree' });
+    plan.fichiers.set('fm.jpg', f('fm.jpg', 'n4', '2026-05-01T09:00:00', PARC));
+    plan.dossiers.set('n3', { id: 'n3', nom: 'Captures_ecran', parent: RACINE, origine: 'cree' });
+    plan.fichiers.set('cap.png', f('cap.png', 'n3', '2026-03-15T09:00:00', undefined, { capture: true }));
+    expect(dossiersFaits(plan, { avecTri: false }).map((d) => d.nom)).toEqual(['mars', 'Rome_2026']);
+    expect(dossiersFaits(plan, { avecTri: true, domicile: MAISON }).map((d) => d.nom)).toEqual(['Fait_main', 'mars', 'Parc_01.04.26', 'Rome_2026']);
+  });
+
+  it('mêmes jours et même région : le dossier proposé rejoint le dossier déjà fait', () => {
+    const plan = planMoitie();
+    const faits = dossiersFaits(plan, { avecTri: false });
+    const fichier = (id: string) => plan.fichiers.get(id);
+    const r = rattacher(
+      [
+        propose(['Rome_15.03.26'], ['rome0.jpg', 'rome1.jpg', 'rome2.jpg']),
+        propose(['Naples_15.03.26'], ['naples0.jpg', 'naples1.jpg', 'naples2.jpg']),
+        propose(['Parc_01-03.04.26'], ['parc0.jpg', 'parc1.jpg', 'parc2.jpg']),
+        propose(['Maison', '03.26'], ['mars/1.jpg'], 'maison'),
+      ],
+      faits,
+      fichier,
+    );
+    // Rome le 15 mars : dans la période du dossier, au même endroit. Naples le même jour : à 190 km. Le parc : d'autres jours.
+    expect([...r.keys()]).toEqual(['Rome_15.03.26', 'Maison/03.26']);
+    expect(r.get('Rome_15.03.26')).toMatchObject({ fait: { nom: 'Rome_2026' }, part: 1, photos: 3, repere: 's:Rome|2026-03-15|2026-03-15' });
+    // Le quotidien d'un jour rejoint le dossier du mois ; une sortie, jamais.
+    expect(r.get('Maison/03.26')!.fait.nom).toBe('mars');
+    // Un dossier déjà fait sans aucune position (des captures d'écran du même jour) n'attire rien ; des photos sans position rejoignent un dossier situé.
+    const sansPosition = dossierFait('c', 'Divers', [{ date: '2026-03-15T09:00:00' }])!;
+    expect(rattacher([propose(['Rome_15.03.26'], ['rome0.jpg', 'rome1.jpg', 'rome2.jpg'])], [sansPosition], fichier).size).toBe(0);
+    plan.fichiers.set('reflex.jpg', f('reflex.jpg', RACINE, '2026-03-15T12:00:00'));
+    expect(rattacher([propose(['Sans_lieu_15.03.26'], ['reflex.jpg'])], faits, fichier).get('Sans_lieu_15.03.26')).toMatchObject({ fait: { nom: 'Rome_2026' }, km: null });
+    const pasDeSortieDansUnMois = rattacher([propose(['Balade_15.03.26'], ['mars/1.jpg'])], faits.filter((d) => d.mois), fichier);
+    expect(pasDeSortieDansUnMois.size).toBe(0);
+  });
+
+  it('un voyage rejoint d’un bloc, avec toutes ses étapes ; moins de la moitié des photos sur ses jours : il reste à part', () => {
+    const plan = planMoitie();
+    const faits = dossiersFaits(plan, { avecTri: false });
+    const fichier = (id: string) => plan.fichiers.get(id);
+    const voyage = [propose(['Voyage_Rome', 'Rome_15.03.26'], ['rome0.jpg', 'rome1.jpg'], 'voyage'), propose(['Voyage_Rome', 'Naples_15.03.26'], ['rome2.jpg'], 'voyage')];
+    expect(rattacher(voyage, faits, fichier).get('Voyage_Rome')).toMatchObject({ photos: 3, fait: { nom: 'Rome_2026' } });
+    plan.fichiers.set('tard1.jpg', f('tard1.jpg', RACINE, '2026-03-25T10:00:00', ROME));
+    plan.fichiers.set('tard2.jpg', f('tard2.jpg', RACINE, '2026-03-26T10:00:00', ROME));
+    expect(rattacher([propose(['Rome_15-26.03.26'], ['rome0.jpg', 'tard1.jpg', 'tard2.jpg'])], faits, fichier).size).toBe(0);
+  });
+
+  it('au rangement, les photos vont dans le dossier déjà fait, sans dossier créé à côté ; une seule opération annulable', () => {
+    const plan = planMoitie();
+    const historique = new Historique();
+    const etat = () => {
+      const j = versJson(plan);
+      return JSON.stringify([[...j.dossiers].sort((x, y) => x.id.localeCompare(y.id)), [...j.fichiers].sort((x, y) => x.id.localeCompare(y.id))]);
+    };
+    const avant = etat();
+    const dossiers = [propose(['Rome_15.03.26'], ['rome0.jpg', 'rome1.jpg', 'rome2.jpg', 'A_trier/x.jpg']), propose(['Naples_15.03.26'], ['naples0.jpg', 'naples1.jpg', 'naples2.jpg'])];
+    const r = rattacher(dossiers, dossiersFaits(plan, { avecTri: false }), (id) => plan.fichiers.get(id));
+    const ids = new Set(dossiers.flatMap((d) => d.photos));
+    historique.enregistrer(appliquerTri(plan, dossiers, ids, { rejoindre: new Map([...r].map(([cle, x]) => [cle, x.fait.id])) }));
+    expect(['rome0.jpg', 'A_trier/x.jpg', 'naples0.jpg'].map((id) => plan.dossiers.get(plan.fichiers.get(id)!.dossier)!.nom)).toEqual(['Rome_2026', 'Rome_2026', 'Naples_15.03.26']);
+    expect([...plan.dossiers.values()].filter((d) => d.origine === 'tri').map((d) => d.nom)).toEqual(['Naples_15.03.26']);
+    // Le dossier « à trier » vidé disparaît, le dossier déjà fait garde son origine.
+    expect(plan.dossiers.has('s:vrac')).toBe(false);
+    expect(plan.dossiers.get('s:Rome')).toMatchObject({ origine: 'source', traitement: 'nettoyer' });
+    historique.annuler(plan);
+    expect(etat()).toBe(avant);
+    // Refusé (pas dans `rejoindre`) : le dossier est créé à côté, comme avant.
+    appliquerTri(plan, dossiers, ids);
+    expect(plan.dossiers.get(plan.fichiers.get('rome0.jpg')!.dossier)!.nom).toBe('Rome_15.03.26');
   });
 });
 

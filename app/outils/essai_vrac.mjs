@@ -334,6 +334,65 @@ const MODULE_ETAT = `async () => {
 }`;
 
 /**
+ * Rattachement à un dossier déjà fait (reprise de décembre 2026). Jeu d'essai posé en mémoire, comme pour « Vos
+ * lieux » : un dossier de la source qui garde sa place, « Sortie_faite », reçoit une des deux photos du 15 juillet.
+ * L'aperçu annonce que l'autre le rejoindra ; cela se refuse et se reprend d'un clic ; le rangement l'y met sans créer
+ * de dossier à côté ; Ctrl+Z le défait. Tout est remis comme avant à la fin.
+ */
+async function essaiRattachement(page) {
+  const poser = (remettre) =>
+    page.evaluate(
+      async ([remettre, moduleEtat]) => {
+        const { session, versionPlan } = await eval(`(${moduleEtat})`)();
+        const plan = session.value.plan;
+        const f = [...plan.fichiers.values()].find((x) => x.nom.startsWith('0109'));
+        const racine = [...plan.dossiers.values()].find((d) => d.parent === null).id;
+        if (remettre) {
+          plan.fichiers.set(f.id, { ...f, dossier: racine });
+          plan.dossiers.delete('s:Sortie_faite');
+        } else {
+          plan.dossiers.set('s:Sortie_faite', { id: 's:Sortie_faite', nom: 'Sortie_faite', parent: racine, origine: 'source', traitement: 'nettoyer' });
+          plan.fichiers.set(f.id, { ...f, dossier: 's:Sortie_faite' });
+        }
+        versionPlan.value++;
+        const autre = [...plan.fichiers.values()].find((x) => x.nom.startsWith('0110'));
+        return { autre: autre.id, ou: autre.dossier };
+      },
+      [remettre, MODULE_ETAT],
+    );
+  const ouEst = (id) =>
+    page.evaluate(
+      async ([id, moduleEtat]) => {
+        const { session } = await eval(`(${moduleEtat})`)();
+        const plan = session.value.plan;
+        return plan.dossiers.get(plan.fichiers.get(id).dossier)?.nom ?? '';
+      },
+      [id, MODULE_ETAT],
+    );
+  const { autre } = await poser(false);
+  const marque = page.locator('.resultat-tri .rejoint-ligne');
+  await marque.first().waitFor();
+  const texte = await marque.allInnerTexts();
+  verifier(texte.length === 1 && texte[0].includes('Ira dans votre dossier « Sortie_faite », déjà fait.'), `aperçu : le dossier proposé du même jour rejoindra le dossier déjà fait (${texte.join(' / ')})`);
+  await capturer(page, 'v3a_rattachement');
+  await marque.getByRole('button', { name: 'Garder à part' }).click();
+  verifier((await marque.innerText()).includes('Restera un dossier à part.') && (await marque.getByRole('button', { name: 'Le mettre dans « Sortie_faite »' }).count()) === 1, 'un clic sur « Garder à part » le refuse, et propose de le reprendre');
+  await marque.getByRole('button', { name: 'Le mettre dans « Sortie_faite »' }).click();
+  verifier((await marque.innerText()).includes('Ira dans votre dossier « Sortie_faite »'), 'un second clic le reprend');
+  await page.locator('.ligne-ranger').getByRole('button', { name: 'Ranger les photos', exact: true }).click();
+  await page.locator('.ligne-ranger.fait').waitFor({ timeout: 60_000 });
+  const message = (await page.locator('.messages .message', { hasText: 'déjà fait' }).first().innerText({ timeout: 4000 }).catch(() => '')).replace(/\s+/g, ' ');
+  const rangee = await ouEst(autre);
+  verifier(rangee === 'Sortie_faite' && /1 photo ajoutée à 1 dossier déjà fait : Sortie_faite/.test(message), `rangé : la photo est dans « Sortie_faite », et le message le dit (dossier « ${rangee} », message « ${message.slice(0, 90)} »)`);
+  await page.keyboard.press('Control+z');
+  await page.locator('.ligne-ranger.afaire').waitFor();
+  verifier((await ouEst(autre)) !== 'Sortie_faite', 'Ctrl+Z défait le rangement : la photo n’est plus dans « Sortie_faite »');
+  await poser(true);
+  await page.locator('.resultat-tri .ligne-tri').first().waitFor();
+  verifier((await marque.count()) === 0, 'jeu d’essai défait : plus aucun rattachement annoncé');
+}
+
+/**
  * « Vos lieux », onglet « À nommer » (validation du 31.10 : le chemin principal de la fenêtre). Jeu d'essai posé en
  * mémoire, dans la session de l'application (le serveur de développement sert le même module) : cinq photos de cinq
  * jours différents mises au même endroit, fictif (45,5 / 5,5) ; tout est défait à la fin, avant que le plan ne soit
@@ -1331,6 +1390,7 @@ try {
   const chiffres = await page.locator('.ligne-ranger .apercu-tri-chiffres').innerText();
   const prevus = Number(chiffres.match(/(\d+) dossiers? en tout/)[1]);
   verifier(prevus > 0 && (await page.locator('.ligne-ranger .encart-info').count()) === 1, `avant de ranger, sans maison : pas de questions sur les voyages ; ${chiffres}`);
+  await essaiRattachement(page);
   await capturer(page, 'v3a_reglages_tri');
   await page.locator('.ligne-ranger').getByRole('button', { name: 'Ranger les photos', exact: true }).click();
   await page.locator('.ligne-ranger.fait').waitFor({ timeout: 60_000 });

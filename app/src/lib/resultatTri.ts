@@ -10,7 +10,7 @@ import type { LieuConnu } from './config';
 import { cleNom } from './noms';
 import { enfants, type DossierPlan, type FichierPlan, type Plan } from './plan';
 import { nomsSortie } from './sortie';
-import { distanceM, type DossierPropose } from './tri';
+import { cleRattachement, distanceM, type DossierPropose, type Rattachement } from './tri';
 
 export type SorteLigne = 'voyage' | 'sortie' | 'maison';
 
@@ -48,6 +48,8 @@ export interface LigneTri {
   etapes: EtapeLigne[];
   /** Distance de la maison (km) : la plus lointaine étape d'un voyage. */
   km?: number;
+  /** Aperçu : le dossier déjà fait que ces photos rejoindraient au lieu de former un dossier à part (`repere` : pour le refuser). */
+  rejoint?: { nom: string; repere: string };
 }
 
 export interface ResultatTri {
@@ -99,7 +101,7 @@ function aPart(nom: string): 'sansDate' | 'videos' | null {
  * étapes d'un voyage sont réunies sous lui ; `fichier` donne la sorte et la
  * date de chaque élément ; `captures` : celles déjà mises à part.
  */
-export function resultatPropose(dossiers: DossierPropose[], fichier: (id: string) => Fichier | undefined, captures = 0): ResultatTri {
+export function resultatPropose(dossiers: DossierPropose[], fichier: (id: string) => Fichier | undefined, captures = 0, rejoints: Map<string, Rattachement> = new Map()): ResultatTri {
   const lignes = new Map<string, LigneTri>();
   let sansDate = 0;
   let videosSeules = 0;
@@ -110,9 +112,11 @@ export function resultatPropose(dossiers: DossierPropose[], fichier: (id: string
     if (cote === 'videos') videosSeules += c.photos + c.videos;
     if (cote || (!c.photos && !c.videos)) continue;
     const sorte: SorteLigne = d.sorte === 'sans_lieu' ? 'sortie' : d.sorte;
+    const r = rejoints.get(cleRattachement(d));
+    const rejoint = r ? { rejoint: { nom: r.fait.nom, repere: r.repere } } : {};
     if (sorte === 'voyage' && d.chemin.length > 1) {
       const cle = d.chemin[0];
-      const v = lignes.get(cle) ?? { cle, sorte, nom: cle, chemin: cle, ...(d.infoParent?.lieu ? { lieu: d.infoParent.lieu } : {}), provisoire: false, photos: 0, videos: 0, dates: [], ids: [], etapes: [] };
+      const v = lignes.get(cle) ?? { cle, sorte, nom: cle, chemin: cle, ...(d.infoParent?.lieu ? { lieu: d.infoParent.lieu } : {}), provisoire: false, photos: 0, videos: 0, dates: [], ids: [], etapes: [], ...rejoint };
       v.photos += c.photos;
       v.videos += c.videos;
       v.dates.push(...c.dates);
@@ -133,6 +137,7 @@ export function resultatPropose(dossiers: DossierPropose[], fichier: (id: string
         ...c,
         etapes: [],
         ...(d.km !== undefined ? { km: d.km } : {}),
+        ...rejoint,
       });
     }
   }

@@ -13,7 +13,7 @@ import type { LieuConnu } from './config';
 import { dureeEvenement, evenementDesPhotos, evenementsUtiles, joursEvenement, prisePendant, type EvenementCalendrier } from './ics';
 import { t } from './langue';
 import { cleNom, nomAscii } from './noms';
-import { avecDetail, combiner, deplacerFichiers, RACINE, Transaction, type DossierPlan, type InfoTri, type Modification, type Plan } from './plan';
+import { avecDetail, combiner, deplacerFichiers, gardeSaPlace, RACINE, Transaction, type DossierPlan, type InfoTri, type Modification, type Plan } from './plan';
 import { nomsSortie } from './sortie';
 
 /**
@@ -1173,6 +1173,145 @@ function nomUnique(base: string, utilises: Set<string>): string {
 }
 
 // ---------------------------------------------------------------------------
+// Rattachement aux dossiers déjà faits
+// ---------------------------------------------------------------------------
+// Une année arrive souvent à moitié rangée : des dossiers déjà faits à la main
+// et du vrac. Un dossier déjà fait est une sortie faite : le tri ne le
+// redécoupe pas, mais un dossier qu'il propose pour le vrac peut le rejoindre
+// au lieu d'être créé à côté. Mesuré sur deux années rangées (une photo sur
+// deux remise en vrac) : 85 % des photos retrouvent leur dossier, 3 à 4 % vont
+// dans un autre (`docs/reprise_2026-12/REPRISE.md` § 4 ter).
+
+/** La moitié des photos un jour du dossier, centres à 30 km au plus ; période pleine jusqu'à 10 jours ; le quotidien de plus de 3 jours ne rejoint rien. */
+export const RATTACHEMENT = { part: 0.5, km: 30, joursPleins: 10, joursMaison: 3 };
+
+type PhotoSituee = { date?: string; gps?: { lat: number; lon: number } };
+
+/** Un dossier déjà fait, vu par ses photos. */
+export interface DossierFait {
+  id: string;
+  nom: string;
+  /** Les jours où il a des photos ; tous les jours de sa période si elle fait 10 jours au plus (un voyage a des jours sans photo). */
+  jours: Set<string>;
+  centre: { lat: number; lon: number } | null;
+  photos: number;
+  /** Dossier de mois (« juillet ») : il ne reçoit que du quotidien, jamais une sortie. */
+  mois: boolean;
+}
+
+const mediane = (v: number[]) => [...v].sort((a, b) => a - b)[Math.floor(v.length / 2)];
+function centreMedian(photos: PhotoSituee[]): { lat: number; lon: number } | null {
+  const g = photos.filter((p) => p.gps);
+  return g.length ? { lat: mediane(g.map((p) => p.gps!.lat)), lon: mediane(g.map((p) => p.gps!.lon)) } : null;
+}
+
+/** Le dossier fait de ces photos, ou `null` si aucune n'est datée. */
+export function dossierFait(id: string, nom: string, photos: PhotoSituee[]): DossierFait | null {
+  const datees = photos.filter((p) => jourDe(p.date));
+  if (!datees.length) return null;
+  const jours = new Set(datees.map((p) => jourDe(p.date)!));
+  const tries = [...jours].sort();
+  const [du, au] = [Date.parse(tries[0]), Date.parse(tries.at(-1)!)];
+  if ((au - du) / JOUR_MS <= RATTACHEMENT.joursPleins) for (let t0 = du; t0 <= au; t0 += JOUR_MS) jours.add(new Date(t0).toISOString().slice(0, 10));
+  return { id, nom, jours, centre: centreMedian(datees), photos: datees.length, mois: estDossierMois(nom) };
+}
+
+/**
+ * Les dossiers du premier niveau qui ne seront pas défaits par le tri, avec
+ * leurs photos gardées (sous-dossiers compris) : ceux de la source qui gardent
+ * leur place et, avec `avecTri` (on ne range que les nouvelles photos), ceux
+ * d'un tri précédent et ceux créés à la main. Jamais le dossier du domicile
+ * (toute l'année au même endroit : il avalerait tout) ni un dossier de
+ * préférées (« BESTOF », des copies de partout).
+ */
+export function dossiersFaits(plan: Plan, o: { avecTri: boolean; domicile?: LieuConnu | null }): DossierFait[] {
+  const haut = (id: string): DossierPlan | undefined => {
+    let d = plan.dossiers.get(id);
+    while (d && d.parent !== null && d.parent !== RACINE) d = plan.dossiers.get(d.parent);
+    return d && d.parent === RACINE ? d : undefined;
+  };
+  const photos = new Map<string, PhotoSituee[]>();
+  for (const f of plan.fichiers.values()) {
+    // Une capture d'écran n'est pas une photo de sortie : son dossier (« Captures_ecran ») n'attire rien.
+    if (f.categorie !== 'photo' || f.statut !== 'archive' || f.origineDate === 'fichier' || f.capture) continue;
+    const d = haut(f.dossier);
+    if (d) photos.set(d.id, [...(photos.get(d.id) ?? []), f]);
+  }
+  const faits: DossierFait[] = [];
+  for (const [id, ps] of photos) {
+    const d = plan.dossiers.get(id)!;
+    // Seul un dossier que ce rangement ne défait pas compte : un dossier de la source qui garde sa place ; ceux du
+    // tri et ceux créés à la main ne sont stables que si l'on range les nouvelles photos seulement.
+    if (d.origine === 'source' ? !gardeSaPlace(plan, id) : !o.avecTri) continue;
+    if (/^best[-_ ]?of/i.test(d.nom)) continue;
+    if (d.origine === 'tri' && o.domicile && d.tri?.origine === 'lieu_connu' && d.tri.lieu === o.domicile.nom) continue;
+    const fait = dossierFait(id, d.nom, ps);
+    if (fait) faits.push(fait);
+  }
+  return faits.sort((a, b) => a.nom.localeCompare(b.nom));
+}
+
+/** Ce qui se rattache d'un bloc : un voyage avec toutes ses étapes, une sortie, un dossier de la maison. */
+export const cleRattachement = (d: Pick<DossierPropose, 'chemin' | 'sorte'>) => (d.sorte === 'maison' ? d.chemin.join('/') : d.chemin[0]);
+
+export interface Rattachement {
+  /** Clé du dossier proposé (`cleRattachement`). */
+  cle: string;
+  fait: DossierFait;
+  /** Part des photos prises un jour du dossier déjà fait. */
+  part: number;
+  /** Distance entre les deux centres (km), `null` si l'un n'a pas de position. */
+  km: number | null;
+  /** Photos et vidéos qui le rejoindraient. */
+  photos: number;
+  /** Repère qui ne dépend pas du nom proposé (il change quand OpenStreetMap répond) : le dossier fait et les jours. */
+  repere: string;
+}
+
+/**
+ * Pour chaque dossier proposé, le dossier déjà fait qu'il rejoindrait : la
+ * moitié au moins de ses photos sont prises un jour de ce dossier, et leurs
+ * centres sont à 30 km au plus. Le dossier déjà fait doit avoir une position ;
+ * des photos qui n'en ont pas le rejoignent sur le jour seul. À égalité, la
+ * plus grande part puis le plus proche.
+ */
+export function rattacher(dossiers: DossierPropose[], faits: DossierFait[], fichier: (id: string) => PhotoSituee | undefined): Map<string, Rattachement> {
+  const groupes = new Map<string, { sorte: DossierPropose['sorte']; photos: PhotoSituee[] }>();
+  for (const d of dossiers) {
+    if (d.sorte === 'sans_lieu' && d.info.origine === 'sans_lieu' && !d.du) continue;
+    const cle = cleRattachement(d);
+    const g = groupes.get(cle) ?? { sorte: d.sorte, photos: [] };
+    for (const id of d.photos) {
+      const f = fichier(id);
+      if (f && jourDe(f.date)) g.photos.push(f);
+    }
+    groupes.set(cle, g);
+  }
+  const resultat = new Map<string, Rattachement>();
+  for (const [cle, g] of groupes) {
+    if (!g.photos.length) continue;
+    const jours = g.photos.map((p) => jourDe(p.date)!).sort();
+    if (g.sorte === 'maison' && (Date.parse(jours.at(-1)!) - Date.parse(jours[0])) / JOUR_MS > RATTACHEMENT.joursMaison) continue;
+    const c = centreMedian(g.photos);
+    let meilleur: Rattachement | null = null;
+    for (const fait of faits) {
+      if (fait.mois && g.sorte !== 'maison') continue;
+      const part = jours.filter((j) => fait.jours.has(j)).length / jours.length;
+      if (part < RATTACHEMENT.part) continue;
+      // Un dossier déjà fait sans aucune position ne dit pas où il est : le jour seul ne suffit pas (essai : trois
+      // photos de plage rejoignaient le dossier des captures d'écran du même jour). L'inverse est permis : des photos
+      // sans position (appareil photo) prises un jour du dossier le rejoignent.
+      if (!fait.centre) continue;
+      const km = c ? kmEntre(c, fait.centre) : null;
+      if (km !== null && km > RATTACHEMENT.km) continue;
+      if (!meilleur || part > meilleur.part || (part === meilleur.part && (km ?? Infinity) < (meilleur.km ?? Infinity))) meilleur = { cle, fait, part, km, photos: g.photos.length, repere: `${fait.id}|${jours[0]}|${jours.at(-1)}` };
+    }
+    if (meilleur) resultat.set(cle, meilleur);
+  }
+  return resultat;
+}
+
+// ---------------------------------------------------------------------------
 // Application au plan
 // ---------------------------------------------------------------------------
 
@@ -1184,8 +1323,10 @@ const memeInfo = (a?: InfoTri, b?: InfoTri) => JSON.stringify(a ?? null) === JSO
  * précédent), fichiers de `idsATrier` déplacés, puis suppression des dossiers
  * d'un tri précédent et des sous-dossiers « à trier » de la source devenus
  * vides. Relancer avec la même proposition ne change rien.
+ * `rejoindre` (clé de `cleRattachement` → dossier déjà fait) : ces dossiers
+ * proposés ne sont pas créés, leurs photos vont dans le dossier déjà fait.
  */
-export function appliquerTri(plan: Plan, dossiers: DossierPropose[], idsATrier: Set<string>, o: { garderAnciens?: boolean } = {}): Modification | null {
+export function appliquerTri(plan: Plan, dossiers: DossierPropose[], idsATrier: Set<string>, o: { garderAnciens?: boolean; rejoindre?: Map<string, string> } = {}): Modification | null {
   const creation = new Transaction(plan);
   // Dossier enfant de `parent` pour un nom : un dossier du tri est repris ;
   // un dossier homonyme d'une autre origine n'est jamais mélangé (nom libre).
@@ -1209,6 +1350,11 @@ export function appliquerTri(plan: Plan, dossiers: DossierPropose[], idsATrier: 
   for (const d of dossiers) {
     const photos = d.photos.filter((id) => idsATrier.has(id) && plan.fichiers.has(id));
     if (!photos.length) continue;
+    const dejaFait = o.rejoindre?.get(cleRattachement(d));
+    if (dejaFait && plan.dossiers.has(dejaFait)) {
+      cibles.push({ id: dejaFait, photos });
+      continue;
+    }
     let parent = RACINE;
     d.chemin.forEach((nom, i) => {
       const dernier = i === d.chemin.length - 1;

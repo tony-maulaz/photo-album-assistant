@@ -41,7 +41,14 @@ function PageTriVrac() {
   const e = useEtatTri();
   const [o, setO] = useState<OptionsTri>(() => optionsDuProjet(s.projet.tri));
   const ap = useApercuTri(e, o);
-  const apercu = useMemo(() => resultatPropose(ap.apercu, (id) => s.plan.fichiers.get(id), e.capturesRangees), [ap.apercu, e.capturesRangees]);
+  // Rattachements refusés pour la séance (repère : dossier déjà fait et jours) : ces photos formeront un dossier à part.
+  const [refuses, setRefuses] = useState<Set<string>>(() => new Set());
+  const basculerRefus = (repere: string) => {
+    const n = new Set(refuses);
+    if (!n.delete(repere)) n.add(repere);
+    setRefuses(n);
+  };
+  const apercu = useMemo(() => resultatPropose(ap.apercu, (id) => s.plan.fichiers.get(id), e.capturesRangees, ap.rejoints), [ap.apercu, e.capturesRangees, ap.rejoints]);
   const actuel = useMemo(() => (e.range ? resultatDuPlan(s.plan, e.domicile) : null), [versionPlan.value, e.range, e.domicile]);
   const r = resumes(s.plan);
   const proposes = dossiersProposes(s.plan);
@@ -58,8 +65,8 @@ function PageTriVrac() {
       </AideEtape>
       <BandeauCopies e={e} />
       <div class="colonnes-tri">
-        <TriAuto e={e} o={o} setO={setO} ap={ap} apercu={apercu} actuel={actuel} />
-        <ResultatTri r={actuel ?? apercu} apercu={!actuel} />
+        <TriAuto e={e} o={o} setO={setO} ap={ap} apercu={apercu} actuel={actuel} refuses={refuses} basculerRefus={basculerRefus} />
+        <ResultatTri r={actuel ?? apercu} apercu={!actuel} refuses={refuses} basculerRefus={basculerRefus} />
       </div>
       <BarreValidation
         resume={e.range ? t`${pluriel(photos, 'photo rangée', 'photos rangées')} dans ${pluriel(proposes.length, 'dossier')}` : t`Photos pas encore rangées`}

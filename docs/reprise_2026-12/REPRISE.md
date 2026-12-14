@@ -620,17 +620,49 @@ la maison trouvée toute seule (l'application la demande).
   `tests/photos_reelles/` : `essai_vrac.mjs` (323 vérifications) et
   `essai_application.mjs` (134) passent.
 
+### Rattachement aux dossiers déjà faits, dans l'application (13 décembre)
+
+Accord de l'auteur sur la forme : un dossier proposé qui tombe sur les jours et
+dans la région d'un dossier déjà fait est versé dedans au lieu d'être créé à
+côté ; l'aperçu le dit et on peut le refuser dossier par dossier ; une seule
+opération annulable.
+
+- **Règle** (`rattacher()`, `dossierFait()`, `dossiersFaits()` dans
+  `app/src/lib/tri.ts`) : la moitié au moins des photos du dossier proposé
+  sont prises un jour du dossier déjà fait, centres à 30 km au plus. Un voyage
+  rejoint d'un bloc, avec ses étapes. L'outil de mesure appelle maintenant
+  cette même fonction : mêmes chiffres (85 % des photos retrouvent leur
+  dossier, 3 à 4 % vont dans un autre).
+- **Ce qui compte comme « déjà fait »** : au premier rangement, les dossiers
+  de la source qui gardent leur place (« Garder, nettoyer », « Ne pas
+  toucher ») ; quand on ne range que les nouvelles photos, aussi les dossiers
+  du tri et ceux créés à la main. Jamais le dossier du domicile, ni un dossier
+  de préférées (BESTOF), ni les captures d'écran. Un dossier de mois ne reçoit
+  que du quotidien.
+- **Un dossier déjà fait sans aucune position n'attire rien.** Trouvé par
+  l'essai dans Chromium : trois photos de plage rejoignaient le dossier des
+  captures d'écran du même jour. L'inverse reste permis : des photos sans
+  position (appareil photo) rejoignent un dossier situé le même jour.
+- **À l'écran** : dans l'aperçu, la ligne dit « Ira dans votre dossier « … »,
+  déjà fait. » avec « Garder à part » (et retour) ; pour les nouvelles photos,
+  une liste à cocher sous le bouton ; après le rangement, un message donne le
+  nombre de photos ajoutées et les dossiers. Ctrl+Z défait tout.
+- **Vérifié** : 665 tests (six sur le rattachement), types, build,
+  `essai_vrac.mjs` (329 vérifications, dont six nouvelles : annonce, refus,
+  reprise, rangement, message, Ctrl+Z) et `essai_application.mjs` (134).
+- **Non vérifié dans le navigateur** : la liste à cocher des nouvelles photos
+  (après un premier rangement).
+- **Pas fait** : le quotidien d'un mois entier ne rejoint pas un dossier de
+  mois déjà fait (« janvier ») ; il reste dans `Maison/01.26`.
+
 ### Suite
 
-- **Rattachement aux dossiers déjà faits** dans l'application : la règle est
-  dans `mesurer_tri.mjs` (`rattacher()`), pas encore dans le plan ni à
-  l'écran. L'application sait déjà « ranger seulement les nouvelles photos »
-  sans toucher aux dossiers faits : c'est là qu'il se branche.
 - Les étapes d'un voyage (niveau fin), point faible inchangé.
 - Le choix de l'entrée du calendrier par un appel réel à l'IA, coût mesuré,
   avec l'accord de l'utilisatrice.
-- `docs/SPEC_APP.md` et `docs/DECISIONS.md` ne décrivent pas ces règles : à
-  récrire à la fin de la reprise (section 0).
+- `docs/SPEC_APP.md`, `docs/DECISIONS.md` et l'inventaire des fonctions ne
+  décrivent ni ces règles ni le rattachement : à récrire à la fin de la
+  reprise (section 0).
 
 ## 5. Impression
 

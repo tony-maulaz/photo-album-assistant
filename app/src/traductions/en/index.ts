@@ -29,8 +29,9 @@ import { TEXTES as lot_lieux4 } from './lot_lieux4';
 import { TEXTES as lot_nommage5 } from './lot_nommage5';
 import { TEXTES as lot_validation } from './lot_validation';
 import { TEXTES as lot6 } from './lot6';
+import { TEXTES as lot_rattachement } from './lot_rattachement';
 
 /** Les tables séparément, pour que le test repère une même phrase traduite de deux façons. */
-export const PARTIES = { commun, composants, logique, navigateur, pagesA, pagesB, pagesC, lot_sortie, lot_album, lot_selection, lot_rangement, lot_doublons, lot_accueil, lot_general, lot_tri, lot_noms, lot_consolidation, lot_charte2, lot_charte3, lot_charte4, lot_retours1029, lot_badges, lot_doublons2d, lot_tri3, lot_lieux4, lot_nommage5, lot_validation, lot6 };
+export const PARTIES = { commun, composants, logique, navigateur, pagesA, pagesB, pagesC, lot_sortie, lot_album, lot_selection, lot_rangement, lot_doublons, lot_accueil, lot_general, lot_tri, lot_noms, lot_consolidation, lot_charte2, lot_charte3, lot_charte4, lot_retours1029, lot_badges, lot_doublons2d, lot_tri3, lot_lieux4, lot_nommage5, lot_validation, lot6, lot_rattachement };
 
 export const EN: Record<string, string> = Object.assign({}, ...Object.values(PARTIES));

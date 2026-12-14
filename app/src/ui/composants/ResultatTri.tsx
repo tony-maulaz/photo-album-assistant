@@ -164,7 +164,7 @@ function Depliant({ l, id, apercu, voir }: { l: LigneTri; id: string; apercu: bo
   );
 }
 
-function Ligne({ l, evts, nouveau, apercu, ouverte, basculer, voir }: { l: LigneTri; evts: EvenementCalendrier[]; nouveau: boolean; apercu: boolean; ouverte: boolean; basculer: () => void; voir: (photos: FichierPlan[], i: number) => void }) {
+function Ligne({ l, evts, nouveau, apercu, ouverte, basculer, voir, refuse, basculerRefus }: { l: LigneTri; evts: EvenementCalendrier[]; nouveau: boolean; apercu: boolean; ouverte: boolean; basculer: () => void; voir: (photos: FichierPlan[], i: number) => void; refuse: boolean; basculerRefus?: (repere: string) => void }) {
   // Les événements se calculent sur les dates du dossier, avant comme après le rangement.
   const { liste, retenu } = useMemo(() => evenementsPendant(l, evts), [l, evts]);
   const id = `depliant-${useId()}`;
@@ -188,6 +188,18 @@ function Ligne({ l, evts, nouveau, apercu, ouverte, basculer, voir }: { l: Ligne
           {liste.length > 0 && <BulleCalendrier liste={liste} {...(retenu ? { retenu } : {})} enTete={enTeteCalendrier(l)} />}
         </div>
         <span class="details-ligne">{details.join(' · ')}</span>
+        {/* Rien n'est décidé sans elle : le rattachement se voit avant de ranger et se refuse d'un clic. */}
+        {apercu && l.rejoint && (
+          <span class={`rejoint-ligne${refuse ? ' refuse' : ''}`}>
+            <Icone nom="dossier" taille={16} />
+            {refuse ? t`Restera un dossier à part.` : t`Ira dans votre dossier « ${l.rejoint.nom} », déjà fait.`}
+            {basculerRefus && (
+              <button type="button" class="lien" onClick={() => basculerRefus(l.rejoint!.repere)}>
+                {refuse ? t`Le mettre dans « ${l.rejoint.nom} »` : t`Garder à part`}
+              </button>
+            )}
+          </span>
+        )}
       </div>
       {l.ids.length > 0 && (
         <button type="button" class={`bouton-photos${ouverte ? ' ouvert' : ''}`} aria-expanded={ouverte} aria-controls={ouverte ? id : undefined} aria-label={l.photos === 1 ? t`Voir 1 photo de « ${nomLigne} »` : t`Voir les ${nombre(l.photos)} photos de « ${nomLigne} »`} onClick={basculer}>
@@ -227,7 +239,7 @@ function MisAPart({ r }: { r: Resultat }) {
 const ecart = (n: number, avant?: number) => (avant === undefined || avant === n ? '' : ` (${n > avant ? '+' : '−'}${nombre(Math.abs(n - avant))})`);
 
 /** `apercu` : rien n'est encore rangé, les lignes suivent les réglages en direct. */
-export function ResultatTri({ r, apercu }: { r: Resultat; apercu: boolean }) {
+export function ResultatTri({ r, apercu, refuses, basculerRefus }: { r: Resultat; apercu: boolean; refuses?: Set<string>; basculerRefus?: (repere: string) => void }) {
   const evts = useMemo(() => evenementsUtiles(evenements.value), [evenements.value]);
   const n = compteSortes(r);
   // Ce qui change d'un réglage à l'autre : lignes apparues, et les comptes d'avant.
@@ -303,6 +315,8 @@ export function ResultatTri({ r, apercu }: { r: Resultat; apercu: boolean }) {
                   ouverte={ouverte === l.cle}
                   basculer={() => setOuverte(ouverte === l.cle ? null : l.cle)}
                   voir={voir}
+                  refuse={!!l.rejoint && !!refuses?.has(l.rejoint.repere)}
+                  {...(basculerRefus ? { basculerRefus } : {})}
                 />
               </div>
             );
